@@ -50,8 +50,10 @@ scope page was retrieved and the exception was still left out.
    search results and the linked exceptions that were added, so a miss can be traced to
    retrieval or to generation. [eval/exceptions.json](eval/exceptions.json) has eight such cases.
 
-**Results on the real corpus** (live-ingest CI, retrieval only, no model calls):
-see [evidence/v3-exception-links-2026-12-09.md](evidence/v3-exception-links-2026-12-09.md).
+**Results on the real corpus** (live-ingest CI, retrieval only, no model calls): with linking
+off, none of the eight exception cases has its exception in the evidence; with linking on,
+all eight do. Details: [evidence/v3-exception-links-2026-12-09.md](evidence/v3-exception-links-2026-12-09.md).
+The model-backed run is prepared but not done: [Azure test runbook](docs/azure-v3-test-runbook.md).
 
 ## Web interface
 
@@ -90,7 +92,8 @@ corpus the linker finds 28 exception phrases with 0 unresolved, CI enforces eigh
 rule/exception pairs, and the expected exception is in the evidence for every exception
 case. See the [v3 evidence](evidence/v3-exception-links-2026-12-09.md). Not yet done:
 a model-backed run of v3 (answers, verification, completeness check against Azure OpenAI)
-and an Azure deployment of schema v3.
+and an Azure deployment of schema v3. Both are prepared: `regrag acceptance` runs the whole
+v3 test set against Azure in one command; see the [Azure test runbook](docs/azure-v3-test-runbook.md).
 
 **v2 results (inherited; not re-run with v3):**
 
@@ -261,6 +264,7 @@ export AZURE_OPENAI_CHAT_DEPLOYMENT=<your gpt-4.1-mini deployment>
 export AZURE_OPENAI_API_KEY=<key>      # or omit and use `az login` with the Cognitive Services OpenAI User role
 regrag eval
 regrag eval --cases eval/exceptions.json   # v3: exception cases, with exception metrics
+regrag acceptance --no-web                 # v3: the whole acceptance set, linking on and off, one summary
 ```
 
 One run produces both sides of the comparison on the same retrieved fragments and the same generation. `summary.verification` reports claims generated and claims shown, rejections by rule and by the model, and whether the expected article was cited before and after verification. The Markdown report lists every shown and rejected claim and has a review column; the JSON preserves their full quotations. Review those quotations to determine whether verification removed wrong claims or lost correct ones. Reports also name the chat and verifier deployments, and a generation error still records what was retrieved.
@@ -283,6 +287,8 @@ azd env set REGRAG_ALLOWED_IP_RANGES "203.0.113.10/32"   # optional: restrict th
 azd env set AZURE_BUDGET_AMOUNT 50 && azd env set AZURE_BUDGET_EMAIL you@example.com   # optional
 azd up
 ```
+
+For the v3 test on Azure, follow the [Azure test runbook](docs/azure-v3-test-runbook.md); it ends with `regrag acceptance --azd-env`.
 
 `azd up` provisions [infra/main.bicep](infra/main.bicep), builds and deploys the image, then runs the [postdeploy hook](scripts/postdeploy.sh), which points the ingest job at the new image and starts the first import. Until the import finishes, questions can fail with a search error.
 
@@ -364,7 +370,8 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 src/regrag/      cellar.py (download) · parser.py (citable units) · exceptions.py (v3: rule/exception links,
                  completeness check) · ingest.py · storage.py (local/Blob)
                  search_index.py (schema, versioned build, alias swap) · retrieval.py (Azure hybrid, local TF-IDF)
-                 generation.py · verification.py · pipeline.py · api.py + static/ · evaluation.py · cli.py
+                 generation.py · verification.py · pipeline.py · api.py + static/ · evaluation.py
+                 acceptance.py (v3 acceptance run) · cli.py
 infra/           main.bicep + modules (openai, search, storage, registry, identities, rbac, apps, monitoring, budget)
 eval/            pilot.json (ten pilot questions) · ai-guidance.json · exceptions.json (v3) · gate baseline
 scripts/         azd postdeploy hooks, real-corpus structure and exception-link checks

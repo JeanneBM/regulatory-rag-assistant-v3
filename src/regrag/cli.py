@@ -1,6 +1,8 @@
-"""Command line: regrag ingest | ask | serve | eval | stats."""
+"""Command line: regrag ingest | ask | serve | eval | gate | guard-scan | stats | acceptance."""
 import argparse
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -106,9 +108,21 @@ def main(argv: list[str] | None = None) -> int:
     gate.add_argument("--report", type=Path, default=None, help="Write the Markdown report here")
     commands.add_parser("guard-scan", help="List corpus units flagged by the prompt-injection rules")
     commands.add_parser("stats", help="Print structural statistics of the local corpus")
+    acceptance = commands.add_parser(
+        "acceptance", help="v3 acceptance run with real models: exception cases (linking on and off), "
+                           "pilot and guidance, optional web smoke; writes acceptance-summary.md")
+    acceptance.add_argument("--azd-env", action="store_true",
+                            help="Load settings from the current azd environment (`azd env get-values`)")
+    acceptance.add_argument("--web-url", default=None,
+                            help="Also ask one question through this deployed web app (default with --azd-env: WEB_URL)")
+    acceptance.add_argument("--no-web", action="store_true", help="Skip the web API smoke question")
+    acceptance.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "acceptance" and args.azd_env:
+            from regrag.acceptance import load_azd_env
+            load_azd_env()
         settings = Settings.from_env()
         if args.command == "ingest":
             from regrag.telemetry import configure
@@ -141,6 +155,11 @@ def main(argv: list[str] | None = None) -> int:
             return code
         elif args.command in {"gate", "guard-scan"}:
             return _gate_or_scan(settings, args)
+        elif args.command == "acceptance":
+            from regrag import acceptance as acceptance_run
+            web_url = None if args.no_web else (args.web_url or (os.getenv("WEB_URL") if args.azd_env else None))
+            return acceptance_run.main(settings, args.output, web_url,
+                                       log=lambda m: print(m, file=sys.stderr, flush=True))
         elif args.command == "stats":
             from regrag.parser import corpus_stats
             from regrag.storage import LocalCorpusStore
@@ -148,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             if not active:
                 raise ValueError("No local corpus; run `regrag ingest` first")
             print(json.dumps({"manifest": active[0], "stats": corpus_stats(active[1])}, indent=2))
-    except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
+    except (OSError, ValueError, RuntimeError, requests.RequestException, subprocess.CalledProcessError) as exc:
         print(f"Failed: {exc}", file=sys.stderr)
         return 1
     return 0
