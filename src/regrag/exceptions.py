@@ -80,7 +80,7 @@ def _groups(text: str) -> list[dict]:
             groups.append({"tokens": list(run), "start": run[0][2], "end": run[-1][3], "foreign": foreign})
         run.clear()
 
-    for index, token in enumerate(tokens):
+    for token in tokens:
         if token[0] in REFERENCE_KINDS:
             run.append(token)
         else:

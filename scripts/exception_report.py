@@ -54,7 +54,8 @@ def main() -> int:
 
     stats = {k: report[k] for k in ("detections", "exception_units", "rule_units", "links")}
     stats["unresolved"] = len(report["unresolved"])
-    notice("exception links", f"corpus {manifest['corpus_sha256'][:12]}: {stats}; manifest: {manifest.get('exception_links')}")
+    notice("exception links", f"corpus {manifest['corpus_sha256'][:12]}: {stats}; "
+           f"manifest: {manifest.get('exception_links')}")
 
     for (act, source), required in REQUIRED.items():
         sources = by_provision.get((act, source), [])
