@@ -66,6 +66,11 @@ class PdfSource:
     pages: int
     markers: tuple[str, ...]
     sha256: str
+    # Pages that set the scope and exemptions of the whole document. They are linked
+    # as exceptions to every other page (regrag.exceptions); each scope page must
+    # contain every scope marker, or the import fails.
+    scope_pages: tuple[int, ...] = ()
+    scope_markers: tuple[str, ...] = ()
 
 
 # Fixed editions: changed bytes require explicit source review, never silent replacement.
@@ -99,3 +104,7 @@ PDF_SOURCES: dict[str, PdfSource] = {
         43, ('Safety and Security Chapter', 'Signatories', 'systemic risk'),
         'd879f9b54c6068aae57ebaead9d90ddaa46f2503312b9185367a724fa8da2f4a'),
 }
+
+
+def pdf_scope_pages() -> dict[str, tuple[int, ...]]:
+    return {key: spec.scope_pages for key, spec in PDF_SOURCES.items() if spec.scope_pages}
