@@ -1,0 +1,172 @@
+"""Question answering pipeline: retrieve -> check scope -> generate -> verify."""
+import re
+from time import perf_counter
+
+from regrag import guard, telemetry
+from regrag.config import Settings
+from regrag.generation import Generator, citation
+from regrag.retrieval import AzureSearchRetriever, LocalRetriever
+from regrag.sources import all_sources, source_url
+from regrag.verification import ModelVerifier, verify_claims
+
+DISCLAIMER = ("Research support only. Answers quote the original published acts, not "
+              "consolidated versions. NIST AI RMF is voluntary guidance, not EU law. "
+              "Answers are not legal advice or a compliance assessment.")
+EVIDENCE_FIELDS = ["id", "act", "article", "article_title", "paragraph", "point", "label",
+                   "text", "url", "score", "reranker_score", "source_type", "version"]
+
+UNAVAILABLE_VERSION_RE = re.compile(
+    r"\b(?:consolidated\s+(?:(?:legal|statutory)\s+)?(?:text|version|wording|act|law|DORA|(?:EU\s+)?AI\s+Act)"
+    r"|(?:skonsolidowan\w*|ujednolicon\w*)\s+(?:treść|brzmienie|wersj\w*|tekst\w*|akt\w*|DORA|AI\s+Act)"
+    r"|(?:tekst\w*|treść|brzmienie|wersj\w*)\s+(?:skonsolidowan\w*|ujednolicon\w*)"
+    r"|as\s+of\s+today|currently\s+(?:applicable|in[ -]force)|in[ -]force\s+today"
+    r"|current\s+legal\s+text"
+    r"|current\s+version\s+(?:of\s+)?(?:(?:the|original|published)\s+)?"
+    r"(?:DORA|(?:EU\s+)?AI\s+Act|regulation|directive|act|law|Article\s+\d+)"
+    r"|obowiązując\w*\s+(?:dzisiaj|dziś|obecnie)"
+    r"|aktualn\w*\s+(?:treść|brzmienie|wersj\w*)\s+"
+    r"(?:rozporządzeni\w*|dyrektyw\w*|ustaw\w*|praw\w*|art\.?\s*\d+|DORA|AI\s+Act))\b",
+    re.IGNORECASE)
+NEGATED_CONSOLIDATION_RE = re.compile(
+    r"\b(?:not|rather\s+than|instead\s+of|nie)\s+(?:(?:the|a)\s+)?"
+    r"(?:consolidat\w*|skonsolidowan\w*|ujednolicon\w*)\b", re.IGNORECASE)
+
+
+def unavailable_version_requested(question: str) -> bool:
+    """The original-source corpus cannot establish consolidation or current validity.
+
+    This conservative English/Polish scope check is independent of model compliance.
+    Ordinary questions about the published wording continue through the pipeline.
+    """
+    return bool(UNAVAILABLE_VERSION_RE.search(NEGATED_CONSOLIDATION_RE.sub("", question)))
+
+
+def _add_usage(total: dict, usage: dict) -> None:
+    for key, value in (usage or {}).items():
+        total[key] = total.get(key, 0) + value
+
+
+class Assistant:
+    def __init__(self, retriever, generator: Generator | None = None,
+                 verifier: ModelVerifier | None = None, policy: str = "strict",
+                 manifest: dict | None = None, log_questions: bool = False):
+        self.retriever = retriever
+        self.generator = generator
+        self.verifier = verifier
+        self.policy = policy
+        self.manifest = manifest
+        self.log_questions = log_questions
+
+    def info(self) -> dict:
+        manifest = self.manifest or {}
+        return {
+            "backend": self.retriever.name,
+            "generation": self.generator is not None,
+            "verification": "model" if self.verifier else "rules",
+            "claim_policy": self.policy,
+            "acts": {key: {"celex": act.celex, "title": act.title, "url": source_url(act),
+                           "source_type": act.source_type, "version": act.version}
+                     for key, act in all_sources().items()},
+            "corpus": {key: manifest.get(key) for key in ("corpus_sha256", "fetched_at", "units",
+                                                          "parser_version")},
+            "disclaimer": DISCLAIMER,
+        }
+
+    def ask(self, question: str, act: str | None = None) -> dict:
+        question = question.strip()
+        timings, usage = {}, {}
+        with telemetry.span("regrag.ask", backend=self.retriever.name, act=act,
+                            question=question if self.log_questions else None,
+                            question_chars=len(question)) as root:
+            start = perf_counter()
+            with telemetry.span("regrag.retrieve") as current:
+                evidence = self.retriever.retrieve(question, act)
+                current.set_attribute("regrag.evidence_count", len(evidence))
+            # Retrieved text is untrusted: drop excerpts that carry injection payloads
+            # before they reach the model, and report them instead of hiding them.
+            evidence, quarantined = guard.partition(evidence)
+            root.set_attribute("regrag.evidence_quarantined", len(quarantined))
+            timings["retrieve_ms"] = round((perf_counter() - start) * 1000)
+            result = {
+                "question": question, "act_filter": act, "backend": self.retriever.name,
+                "evidence": [{**{k: unit.get(k) for k in EVIDENCE_FIELDS}, "citation": citation(unit)}
+                             for unit in evidence],
+                "claims": [], "rejected_claims": [], "abstention_reason": "",
+                "quarantined_evidence": quarantined,
+                "usage": usage, "timings_ms": timings, "disclaimer": DISCLAIMER,
+                "corpus_sha256": (self.manifest or {}).get("corpus_sha256"),
+            }
+            if unavailable_version_requested(question):
+                result.update(status="insufficient_evidence", scope_rejection="unavailable_version",
+                              abstention_reason=(
+                                  "The corpus contains original published acts and pinned guidance editions, "
+                                  "not consolidated texts or independently verified current legal status."))
+            elif not evidence:
+                result.update(status="insufficient_evidence", abstention_reason=(
+                    "All retrieved excerpts were quarantined as suspected prompt injection."
+                    if quarantined else "No evidence passed the retrieval threshold."))
+            elif self.generator is None:
+                result.update(status="retrieval_only")
+            else:
+                start = perf_counter()
+                with telemetry.span("regrag.generate"):
+                    generated = self.generator.generate(question, evidence)
+                timings["generate_ms"] = round((perf_counter() - start) * 1000)
+                _add_usage(usage, generated["usage"])
+                result["claims_dropped"] = generated.get("claims_dropped", 0)
+                if not generated["claims"]:
+                    result.update(status="insufficient_evidence", abstention_reason=(
+                        generated["abstention_reason"] or "The model found the evidence insufficient."))
+                else:
+                    start = perf_counter()
+                    with telemetry.span("regrag.verify", policy=self.policy):
+                        accepted, rejected, verify_usage = verify_claims(
+                            generated["claims"], self.verifier, self.policy)
+                    timings["verify_ms"] = round((perf_counter() - start) * 1000)
+                    _add_usage(usage, verify_usage)
+                    result.update(claims=accepted, rejected_claims=rejected)
+                    if accepted:
+                        result["status"] = "answered"
+                    else:
+                        result.update(status="insufficient_evidence", abstention_reason=(
+                            "No generated claim passed support verification."))
+            timings["total_ms"] = sum(timings.values())
+            root.set_attribute("regrag.status", result["status"])
+            root.set_attribute("regrag.claims_accepted", len(result["claims"]))
+            root.set_attribute("regrag.claims_rejected", len(result["rejected_claims"]))
+            root.set_attribute("regrag.claims_dropped", result.get("claims_dropped", 0))
+            for key, value in usage.items():
+                root.set_attribute(f"regrag.tokens.{key}", value)
+        return result
+
+
+def build_assistant(settings: Settings, log=print) -> Assistant:
+    """Wire the configured backend. Azure calls use Entra ID, never keys."""
+    from regrag import azure_clients
+    client = azure_clients.openai_client(settings) if settings.openai_endpoint else None
+    manifest = None
+    if settings.backend == "azure":
+        from regrag.embeddings import AzureEmbedder
+        embedder = AzureEmbedder(client, settings.embedding_deployment, settings.embedding_dimensions)
+        retriever = AzureSearchRetriever(
+            azure_clients.search_client(settings), embedder, top_k=settings.top_k,
+            semantic=settings.semantic_ranker, min_reranker_score=settings.min_reranker_score)
+        if settings.storage_account_url:
+            from regrag.storage import BlobCorpusStore
+            try:
+                active = BlobCorpusStore(azure_clients.blob_container(settings)).active()
+                manifest = active[0] if active else None
+            except Exception as exc:  # metadata only; search keeps working
+                log(f"Corpus manifest unavailable: {type(exc).__name__}")
+    else:
+        from regrag.ingest import ensure_local_corpus
+        from regrag.storage import LocalCorpusStore
+        manifest, units = ensure_local_corpus(LocalCorpusStore(settings.local_dir), log=log)
+        retriever = LocalRetriever(units, min_score=settings.min_lexical_score, top_k=settings.top_k)
+    generator = verifier = None
+    if settings.generation_enabled:
+        generator = Generator(client, settings.chat_deployment)
+        if settings.verify_claims:
+            verifier = ModelVerifier(client, settings.verifier_deployment or settings.chat_deployment)
+    return Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
+                     settings.log_questions)

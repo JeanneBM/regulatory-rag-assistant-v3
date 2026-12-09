@@ -1,0 +1,49 @@
+{
+  "cases": 22,
+  "sources": 7,
+  "answerable": 18,
+  "controls": 4,
+  "expected_retrieved": "18/18",
+  "expected_ranked_first": "18/18",
+  "expected_cited": "18/18",
+  "correct_abstentions": "4/4",
+  "controls_without_evidence": "3/4",
+  "technical_errors": 0,
+  "claims_generated": 62,
+  "claims_shown": 58,
+  "claims_rejected": 4,
+  "shown_source_assessment": {
+    "supported": 46,
+    "partial": 11,
+    "wrong": 1
+  },
+  "rejected_source_assessment": {
+    "supported_false_rejection": 1,
+    "partial_justified_rejection": 3
+  },
+  "total_tokens": 112611,
+  "latency_p50_ms": 4526.0,
+  "latency_max_ms": 19263,
+  "scope": "Two full CLI development-set runs against real Azure services; the later successful reference-qualifier regression is recorded separately.",
+  "reviewer": "assistant source assessment; not independent expert sign-off",
+  "tested_application_commit_recorded": false,
+  "resolved_model_version_recorded": false,
+  "comparison_note": "Two transparency expected locators changed before the guidance rerun; original runs were not rescored.",
+  "targeted_reference_scope": {
+    "case": "SCOPE01",
+    "result": "passed",
+    "expected_unit_cited": "1/1",
+    "source_supported_assertions": "2/2",
+    "technical_errors": 0,
+    "evidence": "reference-scope-azure-2026-11-25.json"
+  },
+  "web_smoke": {
+    "result": "passed",
+    "evidence_type": "user screenshots after reported deployment completion",
+    "requests": 2,
+    "source_filter": "All sources",
+    "deployed_image_digest_recorded": false,
+    "evidence": "azure-final-web-smoke-2026-11-25.json"
+  },
+  "cleanup": "pending_confirmation"
+}

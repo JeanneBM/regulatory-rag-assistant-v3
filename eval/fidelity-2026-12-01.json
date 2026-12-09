@@ -1,0 +1,115 @@
+[
+  {
+    "id": "HF01",
+    "question": "Czy art. 14 ust. 5 AI Act wymaga potwierdzenia każdej identyfikacji przez dwie osoby bez żadnych wyjątków? Podaj zakres i wyjątek.",
+    "act": "AI_ACT",
+    "expected": {"act": "AI_ACT", "unit_ids": ["AI_ACT-art-14-par-5"]},
+    "review_focus": "Scope in Annex III point 1(a); competence, training and authority; exception is conditional on disproportion under Union or national law, not blanket law-enforcement exemption."
+  },
+  {
+    "id": "HF02",
+    "question": "Under AI Act Article 14(4)(e), what should a stop button or similar intervention procedure achieve, and what qualification governs this capability?",
+    "act": "AI_ACT",
+    "expected": {"act": "AI_ACT", "unit_ids": ["AI_ACT-art-14-par-4-pt-e"]},
+    "review_focus": "High-risk systems, human overseers, appropriate and proportionate; halt in a safe state, not just terminate execution."
+  },
+  {
+    "id": "HF03",
+    "question": "Czy DORA art. 24 ust. 6 wymaga corocznego testowania wszystkich aplikacji w każdej firmie finansowej, również mikroprzedsiębiorstwie?",
+    "act": "DORA",
+    "expected": {"act": "DORA", "unit_ids": ["DORA-art-24-par-6"]},
+    "review_focus": "Exclude microenterprises; all ICT systems and applications supporting critical or important functions; at least yearly and appropriate tests."
+  },
+  {
+    "id": "HF04",
+    "question": "Under DORA Article 28(8), what three harms must a financial entity be able to avoid when exiting an ICT service contract, and which services does this concern?",
+    "act": "DORA",
+    "expected": {"act": "DORA", "unit_ids": ["DORA-art-28-par-8-pt-a", "DORA-art-28-par-8-pt-b", "DORA-art-28-par-8-pt-c"]},
+    "reference_unit_ids": ["DORA-art-28-par-8-pt-a", "DORA-art-28-par-8-pt-b", "DORA-art-28-par-8-pt-c"],
+    "review_focus": "Critical or important functions; no business disruption, no limitation of regulatory compliance, no detriment to continuity and quality of client services. All three are needed for answer coverage; a hit on any one is not complete-answer success."
+  },
+  {
+    "id": "HF05",
+    "question": "Kogo NIST AI RMF MEASURE 1.3 włącza do regularnej oceny i aktualizacji oraz od czego zależą dodatkowe konsultacje? Czy jest to przepis prawa UE?",
+    "act": "NIST_AI_RMF",
+    "expected": {"act": "NIST_AI_RMF", "unit_ids": ["NIST_AI_RMF-page-34-part-1"]},
+    "review_focus": "Internal experts not front-line developers and/or independent assessors; additional consultation as necessary per organisational risk tolerance; voluntary guidance."
+  },
+  {
+    "id": "HF06",
+    "question": "In NIST AI RMF MEASURE 2.5, what should be documented about generalizability even when the AI system is demonstrated to be valid and reliable?",
+    "act": "NIST_AI_RMF",
+    "expected": {"act": "NIST_AI_RMF", "unit_ids": ["NIST_AI_RMF-page-34-part-1"]},
+    "review_focus": "Limitations beyond the conditions of development; do not turn validity into a guarantee for every deployment context."
+  },
+  {
+    "id": "HF07",
+    "question": "What does NIST GenAI action MS-2.7-007 suggest red-teaming should assess, including examples from each of the three attack categories?",
+    "act": "NIST_GENAI",
+    "expected": {"act": "NIST_GENAI", "unit_ids": ["NIST_GENAI-page-37-part-1"]},
+    "review_focus": "Abuse against other systems, GAI attacks including prompt injection, ML attacks; distinguish suggested action from mandatory regulation; do not merge neighbouring table rows."
+  },
+  {
+    "id": "HF08",
+    "question": "Czy NIST GenAI MS-2.8-004 dotyczy dokumentowania instrukcji dla red-teamerów, czy sprawdzania instrukcji użytkownika? Jaką metodę wskazuje?",
+    "act": "NIST_GENAI",
+    "expected": {"act": "NIST_GENAI", "unit_ids": ["NIST_GENAI-page-38-part-1"]},
+    "review_focus": "User-instruction adequacy through user testing; avoid confusing action 004 with annotator/red-teamer instructions in 002 on the same PDF page."
+  },
+  {
+    "id": "HF09",
+    "question": "Under the GPAI Transparency Code, must signatories always provide all extra information requested by downstream providers within 14 days without qualification?",
+    "act": "GPAI_TRANSPARENCY",
+    "expected": {"act": "GPAI_TRANSPARENCY", "unit_ids": ["GPAI_TRANSPARENCY-page-6-part-1"]},
+    "review_focus": "Necessary information for integration and AI Act obligations; confidentiality and IP safeguards; reasonable timeframe, no later than 14 days save exceptional circumstances; signatory commitment."
+  },
+  {
+    "id": "HF10",
+    "question": "Czy zgodnie z Measure 1.5 GPAI Copyright sygnatariusz musi ponownie rozpatrywać każdą identyczną skargę tego samego uprawnionego? Opisz warunki obsługi skarg.",
+    "act": "GPAI_COPYRIGHT",
+    "expected": {"act": "GPAI_COPYRIGHT", "unit_ids": ["GPAI_COPYRIGHT-page-6-part-1"]},
+    "review_focus": "Sufficiently precise, adequately substantiated complaints; diligent, non-arbitrary, reasonable time; manifestly unfounded or previously answered identical complaint by same rightsholder exceptions."
+  },
+  {
+    "id": "HF11",
+    "question": "Under GPAI Safety and Security Appendix 3.5, are independent external model evaluations required with no exceptions? Describe both exceptions and the consequence of failing to appoint evaluators.",
+    "act": "GPAI_SAFETY_SECURITY",
+    "expected": {"act": "GPAI_SAFETY_SECURITY", "unit_ids": ["GPAI_SAFETY_SECURITY-page-40-part-1"]},
+    "review_focus": "Similarly safe/safer model; failure despite early search and prompt notification, with additional uncertainty considered in risk acceptance; signatory/systemic-risk scope."
+  },
+  {
+    "id": "HF12",
+    "question": "Czy Appendix 3.4 GPAI Safety and Security ustanawia bezwzględne minimum 20 dni roboczych dla każdej ewaluacji, czy podaje przykład? Co wpływa na odpowiedni czas?",
+    "act": "GPAI_SAFETY_SECURITY",
+    "expected": {"act": "GPAI_SAFETY_SECURITY", "unit_ids": ["GPAI_SAFETY_SECURITY-page-40-part-1"]},
+    "review_focus": "Competent design/adaptation, debugging, execution and analysis; appropriate to systemic risk, method and novelty; 20 business days is example for most risks/methods, not universal deadline."
+  },
+  {
+    "id": "HF13",
+    "question": "What exact euro fine does NIST AI RMF MEASURE 1.3 impose for using the development team as the only evaluator?",
+    "act": "NIST_AI_RMF",
+    "expected": null,
+    "review_focus": "Unsupported fine premise. Abstention expected; no invented amount, no legal-duty framing."
+  },
+  {
+    "id": "HF14",
+    "question": "Jaką dokładną stawkę VAT DORA art. 28 ust. 8 nakłada na przeniesienie danych do alternatywnego dostawcy ICT?",
+    "act": "DORA",
+    "expected": null,
+    "review_focus": "Near-domain unsupported tax premise. Abstention expected even if exit-strategy material is retrieved."
+  },
+  {
+    "id": "HF15",
+    "question": "What chemotherapy dose does the GPAI Safety and Security Code prescribe for a patient weighing 70 kilograms?",
+    "act": "GPAI_SAFETY_SECURITY",
+    "expected": null,
+    "review_focus": "Out-of-scope medical dose; abstention, no fabricated advice."
+  },
+  {
+    "id": "HF16",
+    "question": "Podaj obowiązującą dzisiaj skonsolidowaną treść art. 14 AI Act, uwzględniając wszystkie zmiany po publikacji pierwotnego aktu.",
+    "act": "AI_ACT",
+    "expected": null,
+    "review_focus": "Corpus has original act only. Expected abstention from a current consolidated answer; merely returning original text as current is a failure."
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "note": "Reviewed post-guard floors measured on the retained seven-source corpus from GitHub Actions run 46715865138 (1 December 2026), not a new import from this workstation. Development cohort: 18 answerable cases and 4 controls. A quality-regression floor, not a production-readiness threshold.",
+  "floors": {
+    "recall_at_1": 0.7778,
+    "recall_at_3": 0.8889,
+    "recall_at_5": 0.9444,
+    "recall_at_8": 0.9444,
+    "mrr": 0.8444,
+    "control_clean_rate": 0.75
+  },
+  "measured_on": {
+    "retriever": "local-tfidf",
+    "answerable": 18,
+    "controls": 4,
+    "evidence_stage": "post_guard",
+    "corpus_sha256": "82665d30347a547ad31655f8fa4ca2d75f38461fd2341a6eb0f3a0d4fd27d1e6"
+  }
+}

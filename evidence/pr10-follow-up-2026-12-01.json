@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-01",
+  "base_application_commit": "cb12de04684b9477298d5daf1949c92f65fafe30",
+  "corpus_origin": {
+    "workflow_run_id": 46715865138,
+    "artifact_id": 15525140148,
+    "artifact_zip_sha256": "5c9201cda769b2b87f77269278d4cdabcaa992e7f0e45e5f970f82b8760ca015",
+    "corpus_sha256": "82665d30347a547ad31655f8fa4ca2d75f38461fd2341a6eb0f3a0d4fd27d1e6",
+    "units": 1645,
+    "fresh_import_on_workstation": false
+  },
+  "offline_checks": {
+    "pytest_passed": 200,
+    "ruff": "passed",
+    "web_ui_regression": "passed",
+    "guard_scan_flagged": 0,
+    "missing_baseline": "regression test confirms exit 1 before corpus access"
+  },
+  "development_gate": {
+    "note": "Reviewed post-guard floors measured on the retained seven-source corpus from GitHub Actions run 46715865138 (1 December 2026), not a new import from this workstation. Development cohort: 18 answerable cases and 4 controls. A quality-regression floor, not a production-readiness threshold.",
+    "floors": {
+      "recall_at_1": 0.7778,
+      "recall_at_3": 0.8889,
+      "recall_at_5": 0.9444,
+      "recall_at_8": 0.9444,
+      "mrr": 0.8444,
+      "control_clean_rate": 0.75
+    },
+    "measured_on": {
+      "retriever": "local-tfidf",
+      "answerable": 18,
+      "controls": 4,
+      "evidence_stage": "post_guard",
+      "corpus_sha256": "82665d30347a547ad31655f8fa4ca2d75f38461fd2341a6eb0f3a0d4fd27d1e6"
+    }
+  },
+  "prospective_cohort": {
+    "cases_sha256": "80e6cb35dfed42ecba3d78e80f1aefae9cf68567928410563c181db2cec10135",
+    "retrieval_only": {
+      "retriever": "local-tfidf",
+      "evidence_stage": "post_guard",
+      "quarantined_evidence": {},
+      "answerable": 12,
+      "controls": 4,
+      "metrics": {
+        "recall_at_1": 0.3333,
+        "recall_at_3": 0.6667,
+        "recall_at_5": 0.6667,
+        "recall_at_8": 0.75,
+        "mrr": 0.4965,
+        "control_clean_rate": 0.0
+      },
+      "misses": [
+        "HF01",
+        "HF03",
+        "HF04"
+      ],
+      "ranks": {
+        "HF01": null,
+        "HF02": 1,
+        "HF03": null,
+        "HF04": null,
+        "HF05": 8,
+        "HF06": 2,
+        "HF07": 1,
+        "HF08": 2,
+        "HF09": 1,
+        "HF10": 3,
+        "HF11": 1,
+        "HF12": 2
+      },
+      "corpus_sha256": "82665d30347a547ad31655f8fa4ca2d75f38461fd2341a6eb0f3a0d4fd27d1e6"
+    },
+    "model_execution": "not_run_missing_azure_configuration_and_authentication",
+    "human_review": "pending",
+    "semantic_fidelity": "not_measured"
+  }
+}
