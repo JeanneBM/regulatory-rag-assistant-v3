@@ -38,6 +38,11 @@ jobs:
       - name: Exception cases, retrieval only
         if: always()
         run: python -m regrag eval --retrieval-only --cases eval/exceptions.json --output .local/eval-exceptions
+      - name: Exception cases without linking (v2 behaviour, for comparison only)
+        if: always()
+        env:
+          REGRAG_MAX_LINKED_EXCEPTIONS: "0"
+        run: python -m regrag eval --retrieval-only --cases eval/exceptions.json --output .local/eval-exceptions-unlinked --fail-on none
       - name: Guidance cases, retrieval only (fails only on missing exceptions; floors are in rag-gate)
         if: always()
         run: python -m regrag eval --retrieval-only --cases eval/ai-guidance.json --output .local/eval-guidance --fail-on exceptions

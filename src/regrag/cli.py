@@ -95,8 +95,9 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     evaluate.add_argument("--retrieval-only", action="store_true", help="Skip all model calls")
     evaluate.add_argument("--output", type=Path, default=None)
-    evaluate.add_argument("--fail-on", choices=["any", "exceptions"], default="any",
-                          help="Exit 1 on any failed check (default) or only on expected exceptions not retrieved")
+    evaluate.add_argument("--fail-on", choices=["any", "exceptions", "none"], default="any",
+                          help="Exit 1 on any failed check (default), only on expected exceptions not "
+                               "retrieved, or never (comparison runs)")
     gate = commands.add_parser("gate", help="Offline retrieval quality gate against a baseline")
     gate.add_argument("--cases", type=Path, nargs="+", default=GATE_CASES)
     gate.add_argument("--baseline", type=Path, default=GATE_BASELINE)

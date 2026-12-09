@@ -318,8 +318,9 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
     """Run the cases and write JSON and Markdown reports.
 
     The exit code is 1 when a check in FAILURES occurs or an expected exception is not
-    in the evidence (`fail_on="any"`), or only for the latter (`fail_on="exceptions"`,
-    for case sets whose retrieval floors are enforced by the gate instead).
+    in the evidence (`fail_on="any"`), only for the latter (`fail_on="exceptions"`, for
+    case sets whose retrieval floors are enforced by the gate instead), or never
+    (`fail_on="none"`, for comparison runs such as linking switched off).
     """
     rows = []
     for case in cases:
@@ -344,6 +345,8 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
               if not e["retrieved"]]
     for case_id, exception in missed:
         log(f"{case_id}: expected exception {exception} not in the evidence")
+    if fail_on == "none":
+        return report, 0
     if fail_on == "exceptions":
         return report, int(bool(missed))
     return report, int(bool(failed) or bool(missed))

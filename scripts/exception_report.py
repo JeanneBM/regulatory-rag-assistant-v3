@@ -37,6 +37,8 @@ MAX_NOTICE = 7000
 
 
 def provision(unit: dict) -> str:
+    if unit.get("article") is None:
+        return unit["id"]  # PDF page linked through a declared scope link
     text = f"{unit['article']}({unit['paragraph']})" if unit.get("paragraph") else str(unit.get("article"))
     return text + (f"({unit['point']})" if unit.get("point") else "")
 

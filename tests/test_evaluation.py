@@ -196,6 +196,9 @@ def test_fail_on_exceptions_ignores_ordinary_retrieval_misses(tmp_path):
     assert code == 1
     _, code = run(Assistant(LocalRetriever([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
     assert code == 0
+    _, code = run(Assistant(LocalRetriever([unit()])), [{**case, "expected_exceptions": [
+        {"act": "DORA", "article": "16"}]}], True, tmp_path, log=lambda _: None, fail_on="none")
+    assert code == 0
 
 
 def test_full_run_counts_cited_and_shown_exceptions_separately(tmp_path):
