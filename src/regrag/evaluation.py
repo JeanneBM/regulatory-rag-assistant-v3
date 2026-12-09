@@ -313,7 +313,14 @@ def markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, log=print) -> tuple[dict, int]:
+def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, log=print,
+        fail_on: str = "any") -> tuple[dict, int]:
+    """Run the cases and write JSON and Markdown reports.
+
+    The exit code is 1 when a check in FAILURES occurs or an expected exception is not
+    in the evidence (`fail_on="any"`), or only for the latter (`fail_on="exceptions"`,
+    for case sets whose retrieval floors are enforced by the gate instead).
+    """
     rows = []
     for case in cases:
         row = run_case(assistant, case, retrieval_only)
@@ -337,4 +344,6 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
               if not e["retrieved"]]
     for case_id, exception in missed:
         log(f"{case_id}: expected exception {exception} not in the evidence")
+    if fail_on == "exceptions":
+        return report, int(bool(missed))
     return report, int(bool(failed) or bool(missed))

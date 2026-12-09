@@ -95,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     evaluate.add_argument("--retrieval-only", action="store_true", help="Skip all model calls")
     evaluate.add_argument("--output", type=Path, default=None)
+    evaluate.add_argument("--fail-on", choices=["any", "exceptions"], default="any",
+                          help="Exit 1 on any failed check (default) or only on expected exceptions not retrieved")
     gate = commands.add_parser("gate", help="Offline retrieval quality gate against a baseline")
     gate.add_argument("--cases", type=Path, nargs="+", default=GATE_CASES)
     gate.add_argument("--baseline", type=Path, default=GATE_BASELINE)
@@ -132,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("Full evaluation needs AZURE_OPENAI_ENDPOINT and "
                                  "AZURE_OPENAI_CHAT_DEPLOYMENT (or use --retrieval-only)")
             report, code = run(assistant, load_cases(args.cases), args.retrieval_only,
-                               args.output or settings.local_dir / "eval")
+                               args.output or settings.local_dir / "eval", fail_on=args.fail_on)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
             print("Reports: " + ", ".join(report["files"]))
             return code

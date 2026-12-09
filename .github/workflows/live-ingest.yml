@@ -33,13 +33,14 @@ jobs:
       - name: Check exception links
         run: python scripts/exception_report.py
       - name: Ten-question pilot, retrieval only
+        if: always()
         run: python -m regrag eval --retrieval-only
       - name: Exception cases, retrieval only
         if: always()
         run: python -m regrag eval --retrieval-only --cases eval/exceptions.json --output .local/eval-exceptions
-      - name: Guidance cases, retrieval only
+      - name: Guidance cases, retrieval only (fails only on missing exceptions; floors are in rag-gate)
         if: always()
-        run: python -m regrag eval --retrieval-only --cases eval/ai-guidance.json --output .local/eval-guidance
+        run: python -m regrag eval --retrieval-only --cases eval/ai-guidance.json --output .local/eval-guidance --fail-on exceptions
       - name: Retrieval summary
         if: always()
         run: |
@@ -63,6 +64,7 @@ jobs:
         if: always()
         with:
           name: corpus
+          include-hidden-files: true
           path: |
             .local/active.json
             .local/corpus/

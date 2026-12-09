@@ -41,6 +41,11 @@ def provision(unit: dict) -> str:
     return text + (f"({unit['point']})" if unit.get("point") else "")
 
 
+def _natural(text: str) -> list[tuple[int, int, str]]:
+    """'5(2)(a)' sorts after '5(1)' and before '15'; numbers and letters never compare directly."""
+    return [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.findall(r"\d+|[a-z]+", text)]
+
+
 def notice(title: str, message: str) -> None:
     for start in range(0, len(message), MAX_NOTICE):
         chunk = message[start:start + MAX_NOTICE]
@@ -83,8 +88,7 @@ def main() -> int:
     lines = []
     for unit in units:
         if unit["exception_to"] and unit.get("article") is not None:
-            targets = sorted({provision(by_id[t]) for t in unit["exception_to"]},
-                             key=lambda p: [int(x) if x.isdigit() else x for x in re.findall(r"\d+|[a-z]+", p)])
+            targets = sorted({provision(by_id[t]) for t in unit["exception_to"]}, key=_natural)
             shown = ", ".join(targets[:12]) + (f" ... (+{len(targets) - 12})" if len(targets) > 12 else "")
             lines.append(f"{unit['act']} {provision(unit)} -> {shown}")
     notice("exception links: all", "\n".join(lines) or "none")

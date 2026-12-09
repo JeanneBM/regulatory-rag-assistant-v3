@@ -185,6 +185,17 @@ def test_retrieval_only_run_records_linked_exceptions_and_fails_without_them(tmp
     report, code = run(Assistant(retriever, max_linked_exceptions=0), [A04], True, tmp_path, log=logged.append)
     assert code == 1 and report["summary"]["exceptions"]["retrieved"] == "0/1"
     assert "A04: expected exception AI_ACT 53(2) not in the evidence" in logged
+    _, code = run(Assistant(retriever, max_linked_exceptions=0), [A04], True, tmp_path, log=lambda _: None,
+                  fail_on="exceptions")
+    assert code == 1
+
+
+def test_fail_on_exceptions_ignores_ordinary_retrieval_misses(tmp_path):
+    case = {"id": "MISS", "question": "What does DORA say about ICT risk?", "expected": {"act": "DORA", "article": "99"}}
+    _, code = run(Assistant(LocalRetriever([unit()])), [case], True, tmp_path, log=lambda _: None)
+    assert code == 1
+    _, code = run(Assistant(LocalRetriever([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
+    assert code == 0
 
 
 def test_full_run_counts_cited_and_shown_exceptions_separately(tmp_path):
