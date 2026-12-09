@@ -175,3 +175,24 @@ def test_azure_fetch_reads_documents_by_key_and_skips_missing_ones():
     fetched = retriever.fetch(["AI_ACT-art-53-par-2", "AI_ACT-art-99-par-1"])
     assert [u["id"] for u in fetched] == ["AI_ACT-art-53-par-2"]
     assert fetched[0]["exception_to"] == ["AI_ACT-art-53-par-1-pt-a", "AI_ACT-art-53-par-1-pt-b"]
+
+
+def test_counter_exception_in_the_same_paragraph_completes_the_added_provision():
+    lead = "3. By derogation from paragraph 2, an AI system shall not be considered to be high-risk where:"
+    units = [eu("AI_ACT-art-6-par-2", 6, "2", ordinal=1),
+             eu("AI_ACT-art-6-par-3-pt-a", 6, "3", "a", lead + "\n(a) narrow procedural task;", ordinal=2),
+             eu("AI_ACT-art-6-par-3-pt-b", 6, "3", "b", lead + "\n(b) improves a completed activity;", ordinal=3),
+             eu("AI_ACT-art-6-par-3-text-1", 6, "3", None, (
+                 "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be "
+                 "considered to be high-risk where the AI system performs profiling of natural persons."), ordinal=4),
+             eu("AI_ACT-art-7-par-1", 7, "1", text="1. By way of derogation from Article 6, the Commission may act.",
+                ordinal=5)]
+    link_exceptions(units)
+    lookup = LocalRetriever(units).fetch
+    evidence = with_linked_exceptions(lookup(["AI_ACT-art-6-par-2"]), lookup, limit=1)
+    assert [u["id"] for u in evidence] == ["AI_ACT-art-6-par-2", "AI_ACT-art-6-par-3-pt-a", "AI_ACT-art-6-par-3-pt-b",
+                                           "AI_ACT-art-6-par-3-text-1"]
+    assert evidence[-1]["modifies"] == ["AI_ACT-art-6-par-3-pt-a", "AI_ACT-art-6-par-3-pt-b"]
+    # A different provision still counts against the limit.
+    evidence = with_linked_exceptions(lookup(["AI_ACT-art-6-par-2"]), lookup, limit=2)
+    assert "AI_ACT-art-7-par-1" in [u["id"] for u in evidence]

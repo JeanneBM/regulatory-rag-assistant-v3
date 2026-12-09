@@ -66,7 +66,8 @@ def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_
     points of DORA Article 16(1) arrive together and count once. Exceptions of
     higher-ranked units come first, then exceptions to the added exceptions (a
     counter-exception such as "Notwithstanding the first subparagraph"), until `limit`
-    provisions were added. Every item gets `retrieval` ("search" or
+    provisions were added; further units of an already added provision still join
+    without counting. Every item gets `retrieval` ("search" or
     "linked_exception"), `linked_exceptions` (exception IDs present in the evidence)
     and `modifies` (IDs present that it is an exception to). Exceptions left out by
     the limit stay listed in `exceptions` and are still reported by the completeness
@@ -77,8 +78,10 @@ def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_
     present = {unit["id"] for unit in items}
     added_provisions: set[tuple] = set()
     queue = list(items)
-    while queue and limit > 0 and len(added_provisions) < limit:
+    while queue and limit > 0:
         unit = queue.pop(0)
+        if len(added_provisions) >= limit and unit["retrieval"] == "search":
+            continue  # full: only counter-exceptions inside added provisions can still join
         wanted = [uid for uid in unit.get("exceptions") or [] if uid not in present]
         if not wanted:
             continue
@@ -87,11 +90,12 @@ def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_
         for candidate in fetched:
             groups.setdefault(provision_key(candidate), []).append(candidate)
         for key, group in groups.items():
-            if len(added_provisions) >= limit:
-                break
-            if key in added_provisions:
-                continue
-            added_provisions.add(key)
+            # A counter-exception can sit in the provision just added (AI Act 6(3): the
+            # profiling rule after the points); it completes that provision at no cost.
+            if key not in added_provisions:
+                if len(added_provisions) >= limit:
+                    continue
+                added_provisions.add(key)
             for candidate in group[:MAX_UNITS_PER_EXCEPTION]:
                 if candidate["id"] in present:
                     continue
