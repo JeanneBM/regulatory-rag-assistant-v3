@@ -1,7 +1,8 @@
 # v3 exception links on the real corpus — 9 December 2026
 
-**Run:** GitHub Actions [Live ingest run 48353683390](https://github.com/JeanneBM/regulatory-rag-assistant-v3/actions/runs/48353683390),
-commit `fe398a9` on branch `v3-exceptions`. Real import from the EU Publications Office (Cellar),
+**Run:** GitHub Actions [Live ingest run 48355435081](https://github.com/JeanneBM/regulatory-rag-assistant-v3/actions/runs/48355435081),
+commit `87631ad` on branch `v3-exceptions` (pull request #2); the same results were seen in the
+earlier runs of that branch. The run's `corpus` artifact holds the corpus and every report. Real import from the EU Publications Office (Cellar),
 NIST and the Commission's GPAI Code PDFs: 1,645 citable units, corpus digest `fa20f46b8518…`.
 Retrieval only (local TF-IDF, top 8), **no model calls**: this shows what reaches the model, not
 what the model writes.
@@ -52,7 +53,7 @@ is gone.
 | --- | --- | --- | --- | --- |
 | X01 | GPAI technical documentation | AI Act 53(2) | not retrieved | retrieved |
 | X02 | Authorised representative, third-country GPAI providers | AI Act 54(6) | not retrieved | retrieved |
-| X03 | High-risk systems under Article 6(2) | AI Act 6(3) | not retrieved | retrieved (with the profiling counter-exception link) |
+| X03 | High-risk systems under Article 6(2) | AI Act 6(3) | not retrieved | retrieved: points (a)–(d) and the profiling counter-exception |
 | X04 | Conformity assessment under Article 43 | AI Act 46(1) | not retrieved | retrieved |
 | X05 | Right to explanation, Article 86(1) | AI Act 86(2) | not retrieved | retrieved |
 | X06 | Designation under DORA 31(1)(a) | DORA 31(8) | not retrieved | retrieved |
