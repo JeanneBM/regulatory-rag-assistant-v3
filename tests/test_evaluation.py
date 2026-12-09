@@ -233,3 +233,12 @@ def test_exception_case_file_is_valid_and_every_case_expects_an_exception():
     cases = load_cases(Path(__file__).resolve().parents[1] / "eval" / "exceptions.json")
     assert len(cases) >= 6 and all(case["expected_exceptions"] for case in cases)
     assert len({case["id"] for case in cases}) == len(cases)
+
+
+def test_fail_on_exceptions_still_fails_on_technical_errors(tmp_path):
+    class Broken(LocalRetriever):
+        def retrieve(self, question, act=None):
+            raise RuntimeError("search down")
+    case = {"id": "ERR", "question": "What does DORA say?", "expected": {"act": "DORA", "article": "6"}}
+    _, code = run(Assistant(Broken([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
+    assert code == 1

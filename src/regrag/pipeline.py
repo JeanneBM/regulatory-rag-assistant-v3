@@ -14,9 +14,11 @@ from regrag.verification import ModelVerifier, verify_claims
 DISCLAIMER = ("Research support only. Answers quote the original published acts, not "
               "consolidated versions. NIST AI RMF is voluntary guidance, not EU law. "
               "Answers are not legal advice or a compliance assessment.")
+# Relations are returned only within the evidence (`linked_exceptions`, `modifies`):
+# the full link lists can name a hundred units (DORA Article 16(1)).
 EVIDENCE_FIELDS = ["id", "act", "article", "article_title", "paragraph", "point", "label",
                    "text", "url", "score", "reranker_score", "source_type", "version",
-                   "retrieval", "exceptions", "exception_to", "linked_exceptions", "modifies"]
+                   "retrieval", "linked_exceptions", "modifies"]
 
 UNAVAILABLE_VERSION_RE = re.compile(
     r"\b(?:consolidated\s+(?:(?:legal|statutory)\s+)?(?:text|version|wording|act|law|DORA|(?:EU\s+)?AI\s+Act)"
