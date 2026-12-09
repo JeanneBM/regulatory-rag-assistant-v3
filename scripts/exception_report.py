@@ -12,16 +12,26 @@ from collections import defaultdict
 from pathlib import Path
 
 from regrag.exceptions import link_exceptions
-from regrag.sources import PDF_SOURCES, pdf_scope_pages
+from regrag.sources import PDF_SOURCES, pdf_scope_links
 from regrag.storage import LocalCorpusStore
 
 # (act, exception provision) -> provisions that must be among its targets.
 # A provision is "article(paragraph)" or "article(paragraph)(point)".
 REQUIRED = {
-    ("AI_ACT", "53(2)"): ["53(1)(a)", "53(1)(b)"],
+    ("AI_ACT", "53(2)"): ["53(1)(a)", "53(1)(b)"],   # open-source exception
+    ("AI_ACT", "54(6)"): ["54(1)"],                  # "set out in this Article"
+    ("AI_ACT", "6(3)(a)"): ["6(2)"],                 # "By derogation from paragraph 2"
+    ("AI_ACT", "46(1)"): ["43(1)", "43(2)"],         # "By way of derogation from Article 43"
+    ("AI_ACT", "86(2)"): ["86(1)"],
+    ("DORA", "16(1)(a)"): ["5(1)", "6(1)", "15"],    # "Articles 5 to 15 ... shall not apply to:"
+    ("DORA", "31(8)(i)"): ["31(1)(a)"],
+}
+# Units that must list these exceptions (rule provision -> exception provisions).
+REQUIRED_EXCEPTIONS = {
+    ("GPAI_TRANSPARENCY", "GPAI_TRANSPARENCY-page-5-part-1"): ["AI_ACT-art-53-par-2"],
 }
 # Printed in full for review; not enforced.
-SHOW = [("AI_ACT", "53(2)"), ("AI_ACT", "54(6)"), ("AI_ACT", "6(3)"), ("AI_ACT", "46(1)"), ("DORA", "16(1)")]
+SHOW = [("AI_ACT", "54(6)"), ("AI_ACT", "6(3)"), ("AI_ACT", "74(4)"), ("AI_ACT", "74(7)"), ("DORA", "30(3)")]
 SCOPE_TERMS = re.compile(r"open[- ]source|53\(2\)|exempt|shall not apply|does not apply|do not apply", re.IGNORECASE)
 MAX_NOTICE = 7000
 
@@ -44,7 +54,7 @@ def main() -> int:
         return 1
     manifest, units = active
     # Recompute from the text: the check covers the linker, not only stored fields.
-    report = link_exceptions(units, pdf_scope_pages())
+    report = link_exceptions(units, pdf_scope_links())
     by_id = {u["id"]: u for u in units}
     by_provision = defaultdict(list)
     for unit in units:
@@ -58,11 +68,17 @@ def main() -> int:
            f"manifest: {manifest.get('exception_links')}")
 
     for (act, source), required in REQUIRED.items():
-        sources = by_provision.get((act, source), [])
+        sources = [u for (a, p), group in by_provision.items() if a == act
+                   and (p == source or p.startswith(source + "(")) for u in group]
         targets = {provision(by_id[t]) for u in sources for t in u["exception_to"]}
-        missing = [r for r in required if r not in targets]
+        # "15" accepts any unit of Article 15; "5(1)" any unit of Article 5(1).
+        missing = [r for r in required if not any(t == r or t.startswith(r + "(") for t in targets)]
         if not sources or missing:
-            failures.append(f"{act} {source} should be linked to {required}; links: {sorted(targets)}")
+            failures.append(f"{act} {source} should be linked to {required}; missing {missing}")
+    for (_act, uid), required in REQUIRED_EXCEPTIONS.items():
+        listed = (by_id.get(uid) or {}).get("exceptions") or []
+        if any(r not in listed for r in required):
+            failures.append(f"{uid} should list exceptions {required}; lists {listed}")
 
     lines = []
     for unit in units:
@@ -80,7 +96,7 @@ def main() -> int:
     for act, source in SHOW:
         for unit in by_provision.get((act, source), []):
             targets = [provision(by_id[t]) for t in unit["exception_to"]]
-            shown.append(f"{unit['id']} -> {targets[:20]}\n{unit['text'][:700]}")
+            shown.append(f"{unit['id']} -> {targets[:20]}\n{unit['text'][:500]}")
     notice("exception links: known provisions", "\n\n".join(shown) or "none")
 
     pdf_lines = []

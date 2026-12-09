@@ -66,6 +66,13 @@ button:disabled { opacity: 0.55; cursor: progress; }
 blockquote.quote { margin: 0; padding: 0.6rem 0.9rem; background: #f4f2ec; border-radius: 4px;
   white-space: pre-line; font-size: 0.95rem; }
 
+.exceptions { margin: 1.5rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line);
+  border-left: 4px solid var(--warn); border-radius: 6px; background: #fffaf1; }
+.exceptions h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--warn); }
+.exception { margin-top: 0.9rem; }
+.exceptions-ok { font: 0.85rem system-ui, sans-serif; color: var(--ok); margin: 0.5rem 0 0; }
+.badge.linked { background: #fbefdc; color: var(--warn); }
+
 details { margin-top: 1.5rem; }
 summary { cursor: pointer; font: 600 0.9rem system-ui, sans-serif; color: var(--muted); }
 

@@ -1,11 +1,13 @@
-"""Question answering pipeline: retrieve -> check scope -> generate -> verify."""
+"""Question answering pipeline: retrieve -> add linked exceptions -> check scope ->
+generate -> verify -> check that exceptions to the cited rules are stated."""
 import re
 from time import perf_counter
 
 from regrag import guard, telemetry
 from regrag.config import Settings
+from regrag.exceptions import exception_coverage
 from regrag.generation import Generator, citation
-from regrag.retrieval import AzureSearchRetriever, LocalRetriever
+from regrag.retrieval import MAX_LINKED_EXCEPTIONS, AzureSearchRetriever, LocalRetriever, with_linked_exceptions
 from regrag.sources import all_sources, source_url
 from regrag.verification import ModelVerifier, verify_claims
 
@@ -13,7 +15,8 @@ DISCLAIMER = ("Research support only. Answers quote the original published acts,
               "consolidated versions. NIST AI RMF is voluntary guidance, not EU law. "
               "Answers are not legal advice or a compliance assessment.")
 EVIDENCE_FIELDS = ["id", "act", "article", "article_title", "paragraph", "point", "label",
-                   "text", "url", "score", "reranker_score", "source_type", "version"]
+                   "text", "url", "score", "reranker_score", "source_type", "version",
+                   "retrieval", "exceptions", "exception_to", "linked_exceptions", "modifies"]
 
 UNAVAILABLE_VERSION_RE = re.compile(
     r"\b(?:consolidated\s+(?:(?:legal|statutory)\s+)?(?:text|version|wording|act|law|DORA|(?:EU\s+)?AI\s+Act)"
@@ -49,8 +52,10 @@ def _add_usage(total: dict, usage: dict) -> None:
 class Assistant:
     def __init__(self, retriever, generator: Generator | None = None,
                  verifier: ModelVerifier | None = None, policy: str = "strict",
-                 manifest: dict | None = None, log_questions: bool = False):
+                 manifest: dict | None = None, log_questions: bool = False,
+                 max_linked_exceptions: int = MAX_LINKED_EXCEPTIONS):
         self.retriever = retriever
+        self.max_linked_exceptions = max_linked_exceptions
         self.generator = generator
         self.verifier = verifier
         self.policy = policy
@@ -64,13 +69,23 @@ class Assistant:
             "generation": self.generator is not None,
             "verification": "model" if self.verifier else "rules",
             "claim_policy": self.policy,
+            "max_linked_exceptions": self.max_linked_exceptions,
             "acts": {key: {"celex": act.celex, "title": act.title, "url": source_url(act),
                            "source_type": act.source_type, "version": act.version}
                      for key, act in all_sources().items()},
             "corpus": {key: manifest.get(key) for key in ("corpus_sha256", "fetched_at", "units",
-                                                          "parser_version")},
+                                                          "parser_version", "linker_version")},
             "disclaimer": DISCLAIMER,
         }
+
+    def _fetch(self, ids: list[str]) -> list[dict]:
+        fetch = getattr(self.retriever, "fetch", None)
+        return fetch(ids) if fetch else []
+
+    def retrieve(self, question: str, act: str | None = None) -> list[dict]:
+        """Search results plus the exceptions linked to them (regrag.exceptions)."""
+        evidence = self.retriever.retrieve(question, act)
+        return with_linked_exceptions(evidence, self._fetch, self.max_linked_exceptions)
 
     def ask(self, question: str, act: str | None = None) -> dict:
         question = question.strip()
@@ -80,8 +95,10 @@ class Assistant:
                             question_chars=len(question)) as root:
             start = perf_counter()
             with telemetry.span("regrag.retrieve") as current:
-                evidence = self.retriever.retrieve(question, act)
+                evidence = self.retrieve(question, act)
                 current.set_attribute("regrag.evidence_count", len(evidence))
+                current.set_attribute("regrag.linked_exceptions",
+                                      sum(unit["retrieval"] == "linked_exception" for unit in evidence))
             # Retrieved text is untrusted: drop excerpts that carry injection payloads
             # before they reach the model, and report them instead of hiding them.
             evidence, quarantined = guard.partition(evidence)
@@ -91,7 +108,7 @@ class Assistant:
                 "question": question, "act_filter": act, "backend": self.retriever.name,
                 "evidence": [{**{k: unit.get(k) for k in EVIDENCE_FIELDS}, "citation": citation(unit)}
                              for unit in evidence],
-                "claims": [], "rejected_claims": [], "abstention_reason": "",
+                "claims": [], "rejected_claims": [], "abstention_reason": "", "exception_check": None,
                 "quarantined_evidence": quarantined,
                 "usage": usage, "timings_ms": timings, "disclaimer": DISCLAIMER,
                 "corpus_sha256": (self.manifest or {}).get("corpus_sha256"),
@@ -127,6 +144,9 @@ class Assistant:
                     result.update(claims=accepted, rejected_claims=rejected)
                     if accepted:
                         result["status"] = "answered"
+                        # The answer may be right about the rule and still leave out an
+                        # exception in another unit; report every such exception.
+                        result["exception_check"] = exception_coverage(accepted, evidence, self._fetch, rejected)
                     else:
                         result.update(status="insufficient_evidence", abstention_reason=(
                             "No generated claim passed support verification."))
@@ -135,6 +155,8 @@ class Assistant:
             root.set_attribute("regrag.claims_accepted", len(result["claims"]))
             root.set_attribute("regrag.claims_rejected", len(result["rejected_claims"]))
             root.set_attribute("regrag.claims_dropped", result.get("claims_dropped", 0))
+            if result["exception_check"]:
+                root.set_attribute("regrag.exception_check", result["exception_check"]["status"])
             for key, value in usage.items():
                 root.set_attribute(f"regrag.tokens.{key}", value)
         return result
@@ -169,4 +191,4 @@ def build_assistant(settings: Settings, log=print) -> Assistant:
         if settings.verify_claims:
             verifier = ModelVerifier(client, settings.verifier_deployment or settings.chat_deployment)
     return Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
-                     settings.log_questions)
+                     settings.log_questions, settings.max_linked_exceptions)

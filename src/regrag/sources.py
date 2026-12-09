@@ -60,17 +60,25 @@ def source_url(source: Act) -> str:
 
 
 @dataclass(frozen=True)
+class ScopeLink:
+    """An exception elsewhere that the document itself says governs all of it.
+
+    `marker` must appear on `page` (whitespace-normalised, case-insensitive) or the
+    import fails; `unit_ids` are the units that hold the exception.
+    """
+    page: int
+    marker: str
+    unit_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class PdfSource:
     source: Act
     url: str
     pages: int
     markers: tuple[str, ...]
     sha256: str
-    # Pages that set the scope and exemptions of the whole document. They are linked
-    # as exceptions to every other page (regrag.exceptions); each scope page must
-    # contain every scope marker, or the import fails.
-    scope_pages: tuple[int, ...] = ()
-    scope_markers: tuple[str, ...] = ()
+    scope_links: tuple[ScopeLink, ...] = ()
 
 
 # Fixed editions: changed bytes require explicit source review, never silent replacement.
@@ -88,7 +96,11 @@ PDF_SOURCES: dict[str, PdfSource] = {
             'voluntary_code', 'Final, 10 July 2025'),
         'https://ec.europa.eu/newsroom/dae/redirection/document/118120',
         6, ('Transparency Chapter', 'Signatories', 'Article 53'),
-        '407e3a0a66327847a4bddb811fe619c8a588892ec451d23435d06485c20a4cf8'),
+        '407e3a0a66327847a4bddb811fe619c8a588892ec451d23435d06485c20a4cf8',
+        # Page 4: the chapter covers Article 53(1), points (a) and (b), "without prejudice
+        # to the exception laid down in Article 53(2) AI Act" (open-source models).
+        (ScopeLink(4, 'without prejudice to the exception laid down in Article 53(2) AI Act',
+                   ('AI_ACT-art-53-par-2',)),)),
     'GPAI_COPYRIGHT': PdfSource(
         Act('GPAI_COPYRIGHT', "", 0, 'GPAI Code: Copyright',
             'General-Purpose AI Code of Practice: Copyright',
@@ -106,5 +118,5 @@ PDF_SOURCES: dict[str, PdfSource] = {
 }
 
 
-def pdf_scope_pages() -> dict[str, tuple[int, ...]]:
-    return {key: spec.scope_pages for key, spec in PDF_SOURCES.items() if spec.scope_pages}
+def pdf_scope_links() -> dict[str, tuple[ScopeLink, ...]]:
+    return {key: spec.scope_links for key, spec in PDF_SOURCES.items() if spec.scope_links}

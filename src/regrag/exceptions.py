@@ -16,30 +16,37 @@ Detected forms (English Official Journal wording):
 * "By way of derogation from <reference>" and "By derogation from <reference>";
 * "<reference> shall not apply" / "does not apply": the reference closest to the verb
   in the sentence's subject;
-* "exempt(ed) from <reference>".
+* "exempt(ed) from <reference>";
+* "Notwithstanding <reference>": an override is not a carve-out, but an answer about
+  the overridden rule is incomplete without it.
 
 References: "Article N", "Articles N to M", "Article N(p)", "Article N(p), point (x)",
-"paragraph(s) N", "point(s) (x) and (y)", "point (x) of paragraph N", "of this Article".
+"paragraph(s) N", "point(s) (x) and (y)", "point (x) of paragraph N", "this Article"
+(the whole article) and "the first subparagraph" (the other units of the same
+paragraph).
 Not linked: references to other acts ("of Regulation (EU) 2016/679", "of Directive"),
 act-wide exclusions ("This Regulation does not apply to ..."), exceptions within the
 same unit (verification already checks those) and references that resolve to no unit.
 Unresolved detections are returned for review instead of being dropped silently.
 
 PDF guidance is cut into pages, not provisions, so it has no machine-readable
-references. A registered PDF can instead name the pages that set the scope and
-exemptions of the whole document (`PdfSource.scope_pages`); those pages are linked to
-every other page of that document. Their markers are checked at import.
+references. A registered PDF can instead declare scope links (`PdfSource.scope_links`):
+a page whose text (checked at import) says that an exception elsewhere governs the
+whole document, and the units holding that exception. The GPAI Code Transparency
+chapter states on page 4 that it applies "without prejudice to the exception laid down
+in Article 53(2) AI Act", so every page of it is linked to AI Act Article 53(2).
 """
 import re
 from collections import defaultdict
 
-LINKER_VERSION = "1"
+LINKER_VERSION = "2"
 LINK_FIELDS = ("exceptions", "exception_to")
 
 DEROGATION_RE = re.compile(r"\bby\s+(?:way\s+of\s+)?derogation\s+from\b", re.IGNORECASE)
 NOT_APPLY_RE = re.compile(
     r"\b(?:shall|does|do)\s+not\s+apply\b|\bshall\s+not\s+be\s+applicable\b", re.IGNORECASE)
 EXEMPT_RE = re.compile(r"\bexempt(?:ed)?\s+from\b", re.IGNORECASE)
+NOTWITHSTANDING_RE = re.compile(r"\bnotwithstanding\b", re.IGNORECASE)
 SENTENCE_END_RE = re.compile(r"(?<=[.;:])\s+|\n")
 
 TOKEN_RE = re.compile(
@@ -57,7 +64,8 @@ TOKEN_RE = re.compile(
     r"|(?P<word>[^\s,]+)",
     re.IGNORECASE)
 REFERENCE_KINDS = {"this", "article", "paragraph", "point", "subparagraph", "num", "paren", "conj", "of", "filler"}
-KEYWORDS = {"article", "paragraph", "point"}
+KEYWORDS = {"article", "paragraph", "point", "this", "subparagraph"}
+LEVELS = ("article", "paragraph", "point")
 
 # Closest reference must sit this near the trigger phrase (characters).
 SUBJECT_WINDOW = 120
@@ -95,7 +103,13 @@ def _groups(text: str) -> list[dict]:
     return [g for g in groups if g["targets"]]
 
 
+ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"]
+
+
 def _letter_range(start: str, end: str) -> list[str]:
+    """'(a) to (d)' or '(i) to (iv)'; two Roman numerals are read as Roman. Otherwise keep the ends."""
+    if start in ROMAN and end in ROMAN and ROMAN.index(start) < ROMAN.index(end):
+        return ROMAN[ROMAN.index(start):ROMAN.index(end) + 1]
     if len(start) == len(end) == 1 and start <= end:
         return [chr(c) for c in range(ord(start), ord(end) + 1)]
     return [start, end]
@@ -120,11 +134,22 @@ def _interpret(tokens: list[tuple]) -> list[dict]:
 
     def finish():
         nonlocal current
-        if any(current.get(level) for level in ("article", "paragraph", "point")):
-            targets.append(current)
+        if any(current.get(level) for level in LEVELS):
+            targets.append({level: current[level] for level in LEVELS if current.get(level)})
+        elif current.get("this_article"):
+            targets.append({"whole_article": True})
+        elif current.get("subparagraph"):
+            targets.append({"same_paragraph": True})
         current = {}
 
     for kind, value, *_ in tokens:
+        if kind == "this":
+            if value.lower().endswith("article"):
+                current["this_article"] = True
+            continue
+        if kind == "subparagraph":
+            current["subparagraph"] = True
+            continue
         if kind in KEYWORDS:
             if current.get(kind):
                 finish()
@@ -144,8 +169,6 @@ def _interpret(tokens: list[tuple]) -> list[dict]:
             ranged = False
         elif kind == "conj":
             ranged = value.lower() == "to"
-        elif kind == "this" and value.lower().endswith("article"):
-            current["this_article"] = True
     finish()
     return targets
 
@@ -165,10 +188,11 @@ def detect(text: str) -> list[dict]:
             after = [g for g in groups if match.end() <= g["start"] <= match.end() + OBJECT_WINDOW]
             if after:
                 found.append({"kind": "derogation", "group": after[0], "sentence": sentence})
-        for match in EXEMPT_RE.finditer(sentence):
-            after = [g for g in groups if match.end() <= g["start"] <= match.end() + OBJECT_WINDOW]
-            if after:
-                found.append({"kind": "exemption", "group": after[0], "sentence": sentence})
+        for kind, pattern in (("exemption", EXEMPT_RE), ("override", NOTWITHSTANDING_RE)):
+            for match in pattern.finditer(sentence):
+                after = [g for g in groups if match.end() <= g["start"] <= match.end() + OBJECT_WINDOW]
+                if after:
+                    found.append({"kind": kind, "group": after[0], "sentence": sentence})
         for match in NOT_APPLY_RE.finditer(sentence):
             before = [g for g in groups if g["end"] <= match.start()
                       and match.start() - g["end"] <= SUBJECT_WINDOW
@@ -189,6 +213,9 @@ class _Index:
                 self.by_article[(unit["act"], str(unit["article"]))].append(unit)
 
     def resolve(self, source: dict, target: dict) -> list[dict]:
+        if target.get("same_paragraph"):
+            return [u for u in self.by_article.get((source["act"], str(source["article"])), [])
+                    if u.get("paragraph") == source.get("paragraph")]
         articles = target.get("article") or [str(source["article"])]
         paragraphs, points = target.get("paragraph"), target.get("point")
         matched = []
@@ -214,7 +241,7 @@ def _provision(unit: dict) -> tuple:
     return unit["act"], str(unit.get("article")), unit.get("paragraph"), unit.get("point")
 
 
-def link_exceptions(units: list[dict], pdf_scope: dict[str, tuple[int, ...]] | None = None) -> dict:
+def link_exceptions(units: list[dict], scope_links: dict[str, tuple] | None = None) -> dict:
     """Annotate units in place with `exceptions` and `exception_to`; return a report.
 
     Deterministic and idempotent: existing links are recomputed from the text.
@@ -239,27 +266,34 @@ def link_exceptions(units: list[dict], pdf_scope: dict[str, tuple[int, ...]] | N
             for target in group["targets"]:
                 targets.extend(u for u in index.resolve(unit, target) if _provision(u) != _provision(unit))
             if not targets:
-                unresolved.append({"unit_id": unit["id"], "kind": item["kind"], "sentence": item["sentence"][:400]})
+                # "the first subparagraph" of a paragraph that is a single unit is an
+                # exception inside the unit, which verification already checks.
+                if not all(t.get("same_paragraph") for t in group["targets"]):
+                    unresolved.append({"unit_id": unit["id"], "kind": item["kind"],
+                                       "sentence": item["sentence"][:400]})
                 continue
             for target in targets:
                 if target["id"] not in unit["exception_to"]:
                     unit["exception_to"].append(target["id"])
                 if unit["id"] not in target["exceptions"]:
                     target["exceptions"].append(unit["id"])
-    for key, pages in (pdf_scope or {}).items():
+    for key, links in (scope_links or {}).items():
         source_units = [u for u in units if u["act"] == key]
-        scope = [u for u in source_units if _page(u) in pages]
-        scope_ids = {u["id"] for u in scope}
-        for unit in source_units:
-            if unit["id"] in scope_ids:
+        for link in links:
+            holders = [by_id[uid] for uid in link.unit_ids if uid in by_id]
+            if len(holders) != len(link.unit_ids) or not source_units:
+                unresolved.append({"unit_id": f"{key}-page-{link.page}", "kind": "scope_link",
+                                   "sentence": f"{link.marker} -> {', '.join(link.unit_ids)}"})
                 continue
-            for scope_unit in scope:
-                unit["exceptions"].append(scope_unit["id"])
-                scope_unit["exception_to"].append(unit["id"])
+            for unit in source_units:
+                for holder in holders:
+                    unit["exceptions"].append(holder["id"])
+                    holder["exception_to"].append(unit["id"])
     order = {unit["id"]: unit.get("ordinal", 0) for unit in units}
     for unit in units:
         for field in LINK_FIELDS:
-            unit[field] = sorted(set(unit[field]), key=lambda uid: (by_id[uid]["act"] != unit["act"], order[uid], uid))
+            unit[field] = sorted(set(unit[field]),
+                                 key=lambda uid: (by_id[uid]["act"] != unit["act"], order[uid], uid))
     return {
         "detections": detections,
         "exception_units": sum(bool(u["exception_to"]) for u in units),
@@ -269,6 +303,85 @@ def link_exceptions(units: list[dict], pdf_scope: dict[str, tuple[int, ...]] | N
     }
 
 
-def _page(unit: dict) -> int | None:
-    match = re.search(r"-page-(\d+)-", unit["id"])
-    return int(match.group(1)) if match else None
+def provision_key(unit: dict) -> tuple:
+    """Units of one EU paragraph form one provision; any other unit stands alone.
+
+    DORA Article 16(1) is a lead-in ("Articles 5 to 15 ... shall not apply to:") with
+    eight points. It is one exception, and must be added and reported as one.
+    """
+    if unit.get("article") is not None:
+        return unit["act"], str(unit["article"]), unit.get("paragraph")
+    return (unit["id"],)
+
+
+def provision_citation(units: list[dict]) -> str:
+    from regrag.generation import citation
+    from regrag.parser import citation_label
+    first = units[0]
+    if len(units) == 1 or first.get("article") is None:
+        return citation(first)
+    return citation({**first, "label": citation_label(str(first["article"]), first.get("paragraph"))})
+
+
+def provision_text(units: list[dict]) -> str:
+    """Join the units of a provision, repeating a shared lead-in only once."""
+    lines: list[str] = []
+    for unit in units:
+        lines.extend(line for line in unit.get("text", "").splitlines() if line not in lines)
+    return "\n".join(lines)
+
+
+def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
+                       rejected_claims: list[dict] | None = None) -> dict:
+    """Which exceptions to the cited rules does the shown answer itself cite?
+
+    Exceptions are counted per provision: citing any point of DORA Article 16(1)
+    covers that exception. `missing` lists every linked exception provision that no
+    shown claim cites, with its text, so the reader sees the clause even when the
+    answer leaves it out. The check does not decide whether the exception applies to
+    the question; it reports that the source has one and the answer does not state it.
+    """
+    from regrag.generation import citation
+    by_id = {unit["id"]: unit for unit in evidence}
+    cited = set(claim["unit_id"] for claim in claims)
+    rejected_units = {claim["unit_id"] for claim in rejected_claims or []}
+    linked: dict[str, list[str]] = {}
+    for uid in dict.fromkeys(claim["unit_id"] for claim in claims):
+        for exception in (by_id.get(uid) or {}).get("exceptions") or []:
+            rules = linked.setdefault(exception, [])
+            if uid not in rules:
+                rules.append(uid)
+    lookup = dict(by_id)
+    absent = [uid for uid in linked if uid not in lookup]
+    if absent and fetch is not None:
+        lookup.update({unit["id"]: unit for unit in fetch(absent)})
+    provisions: dict[tuple, dict] = {}
+    for uid, rules in linked.items():
+        unit = lookup.get(uid) or {"id": uid, "act": uid.split("-")[0], "label": uid, "text": None}
+        entry = provisions.setdefault(provision_key(unit), {"units": [], "rules": []})
+        entry["units"].append(unit)
+        entry["rules"].extend(rule for rule in rules if rule not in entry["rules"])
+    covered, missing = [], []
+    for entry in provisions.values():
+        units = entry["units"]
+        unit_ids = [unit["id"] for unit in units]
+        label = provision_citation(units) if all(unit.get("act") in _sources() for unit in units) else unit_ids[0]
+        if cited & set(unit_ids):
+            covered.append(label)
+            continue
+        missing.append({
+            "citation": label,
+            "unit_ids": unit_ids,
+            "url": units[0].get("url"),
+            "text": provision_text(units) if all(unit.get("text") for unit in units) else None,
+            "exception_to": [citation(by_id[rule]) for rule in entry["rules"] if rule in by_id],
+            "in_evidence": all(uid in by_id for uid in unit_ids),
+            "claim_rejected": bool(rejected_units & set(unit_ids)),
+        })
+    status = "none" if not provisions else ("complete" if not missing else "incomplete")
+    return {"status": status, "linked": len(provisions), "covered": covered, "missing": missing}
+
+
+def _sources() -> dict:
+    from regrag.sources import all_sources
+    return all_sources()

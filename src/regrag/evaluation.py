@@ -4,8 +4,18 @@ Automatic checks separate three questions the pilot showed must not be conflated
 did retrieval find the expected article, did the answer cite it, and does each
 statement follow from its quotation. The verifier labels answer the third only
 provisionally; the Markdown report contains a manual-review column for that reason.
+
+v3 adds a fourth question: is an exception that modifies the cited rule part of the
+evidence, and does the answer state it? A case can list `expected_exceptions`
+(locators like `expected`, optionally with a paragraph). The report counts whether
+each one was retrieved (search or linked), cited by a shown claim, or at least shown
+to the reader by the completeness check. A retrieval-only run fails when an expected
+exception is not in the evidence. Every report lists the retrieved unit IDs per case,
+marked as search results or linked exceptions, so a miss can be traced to retrieval
+or to generation.
 """
 import json
+import re
 import statistics
 from collections import Counter
 from datetime import UTC, datetime
@@ -21,6 +31,7 @@ def load_cases(path: Path) -> list[dict]:
         if not {"id", "question"} <= set(case):
             raise ValueError(f"Invalid case: {case}")
         _expected(case)
+        _expected_exceptions(case)
     return cases
 
 
@@ -42,6 +53,68 @@ def _expected(case: dict) -> dict | None:
     return {"act": expected["act"], "article": str(expected["article"])}
 
 
+def _expected_exceptions(case: dict) -> list[dict]:
+    items = case.get("expected_exceptions") or []
+    if not isinstance(items, list):
+        raise ValueError("expected_exceptions must be a list")
+    out = []
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get("act"), str):
+            raise ValueError("Each expected exception needs an act and an article or unit_ids")
+        if "unit_ids" in item:
+            out.append(_expected({"expected": {"act": item["act"], "unit_ids": item["unit_ids"]}}))
+        elif item.get("article") is not None:
+            locator = {"act": item["act"], "article": str(item["article"])}
+            if item.get("paragraph") is not None:
+                locator["paragraph"] = str(item["paragraph"])
+            out.append(locator)
+        else:
+            raise ValueError("Each expected exception needs an article or unit_ids")
+    return out
+
+
+def _exception_label(locator: dict) -> str:
+    if "unit_ids" in locator:
+        return ", ".join(locator["unit_ids"])
+    return f"{locator['act']} {locator['article']}" + (f"({locator['paragraph']})" if "paragraph" in locator else "")
+
+
+def _exception_matches(item: dict, locator: dict) -> bool:
+    uid = item.get("unit_id", item.get("id"))
+    if "unit_ids" in locator:
+        return item.get("act") == locator["act"] and uid in locator["unit_ids"]
+    if item.get("act") != locator["act"] or str(item.get("article")) != locator["article"]:
+        return False
+    return "paragraph" not in locator or str(item.get("paragraph")) == locator["paragraph"]
+
+
+def _exception_rows(case: dict, evidence: list[dict], result: dict | None) -> list[dict]:
+    rows = []
+    for locator in _expected_exceptions(case):
+        row = {"exception": _exception_label(locator),
+               "retrieved": any(_exception_matches(item, locator) for item in evidence)}
+        if result is not None:
+            claims = result.get("claims", [])
+            missing = (result.get("exception_check") or {}).get("missing", [])
+            # Claims carry no paragraph field; read it from the cited unit.
+            row["cited"] = any(_exception_matches({**_unit_fields(c["unit_id"], evidence), "id": c["unit_id"]}, locator)
+                               for c in claims)
+            row["shown_as_missing"] = any(_exception_matches({**_unit_fields(uid, evidence), "id": uid}, locator)
+                                          for entry in missing for uid in entry["unit_ids"])
+            row["answered"] = result.get("status") == "answered"
+        rows.append(row)
+    return rows
+
+
+def _unit_fields(uid: str, evidence: list[dict]) -> dict:
+    """Act/article/paragraph of a unit ID, from the evidence or from the ID itself."""
+    for item in evidence:
+        if item["id"] == uid:
+            return item
+    match = re.match(r"(?P<act>[A-Z_]+)-art-(?P<article>\d+)(?:-par-(?P<paragraph>\d+))?", uid)
+    return match.groupdict() if match else {"act": uid.split("-")[0]}
+
+
 def _matches(item: dict, expected: dict | None) -> bool:
     if expected is None or item.get("act") != expected["act"]:
         return False
@@ -51,8 +124,12 @@ def _matches(item: dict, expected: dict | None) -> bool:
 
 
 def _retrieval_result(evidence: list[dict], expected: dict | None) -> dict:
-    ranks = [rank for rank, item in enumerate(evidence, 1) if _matches(item, expected)]
-    return {"retrieved": [item["id"] for item in evidence],
+    # Ranks count search results only; exceptions appended by linking have no rank.
+    searched = [item for item in evidence if item.get("retrieval", "search") == "search"]
+    ranks = [rank for rank, item in enumerate(searched, 1) if _matches(item, expected)]
+    return {"retrieved": [item["id"] for item in searched],
+            "linked_exceptions_added": [item["id"] for item in evidence
+                                        if item.get("retrieval") == "linked_exception"],
             "expected_retrieved": bool(ranks) if expected else None,
             "expected_rank": ranks[0] if ranks else None}
 
@@ -64,7 +141,7 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
     start = perf_counter()
     try:
         if retrieval_only:
-            evidence = assistant.retriever.retrieve(case["question"], case.get("act"))
+            evidence = assistant.retrieve(case["question"], case.get("act"))
             result = {"status": "retrieval_only", "evidence": evidence, "claims": [],
                       "rejected_claims": [], "usage": {}}
         else:
@@ -86,6 +163,8 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
         claims_dropped=result.get("claims_dropped", 0),
         abstention_reason=result.get("abstention_reason", ""),
         scope_rejection=result.get("scope_rejection"),
+        exception_check=result.get("exception_check"),
+        expected_exceptions=_exception_rows(case, result["evidence"], None if retrieval_only else result),
         usage=result.get("usage", {}),
     )
     if expected and not retrieval_only:
@@ -116,10 +195,11 @@ def _record_retrieval_after_error(assistant, case: dict, expected, row: dict) ->
     measured. If it fails as well, the row keeps only the error.
     """
     try:
-        evidence = assistant.retriever.retrieve(case["question"], case.get("act"))
+        evidence = assistant.retrieve(case["question"], case.get("act"))
     except Exception:
         return
-    row.update(**_retrieval_result(evidence, expected), retrieval_recorded_after_error=True)
+    row.update(**_retrieval_result(evidence, expected), retrieval_recorded_after_error=True,
+               expected_exceptions=_exception_rows(case, evidence, None))
 
 
 def _claim(claim: dict) -> dict:
@@ -140,6 +220,22 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
         tokens.update(r.get("usage") or {})
     cited = sum(r["check"] == "citation_hit_needs_review" for r in answerable)
     abstained = sum(r["check"] == "abstained" for r in controls)
+    exceptions = [e for r in rows for e in r.get("expected_exceptions") or []]
+    answered_exceptions = [e for e in exceptions if e.get("answered")]
+
+    def share(items, key):
+        return f"{sum(bool(e.get(key)) for e in items)}/{len(items)}"
+    exception_summary = {
+        "expected": len(exceptions),
+        "retrieved": share(exceptions, "retrieved"),
+        # Generation is needed to cite or to show a missing exception.
+        "cited_in_answer": "n/a" if retrieval_only else share(answered_exceptions, "cited"),
+        "cited_or_shown_to_reader": "n/a" if retrieval_only else
+        f"{sum(bool(e.get('cited') or e.get('shown_as_missing')) for e in answered_exceptions)}"
+        f"/{len(answered_exceptions)}",
+        "answers_with_unstated_linked_exceptions": "n/a" if retrieval_only else sum(
+            (r.get("exception_check") or {}).get("status") == "incomplete" for r in rows),
+    }
     return {
         "checks": dict(Counter(r["check"] for r in rows)),
         "expected_article_retrieved": f"{sum(bool(r.get('expected_retrieved')) for r in answerable)}/{len(answerable)}",
@@ -150,6 +246,7 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
         # Counted from what was retrieved, so it means the same in full and retrieval-only runs.
         "controls_without_evidence": f"{sum(r.get('retrieved') == [] for r in controls)}/{len(controls)}",
         "claim_support_labels": dict(support),
+        "exceptions": exception_summary,
         # Same retrieved fragments, same generation: the effect of verification alone.
         "verification": "n/a" if retrieval_only else {
             "claims_generated": sum(len(r.get("claims", [])) + len(r.get("rejected_claims", [])) for r in rows),
@@ -180,6 +277,11 @@ def markdown(report: dict) -> str:
         f"| Expected source locator ranked first | {s['expected_article_ranked_first']} |",
         f"| Expected source locator cited | {s['expected_article_cited']} |",
         f"| Correct abstentions | {s['correct_abstentions']} |",
+        f"| Expected exceptions retrieved | {s['exceptions']['retrieved']} |",
+        f"| Expected exceptions cited in the answer | {s['exceptions']['cited_in_answer']} |",
+        f"| Expected exceptions cited or shown to the reader | {s['exceptions']['cited_or_shown_to_reader']} |",
+        f"| Answers with linked exceptions they do not state | "
+        f"{s['exceptions']['answers_with_unstated_linked_exceptions']} |",
         f"| Verifier labels | {s['claim_support_labels']} |",
         f"| Verification effect | {s['verification']} |",
         f"| Tokens | {s['tokens']} |", "",
@@ -199,6 +301,15 @@ def markdown(report: dict) -> str:
             statement = claim["statement"].replace("|", "\\|")
             verdict = f"{claim['support']} ({claim['support_method']})"
             lines.append(f"| {row['id']} | {claim['citation']} | {statement} | {verdict} | {shown} | |")
+    lines += ["", "## Retrieved units per case", "",
+              "Search results in rank order; linked exceptions were added because they modify a retrieved unit.", "",
+              "| Case | Search results | Linked exceptions added | Expected exceptions |", "| --- | --- | --- | --- |"]
+    for row in report["cases"]:
+        expected = "; ".join(
+            f"{e['exception']}: " + ", ".join(k for k in ("retrieved", "cited", "shown_as_missing") if e.get(k))
+            for e in row.get("expected_exceptions") or []) or "-"
+        lines.append(f"| {row['id']} | {', '.join(row.get('retrieved') or []) or '-'} | "
+                     f"{', '.join(row.get('linked_exceptions_added') or []) or '-'} | {expected} |")
     return "\n".join(lines) + "\n"
 
 
@@ -222,4 +333,8 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
     (output_dir / f"{stem}.md").write_text(markdown(report), encoding="utf-8")
     report["files"] = [str(output_dir / f"{stem}.json"), str(output_dir / f"{stem}.md")]
     failed = FAILURES & set(report["summary"]["checks"])
-    return report, int(bool(failed))
+    missed = [(row["id"], e["exception"]) for row in rows for e in row.get("expected_exceptions") or []
+              if not e["retrieved"]]
+    for case_id, exception in missed:
+        log(f"{case_id}: expected exception {exception} not in the evidence")
+    return report, int(bool(failed) or bool(missed))

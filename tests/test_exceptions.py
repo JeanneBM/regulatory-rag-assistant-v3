@@ -1,6 +1,7 @@
 import pytest
 
-from regrag.exceptions import detect, link_exceptions
+from regrag.exceptions import detect, link_exceptions, provision_citation, provision_key, provision_text
+from regrag.sources import ScopeLink
 
 LEAD_53 = "1. Providers of general-purpose AI models shall:"
 ART_53_2 = ("2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI "
@@ -141,21 +142,98 @@ def test_separate_articles_in_one_subject_are_separate_targets():
     assert by_id(units)["AI_ACT-art-8-par-1"]["exception_to"] == ["AI_ACT-art-6-par-1", "AI_ACT-art-7-par-1"]
 
 
-def test_pdf_scope_pages_link_to_every_other_page_of_the_document():
-    def page(n):
-        return {"id": f"GPAI_TRANSPARENCY-page-{n}-part-1", "act": "GPAI_TRANSPARENCY", "article": None,
-                "paragraph": None, "point": None, "text": f"Page {n}", "ordinal": n,
-                "source_type": "voluntary_code"}
+def page(n, act="GPAI_TRANSPARENCY"):
+    return {"id": f"{act}-page-{n}-part-1", "act": act, "article": None, "paragraph": None, "point": None,
+            "label": f"PDF page {n}, part 1", "text": f"Page {n}", "ordinal": 100 + n, "source_type": "voluntary_code"}
+
+
+def test_declared_scope_link_attaches_the_exception_to_every_page():
     units = [page(n) for n in range(1, 7)] + article_53()
-    link_exceptions(units, {"GPAI_TRANSPARENCY": (4,)})
+    link = ScopeLink(4, "without prejudice to the exception laid down in Article 53(2) AI Act",
+                     ("AI_ACT-art-53-par-2",))
+    report = link_exceptions(units, {"GPAI_TRANSPARENCY": (link,)})
     ids = by_id(units)
-    assert ids["GPAI_TRANSPARENCY-page-5-part-1"]["exceptions"] == ["GPAI_TRANSPARENCY-page-4-part-1"]
-    assert ids["GPAI_TRANSPARENCY-page-4-part-1"]["exceptions"] == []
-    assert len(ids["GPAI_TRANSPARENCY-page-4-part-1"]["exception_to"]) == 5
+    assert all(ids[f"GPAI_TRANSPARENCY-page-{n}-part-1"]["exceptions"] == ["AI_ACT-art-53-par-2"] for n in range(1, 7))
+    assert ids["AI_ACT-art-53-par-2"]["exception_to"][:2] == ["AI_ACT-art-53-par-1-pt-a", "AI_ACT-art-53-par-1-pt-b"]
+    assert len(ids["AI_ACT-art-53-par-2"]["exception_to"]) == 8
     assert ids["AI_ACT-art-53-par-3"]["exceptions"] == []
+    assert report["unresolved"] == []
+
+
+def test_scope_link_to_a_missing_unit_is_reported():
+    units = [page(n) for n in range(1, 3)]
+    report = link_exceptions(units, {"GPAI_TRANSPARENCY": (ScopeLink(1, "marker", ("AI_ACT-art-53-par-2",)),)})
+    assert report["unresolved"][0]["kind"] == "scope_link"
+    assert units[0]["exceptions"] == []
+
+
+def test_this_article_means_the_whole_article_except_the_exception_itself():
+    units = [eu("AI_ACT-art-54-par-1", 54, "1", ordinal=1), eu("AI_ACT-art-54-par-2", 54, "2", ordinal=2),
+             eu("AI_ACT-art-54-par-6", 54, "6", text=(
+                 "6. The obligation set out in this Article shall not apply to providers of general-purpose AI models "
+                 "that are released under a free and open-source licence, unless the models present systemic risks."),
+                ordinal=3),
+             eu("AI_ACT-art-55-par-1", 55, "1", ordinal=4)]
+    link_exceptions(units)
+    assert by_id(units)["AI_ACT-art-54-par-6"]["exception_to"] == ["AI_ACT-art-54-par-1", "AI_ACT-art-54-par-2"]
+
+
+def test_counter_exception_to_the_first_subparagraph_links_within_the_paragraph():
+    lead = "3. By derogation from paragraph 2, an AI system shall not be considered to be high-risk where:"
+    units = [eu("AI_ACT-art-6-par-2", 6, "2", ordinal=1),
+             eu("AI_ACT-art-6-par-3-pt-a", 6, "3", "a", lead + "\n(a) it performs a narrow procedural task;", ordinal=2),
+             eu("AI_ACT-art-6-par-3-pt-b", 6, "3", "b", lead + "\n(b) it improves a completed activity;", ordinal=3),
+             eu("AI_ACT-art-6-par-3-text-1", 6, "3", None, (
+                 "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be "
+                 "considered to be high-risk where the AI system performs profiling of natural persons."), ordinal=4)]
+    report = link_exceptions(units)
+    ids = by_id(units)
+    assert ids["AI_ACT-art-6-par-2"]["exceptions"] == ["AI_ACT-art-6-par-3-pt-a", "AI_ACT-art-6-par-3-pt-b"]
+    assert ids["AI_ACT-art-6-par-3-text-1"]["exception_to"] == ["AI_ACT-art-6-par-3-pt-a", "AI_ACT-art-6-par-3-pt-b"]
+    assert report["unresolved"] == []
+
+
+def test_subparagraph_reference_inside_a_single_unit_paragraph_is_not_unresolved():
+    units = [eu("DORA-art-28-par-2", 28, "2", act="DORA", text=(
+        "2. Financial entities shall adopt a strategy. By way of derogation from the first subparagraph, "
+        "microenterprises may adopt a simplified strategy."))]
+    report = link_exceptions(units)
+    assert units[0]["exception_to"] == [] and report["unresolved"] == []
+
+
+def test_notwithstanding_with_an_explicit_reference_is_linked_as_an_override():
+    units = [eu("AI_ACT-art-10-par-1", 10, "1", ordinal=1),
+             eu("AI_ACT-art-10-par-5", 10, "5", text=(
+                 "5. Notwithstanding paragraph 1, providers may exceptionally process special categories of data."),
+                ordinal=2)]
+    [item] = detect(units[1]["text"])
+    assert item["kind"] == "override"
+    link_exceptions(units)
+    assert by_id(units)["AI_ACT-art-10-par-1"]["exceptions"] == ["AI_ACT-art-10-par-5"]
+
+
+def test_provision_helpers_merge_points_of_one_paragraph():
+    lead = "1. Articles 5 to 15 of this Regulation shall not apply to:"
+    units = [eu("DORA-art-16-par-1-pt-a", 16, "1", "a", lead + "\n(a) small investment firms;", act="DORA"),
+             eu("DORA-art-16-par-1-pt-b", 16, "1", "b", lead + "\n(b) exempted payment institutions;", act="DORA")]
+    assert provision_key(units[0]) == provision_key(units[1]) == ("DORA", "16", "1")
+    assert provision_key(page(4)) == ("GPAI_TRANSPARENCY-page-4-part-1",)
+    assert provision_text(units) == lead + "\n(a) small investment firms;\n(b) exempted payment institutions;"
+    assert provision_citation(units) == "DORA Article 16(1)"
+    assert provision_citation(units[:1]) == "DORA Article 16"
 
 
 def test_detect_reports_the_kind_and_the_sentence():
     [item] = detect(ART_53_2)
     assert item["kind"] == "not_apply" and item["sentence"].startswith("The obligations set out in paragraph 1")
     assert item["group"]["targets"] == [{"paragraph": ["1"], "point": ["a", "b"]}]
+
+
+@pytest.mark.parametrize("text, points", [
+    ("Points (a) to (d) of paragraph 1 shall not apply to X.", ["a", "b", "c", "d"]),
+    ("Points (i) to (iv) of paragraph 1 shall not apply to X.", ["i", "ii", "iii", "iv"]),
+    ("Points (i) and (v) of paragraph 1 shall not apply to X.", ["i", "v"]),
+])
+def test_point_ranges(text, points):
+    [item] = detect(text)
+    assert item["group"]["targets"] == [{"paragraph": ["1"], "point": points}]

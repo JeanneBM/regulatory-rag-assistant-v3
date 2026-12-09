@@ -15,7 +15,7 @@ def test_pinned_pdf_units_keep_source_and_original_page_links(monkeypatch, key):
     spec = PDF_SOURCES[key]
     data = b"%PDF-fixture"
     spec = replace(spec, sha256=hashlib.sha256(data).hexdigest())
-    text = " ".join(spec.markers)
+    text = " ".join(spec.markers + tuple(link.marker for link in spec.scope_links))
     pages = [SimpleNamespace(extract_text=lambda: text) for _ in range(spec.pages)]
     monkeypatch.setattr("regrag.pdf_sources.PdfReader", lambda *a, **k: SimpleNamespace(pages=pages))
     units = parse_pdf_source(data, spec)
@@ -28,6 +28,29 @@ def test_pinned_pdf_units_keep_source_and_original_page_links(monkeypatch, key):
     pages.pop()
     with pytest.raises(SourceError, match="incomplete"):
         parse_pdf_source(data, spec)
+
+
+def test_a_scope_page_that_no_longer_states_its_link_fails_the_import(monkeypatch):
+    spec = PDF_SOURCES["GPAI_TRANSPARENCY"]
+    data = b"%PDF-fixture"
+    spec = replace(spec, sha256=hashlib.sha256(data).hexdigest())
+    text = " ".join(spec.markers)  # every edition marker, but not the scope statement
+    pages = [SimpleNamespace(extract_text=lambda: text) for _ in range(spec.pages)]
+    monkeypatch.setattr("regrag.pdf_sources.PdfReader", lambda *a, **k: SimpleNamespace(pages=pages))
+    with pytest.raises(SourceError, match="scope link"):
+        parse_pdf_source(data, spec)
+
+
+def test_scope_marker_survives_pdf_line_breaks(monkeypatch):
+    spec = PDF_SOURCES["GPAI_TRANSPARENCY"]
+    data = b"%PDF-fixture"
+    spec = replace(spec, sha256=hashlib.sha256(data).hexdigest())
+    broken = "without prejudice to the\nexception laid down in Article\n53(2) AI Act"
+    texts = [" ".join(spec.markers)] * spec.pages
+    texts[3] += " " + broken
+    pages = [SimpleNamespace(extract_text=lambda t=t: t) for t in texts]
+    monkeypatch.setattr("regrag.pdf_sources.PdfReader", lambda *a, **k: SimpleNamespace(pages=pages))
+    assert len(parse_pdf_source(data, spec)) == spec.pages
 
 
 def test_changed_pdf_bytes_are_rejected_before_parsing():

@@ -13,7 +13,7 @@ from regrag.exceptions import LINKER_VERSION, link_exceptions
 from regrag.nist import fetch_framework
 from regrag.parser import PARSER_VERSION, parse_act, require_coverage
 from regrag.pdf_sources import fetch_pdf_source
-from regrag.sources import ACTS, PDF_SOURCES, Act, all_sources, pdf_scope_pages
+from regrag.sources import ACTS, PDF_SOURCES, Act, all_sources, pdf_scope_links
 
 
 def corpus_digest(units: list[dict]) -> str:
@@ -52,7 +52,11 @@ def build_corpus(acts: list[Act] | None = None, fetch=fetch_act, now: datetime |
             }
     # Links are derived from the text of the whole corpus, so they are computed once
     # all sources are parsed and before the digest, which therefore covers them too.
-    links = link_exceptions(units, pdf_scope_pages())
+    links = link_exceptions(units, pdf_scope_links())
+    if links["unresolved"] and any(item["kind"] == "scope_link" for item in links["unresolved"]):
+        # A declared link that points nowhere means a source or ID changed: fail closed.
+        raise ValueError("Declared scope links do not resolve: "
+                         + "; ".join(i["sentence"] for i in links["unresolved"] if i["kind"] == "scope_link"))
     manifest = {
         "corpus_sha256": corpus_digest(units),
         "parser_version": PARSER_VERSION,

@@ -11,12 +11,12 @@ import time
 
 from regrag.embeddings import embedding_text
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 VECTOR_FIELD = "content_vector"
 SEMANTIC_CONFIG = "regrag-semantic"
 VECTOR_PROFILE = "regrag-hnsw-profile"
 RETRIEVABLE = ["id", "act", "celex", "article", "article_title", "paragraph", "point",
-               "label", "text", "url", "ordinal", "source_type", "version"]
+               "label", "text", "url", "ordinal", "source_type", "version", "exceptions", "exception_to"]
 
 
 def index_name(prefix: str, corpus_digest: str, embedding_identity: str) -> str:
@@ -55,6 +55,9 @@ def index_definition(name: str, dimensions: int, semantic: bool = True):
         SimpleField(name="source_type", type=string, filterable=True),
         SimpleField(name="version", type=string),
         SimpleField(name="ordinal", type=SearchFieldDataType.Int32, sortable=True),
+        # Exception links (regrag.exceptions): stored for lookup, not searched.
+        SimpleField(name="exceptions", type=SearchFieldDataType.Collection(string)),
+        SimpleField(name="exception_to", type=SearchFieldDataType.Collection(string)),
         SearchField(name=VECTOR_FIELD, type="Collection(Edm.Single)", searchable=True,
                     vector_search_dimensions=dimensions, vector_search_profile_name=VECTOR_PROFILE,
                     stored=False),
@@ -81,6 +84,8 @@ def index_definition(name: str, dimensions: int, semantic: bool = True):
 
 def to_document(unit: dict, vector: list[float]) -> dict:
     document = {field: unit.get(field) for field in RETRIEVABLE}
+    for field in ("exceptions", "exception_to"):
+        document[field] = list(unit.get(field) or [])
     document[VECTOR_FIELD] = vector
     return document
 

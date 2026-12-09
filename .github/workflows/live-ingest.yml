@@ -34,18 +34,30 @@ jobs:
         run: python scripts/exception_report.py
       - name: Ten-question pilot, retrieval only
         run: python -m regrag eval --retrieval-only
-      - name: Pilot summary
+      - name: Exception cases, retrieval only
+        if: always()
+        run: python -m regrag eval --retrieval-only --cases eval/exceptions.json --output .local/eval-exceptions
+      - name: Guidance cases, retrieval only
+        if: always()
+        run: python -m regrag eval --retrieval-only --cases eval/ai-guidance.json --output .local/eval-guidance
+      - name: Retrieval summary
         if: always()
         run: |
-          for f in .local/eval/*.md; do [ -f "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY"; done
+          for f in .local/eval*/*.md; do [ -f "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY"; done
           python - <<'PY'
           import glob, json
-          for path in sorted(glob.glob(".local/eval/*.json")):
+          for path in sorted(glob.glob(".local/eval*/*.json")):
               report = json.load(open(path))
+              lines = []
               for case in report["cases"]:
                   top = ", ".join(case.get("retrieved", [])[:3])
-                  rank = case.get("expected_rank")
-                  print(f"::notice title=pilot {case['id']}::{case['check']} (rank {rank}): {top}")
+                  linked = ", ".join(case.get("linked_exceptions_added", [])[:6]) or "-"
+                  expected = "; ".join(f"{e['exception']} retrieved={e['retrieved']}"
+                                       for e in case.get("expected_exceptions") or []) or "-"
+                  lines.append(f"{case['id']}: {case['check']} (rank {case.get('expected_rank')}): {top} "
+                               f"| linked: {linked} | expected exceptions: {expected}")
+              message = "%0A".join(lines)
+              print(f"::notice title={path.split('/')[-2]}::{message}")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -54,5 +66,5 @@ jobs:
           path: |
             .local/active.json
             .local/corpus/
-            .local/eval/
+            .local/eval*/
           retention-days: 30
