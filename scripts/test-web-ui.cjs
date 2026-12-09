@@ -10,7 +10,7 @@ class Element {
   append(...nodes) { this.children.push(...nodes); }
 }
 
-const ids = Object.fromEntries(['question', 'act', 'submit', 'claims', 'evidence',
+const ids = Object.fromEntries(['question', 'act', 'submit', 'claims', 'exceptions', 'evidence',
   'rejected', 'evidence-box', 'rejected-box', 'status'].map(id => [id, new Element()]));
 const context = vm.createContext({
   document: { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} },
@@ -34,14 +34,48 @@ for (const url of ['javascript:alert(1)', 'https://ec.europa.eu.attacker.test/ne
   assert.equal(vm.runInContext('link(testUrl, "Source")', context).href, undefined);
 }
 
+function texts(node) {
+  return [node.textContent || '', ...(node.children || []).flatMap(child => typeof child === 'string' ? [child] : texts(child))];
+}
+
+// An answer that cites Article 53(1)(a) but not the open-source exception in 53(2).
+context.testResult = {
+  status: 'answered', abstention_reason: '', rejected_claims: [],
+  claims: [{ statement: 'Providers must draw up technical documentation.', url: '', citation: 'AI Act Article 53(1), point (a)',
+             support: 'supported', quote: '(a) draw up the technical documentation' }],
+  exception_check: { status: 'incomplete', linked: 1, covered: [], missing: [{
+    citation: 'AI Act Article 53(2)', unit_ids: ['AI_ACT-art-53-par-2'],
+    url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53',
+    text: '2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to ...',
+    exception_to: ['AI Act Article 53(1), point (a)'], in_evidence: true, claim_rejected: true }] },
+  evidence: [{ id: 'AI_ACT-art-53-par-2', url: '', citation: 'AI Act Article 53(2)', text: '2. ...',
+               retrieval: 'linked_exception', score: null, reranker_score: null }],
+};
+vm.runInContext('render(testResult)', context);
+const notice = texts(ids.exceptions).join(' | ');
+assert.match(notice, /does not state/);
+assert.match(notice, /AI Act Article 53\(2\)/);
+assert.match(notice, /exception to AI Act Article 53\(1\), point \(a\)/);
+assert.match(notice, /claim rejected by verification/);
+assert.match(notice, /shall not apply/);
+assert.equal(ids.exceptions.children[0].children[2].children[0].children[0].href,
+  'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53');
+assert.match(texts(ids.evidence).join(' '), /linked exception/);
+context.testResult.exception_check = { status: 'complete', linked: 1, covered: ['AI Act Article 53(2)'], missing: [] };
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /are stated in the answer: AI Act Article 53\(2\)/);
+context.testResult.exception_check = null;
+vm.runInContext('render(testResult)', context);
+assert.equal(ids.exceptions.children.length, 0);
+
 (async () => {
   ids.question.value = 'What does DORA say?';
-  for (const id of ['claims', 'evidence', 'rejected']) ids[id].append('previous response');
+  for (const id of ['claims', 'exceptions', 'evidence', 'rejected']) ids[id].append('previous response');
   await vm.runInContext('ask({preventDefault(){}})', context);
-  for (const id of ['claims', 'evidence', 'rejected']) assert.equal(ids[id].children.length, 0);
+  for (const id of ['claims', 'exceptions', 'evidence', 'rejected']) assert.equal(ids[id].children.length, 0);
   assert.equal(ids['evidence-box'].hidden, true);
   assert.equal(ids['rejected-box'].hidden, true);
   assert.equal(ids.submit.disabled, false);
   assert.match(ids.status.children[0].textContent, /Network failure/);
-  console.log('PASS: official citation links, hostile URL rejection and stale-evidence cleanup');
+  console.log('PASS: official citation links, hostile URL rejection, exception notice and stale-evidence cleanup');
 })();

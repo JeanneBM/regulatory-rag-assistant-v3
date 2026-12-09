@@ -55,7 +55,7 @@ param webAppExists bool = false
 param budgetAmount int = 0
 param budgetContactEmail string = ''
 
-var tags = { 'azd-env-name': environmentName, project: 'regulatory-rag-assistant-v2' }
+var tags = { 'azd-env-name': environmentName, project: 'regulatory-rag-assistant-v3' }
 var token = toLower(uniqueString(subscription().id, environmentName, location))
 var semanticEnabled = searchSku != 'free' && semanticRanker != 'disabled'
 var names = {
@@ -191,6 +191,7 @@ module apps 'modules/apps.bicep' = {
       AZURE_STORAGE_ACCOUNT_URL: storage.outputs.blobEndpoint
       AZURE_STORAGE_CONTAINER: storage.outputs.containerName
       REGRAG_LOCAL_DIR: '/tmp/regrag'
+      REGRAG_MAX_LINKED_EXCEPTIONS: '4'
     }
   }
 }

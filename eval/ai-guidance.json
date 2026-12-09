@@ -80,7 +80,14 @@
       "unit_ids": [
         "GPAI_TRANSPARENCY-page-5-part-1"
       ]
-    }
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "53",
+        "paragraph": "2"
+      }
+    ]
   },
   {
     "id": "GPAI02",

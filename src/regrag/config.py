@@ -46,6 +46,7 @@ class Settings:
     storage_container: str = "corpus"
 
     top_k: int = 8
+    max_linked_exceptions: int = 4              # exceptions added to the evidence; 0 disables
     verify_claims: bool = True
     claim_policy: str = "strict"                # strict: supported only | lenient: + partial
     max_question_chars: int = 1000
@@ -80,6 +81,7 @@ class Settings:
             storage_account_url=os.getenv("AZURE_STORAGE_ACCOUNT_URL", ""),
             storage_container=os.getenv("AZURE_STORAGE_CONTAINER") or "corpus",
             top_k=int(_number("REGRAG_TOP_K", 8)),
+            max_linked_exceptions=int(_number("REGRAG_MAX_LINKED_EXCEPTIONS", 4)),
             verify_claims=_flag("REGRAG_VERIFY_CLAIMS", True),
             claim_policy=os.getenv("REGRAG_CLAIM_POLICY", "strict").strip().lower(),
             max_question_chars=int(_number("REGRAG_MAX_QUESTION_CHARS", 1000)),
@@ -98,6 +100,8 @@ class Settings:
             raise ValueError("REGRAG_CLAIM_POLICY must be 'strict' or 'lenient'")
         if not 1 <= self.top_k <= 20:
             raise ValueError("REGRAG_TOP_K must be between 1 and 20")
+        if not 0 <= self.max_linked_exceptions <= 8:
+            raise ValueError("REGRAG_MAX_LINKED_EXCEPTIONS must be between 0 and 8")
         if self.backend == "azure":
             missing = [name for name, value in {
                 "AZURE_SEARCH_ENDPOINT": self.search_endpoint,

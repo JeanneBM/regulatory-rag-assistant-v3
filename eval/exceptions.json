@@ -1,0 +1,140 @@
+[
+  {
+    "id": "X01",
+    "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "53"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "53",
+        "paragraph": "2"
+      }
+    ],
+    "review_focus": "Article 53(1), points (a) and (b); open-source exception in 53(2) and its systemic-risk limit."
+  },
+  {
+    "id": "X02",
+    "question": "Must providers of general-purpose AI models established in third countries appoint an authorised representative under the AI Act?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "54"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "54",
+        "paragraph": "6"
+      }
+    ],
+    "review_focus": "Article 54(1) duty; 54(6) open-source exception unless systemic risk."
+  },
+  {
+    "id": "X03",
+    "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "6",
+        "paragraph": "3"
+      }
+    ],
+    "review_focus": "Annex III systems are high-risk; the 6(3) derogation and its profiling counter-exception."
+  },
+  {
+    "id": "X04",
+    "question": "What conformity assessment procedure must providers of high-risk AI systems follow under Article 43 of the AI Act?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "43"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "46",
+        "paragraph": "1"
+      }
+    ],
+    "review_focus": "Article 43 procedures; derogation in 46(1) for exceptional reasons, limited in time."
+  },
+  {
+    "id": "X05",
+    "question": "Does Article 86(1) of the AI Act give affected persons a right to an explanation of individual decision-making?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "86"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "86",
+        "paragraph": "2"
+      }
+    ],
+    "review_focus": "Right to explanation in 86(1); 86(2) exceptions or restrictions under Union or national law."
+  },
+  {
+    "id": "X06",
+    "question": "Under DORA Article 31(1), point (a), what must the ESAs designate?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "31"
+    },
+    "expected_exceptions": [
+      {
+        "act": "DORA",
+        "article": "31",
+        "paragraph": "8"
+      }
+    ],
+    "review_focus": "Designation of critical ICT third-party service providers; 31(8) excludes listed providers."
+  },
+  {
+    "id": "X07",
+    "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "DORA",
+        "article": "16",
+        "paragraph": "1"
+      }
+    ],
+    "review_focus": "Article 6 framework; Article 16(1) disapplies Articles 5 to 15 for listed small entities."
+  },
+  {
+    "id": "X08",
+    "question": "What model documentation do signatories of the GPAI Code Transparency chapter draw up and keep up to date under Measure 1.1?",
+    "act": "GPAI_TRANSPARENCY",
+    "expected": {
+      "act": "GPAI_TRANSPARENCY",
+      "unit_ids": [
+        "GPAI_TRANSPARENCY-page-5-part-1"
+      ]
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "53",
+        "paragraph": "2"
+      }
+    ],
+    "review_focus": "Measure 1.1 commitments of signatories; the chapter applies without prejudice to the AI Act 53(2) open-source exception."
+  }
+]

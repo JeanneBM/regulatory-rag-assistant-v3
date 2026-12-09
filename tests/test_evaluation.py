@@ -157,3 +157,88 @@ def test_pdf_answer_keeps_locator_and_provenance(tmp_path):
     claim = report["cases"][0]["claims"][0]
     assert (claim["unit_id"], claim["url"], claim["source_type"]) == (
         page["id"], page["url"], "voluntary_framework")
+
+
+A04 = {"id": "A04", "question": "Under the AI Act, what technical documentation must providers of general-purpose "
+                                "AI models prepare?",
+       "expected": {"act": "AI_ACT", "article": "53"},
+       "expected_exceptions": [{"act": "AI_ACT", "article": "53", "paragraph": "2"}]}
+
+
+def test_retrieval_only_run_records_linked_exceptions_and_fails_without_them(tmp_path):
+    from test_exception_answers import FixedRetriever, corpus
+    units = corpus()
+    retriever = FixedRetriever(units, ["AI_ACT-art-53-par-3", "AI_ACT-art-53-par-1-pt-a"])
+    report, code = run(Assistant(retriever), [A04], True, tmp_path, log=lambda _: None)
+    [row] = report["cases"]
+    assert code == 0
+    assert row["retrieved"] == ["AI_ACT-art-53-par-3", "AI_ACT-art-53-par-1-pt-a"]
+    assert row["linked_exceptions_added"] == ["AI_ACT-art-53-par-2"]
+    assert row["expected_exceptions"] == [{"exception": "AI_ACT 53(2)", "retrieved": True}]
+    assert report["summary"]["exceptions"]["retrieved"] == "1/1"
+    assert report["summary"]["exceptions"]["cited_in_answer"] == "n/a"
+    markdown = Path(report["files"][1]).read_text()
+    assert "| A04 | AI_ACT-art-53-par-3, AI_ACT-art-53-par-1-pt-a | AI_ACT-art-53-par-2 | AI_ACT 53(2): retrieved |" \
+        in markdown
+
+    logged = []
+    report, code = run(Assistant(retriever, max_linked_exceptions=0), [A04], True, tmp_path, log=logged.append)
+    assert code == 1 and report["summary"]["exceptions"]["retrieved"] == "0/1"
+    assert "A04: expected exception AI_ACT 53(2) not in the evidence" in logged
+    _, code = run(Assistant(retriever, max_linked_exceptions=0), [A04], True, tmp_path, log=lambda _: None,
+                  fail_on="exceptions")
+    assert code == 1
+
+
+def test_fail_on_exceptions_ignores_ordinary_retrieval_misses(tmp_path):
+    case = {"id": "MISS", "question": "What does DORA say about ICT risk?", "expected": {"act": "DORA", "article": "99"}}
+    _, code = run(Assistant(LocalRetriever([unit()])), [case], True, tmp_path, log=lambda _: None)
+    assert code == 1
+    _, code = run(Assistant(LocalRetriever([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
+    assert code == 0
+    _, code = run(Assistant(LocalRetriever([unit()])), [{**case, "expected_exceptions": [
+        {"act": "DORA", "article": "16"}]}], True, tmp_path, log=lambda _: None, fail_on="none")
+    assert code == 0
+
+
+def test_full_run_counts_cited_and_shown_exceptions_separately(tmp_path):
+    from test_exception_answers import FixedRetriever, corpus, rule_and_exception_reply
+    units = corpus()
+    retriever = FixedRetriever(units, ["AI_ACT-art-53-par-1-pt-a"])
+    client = FakeOpenAI([rule_and_exception_reply(False), rule_and_exception_reply(True)])
+    bot = Assistant(retriever, Generator(client, "chat"))
+    second = {**A04, "id": "A04b"}
+    report, code = run(bot, [A04, second], False, tmp_path, log=lambda _: None)
+    first_row, second_row = report["cases"]
+    assert first_row["expected_exceptions"] == [{"exception": "AI_ACT 53(2)", "retrieved": True, "cited": False,
+                                                 "shown_as_missing": True, "answered": True}]
+    assert second_row["expected_exceptions"][0]["cited"] is True
+    assert first_row["exception_check"]["status"] == "incomplete"
+    summary = report["summary"]["exceptions"]
+    assert summary == {"expected": 2, "retrieved": "2/2", "cited_in_answer": "1/2", "cited_or_shown_to_reader": "2/2",
+                       "answers_with_unstated_linked_exceptions": 1}
+    assert code == 0
+
+
+def test_invalid_expected_exceptions_are_rejected(tmp_path):
+    import pytest
+    path = tmp_path / "cases.json"
+    for bad in ["53(2)", [{"act": "AI_ACT"}], [{"article": "53"}]]:
+        path.write_text(json.dumps([{**A04, "expected_exceptions": bad}]))
+        with pytest.raises(ValueError):
+            load_cases(path)
+
+
+def test_exception_case_file_is_valid_and_every_case_expects_an_exception():
+    cases = load_cases(Path(__file__).resolve().parents[1] / "eval" / "exceptions.json")
+    assert len(cases) >= 6 and all(case["expected_exceptions"] for case in cases)
+    assert len({case["id"] for case in cases}) == len(cases)
+
+
+def test_fail_on_exceptions_still_fails_on_technical_errors(tmp_path):
+    class Broken(LocalRetriever):
+        def retrieve(self, question, act=None):
+            raise RuntimeError("search down")
+    case = {"id": "ERR", "question": "What does DORA say?", "expected": {"act": "DORA", "article": "6"}}
+    _, code = run(Assistant(Broken([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
+    assert code == 1

@@ -94,3 +94,31 @@ def test_failed_new_guidance_import_keeps_the_active_corpus(cellar, monkeypatch,
     with pytest.raises(SourceError, match="changed PDF"):
         ingest.run_ingest(store, log=lambda _: None)
     assert store.active()[0]["corpus_sha256"] == before["corpus_sha256"]
+
+
+def test_corpus_from_an_older_exception_linker_is_reimported(cellar, tmp_path):
+    from regrag.exceptions import LINKER_VERSION
+    store = LocalCorpusStore(tmp_path)
+    manifest, units = ingest.ensure_local_corpus(store, log=lambda _: None)
+    assert manifest["linker_version"] == LINKER_VERSION
+    assert set(manifest["exception_links"]) == {"detections", "exception_units", "rule_units", "links", "unresolved"}
+    assert all("exceptions" in u and "exception_to" in u for u in units)
+    stale = {**manifest, "linker_version": "0"}
+    store.activate(stale)
+    calls = len(cellar.calls)
+    logged = []
+    ingest.ensure_local_corpus(store, log=logged.append)
+    assert len(cellar.calls) > calls and any("linker update" in m for m in logged)
+
+
+def test_declared_scope_link_to_a_missing_unit_fails_the_import(cellar, monkeypatch, tmp_path):
+    from dataclasses import replace
+
+    from regrag.sources import ScopeLink
+    spec = PDF_SOURCES["GPAI_TRANSPARENCY"]
+    monkeypatch.setitem(PDF_SOURCES, "GPAI_TRANSPARENCY",
+                        replace(spec, scope_links=(ScopeLink(4, "marker", ("AI_ACT-art-999-par-9",)),)))
+    store = LocalCorpusStore(tmp_path)
+    with pytest.raises(ValueError, match="scope links do not resolve"):
+        ingest.run_ingest(store, log=lambda _: None)
+    assert store.active() is None

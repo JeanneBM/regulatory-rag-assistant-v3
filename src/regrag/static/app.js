@@ -33,6 +33,30 @@ function claimCard(claim, rejected) {
   return card;
 }
 
+function exceptionNotice(check) {
+  // An answer can quote a rule correctly and still leave out an exception that sits
+  // in another provision. Show every such exception with its text.
+  if (!check || check.status === "none") return [];
+  if (check.status === "complete") {
+    return [el("p", "exceptions-ok", `Exceptions linked to the cited provisions are stated in the answer: ${check.covered.join("; ")}.`)];
+  }
+  const box = el("section", "exceptions");
+  box.append(el("h3", null, "Exceptions in the sources that this answer does not state"));
+  box.append(el("p", "note", "Each provision below is linked as an exception to a provision the answer cites. " +
+    "Check whether it applies to your case before relying on the answer."));
+  for (const item of check.missing) {
+    const card = el("article", "exception");
+    const meta = el("p", "meta");
+    meta.append(link(item.url, item.citation));
+    if (item.exception_to.length) meta.append(el("span", "score", `exception to ${item.exception_to.join("; ")}`));
+    if (item.claim_rejected) meta.append(el("span", "badge partial", "claim rejected by verification"));
+    card.append(meta);
+    if (item.text) card.append(el("blockquote", "quote", item.text));
+    box.append(card);
+  }
+  return [box];
+}
+
 function render(result) {
   const labels = {
     answered: "Answer",
@@ -43,6 +67,7 @@ function render(result) {
   if (result.abstention_reason) $("status").append(el("p", "reason", result.abstention_reason));
 
   $("claims").replaceChildren(...result.claims.map((c) => claimCard(c, false)));
+  $("exceptions").replaceChildren(...exceptionNotice(result.exception_check));
 
   $("rejected-box").hidden = result.rejected_claims.length === 0;
   $("rejected").replaceChildren(...result.rejected_claims.map((c) => claimCard(c, true)));
@@ -55,6 +80,7 @@ function render(result) {
     head.append(link(e.url, e.citation));
     const score = e.reranker_score ?? e.score;
     if (typeof score === "number") head.append(el("span", "score", `score ${score.toFixed(3)}`));
+    if (e.retrieval === "linked_exception") head.append(el("span", "badge linked", "linked exception"));
     item.append(head);
     if (e.article_title) item.append(el("p", "title", e.article_title));
     item.append(el("blockquote", "quote", e.text));
@@ -68,6 +94,7 @@ async function ask(event) {
   if (question.length < 3) return;
   $("submit").disabled = true;
   $("claims").replaceChildren();
+  $("exceptions").replaceChildren();
   $("evidence").replaceChildren();
   $("rejected").replaceChildren();
   $("evidence-box").hidden = true;

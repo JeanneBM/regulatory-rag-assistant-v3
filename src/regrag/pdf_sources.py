@@ -25,6 +25,10 @@ def parse_pdf_source(data: bytes, spec: PdfSource) -> list[dict]:
         marker.casefold() in full for marker in spec.markers
     ):
         raise SourceError(f"{spec.source.key}: unexpected edition or incomplete PDF text")
+    for link in spec.scope_links:
+        text = " ".join(pages[link.page - 1].split()).casefold() if 0 < link.page <= len(pages) else ""
+        if " ".join(link.marker.split()).casefold() not in text:
+            raise SourceError(f"{spec.source.key}: page {link.page} no longer states its scope link")
     units = []
     for page, text in enumerate(pages, 1):
         for part, lines in enumerate(_split(text.splitlines()), 1):

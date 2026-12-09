@@ -7,6 +7,10 @@
 
 Both return evidence dictionaries with the unit fields plus scores. Scores are
 ranking signals, not confidence; thresholds are provisional until calibrated.
+
+`with_linked_exceptions` then appends units linked as exceptions to the retrieved
+rules (regrag.exceptions), whatever their search rank: an exception is relevant
+because of the rule it modifies, not because it resembles the question.
 """
 import re
 
@@ -51,13 +55,77 @@ def _legal_locator(question: str, act: str | None) -> tuple | None:
     return source, article, par_en or par_pl, tuple(points)
 
 
+MAX_LINKED_EXCEPTIONS = 4          # exception provisions added per question
+MAX_UNITS_PER_EXCEPTION = 12       # units of one provision, e.g. a lead-in and its points
+
+
+def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_EXCEPTIONS) -> list[dict]:
+    """Append exceptions linked to retrieved units and mark the relations inside the evidence.
+
+    Exceptions are added per provision (regrag.exceptions.provision_key), so the eight
+    points of DORA Article 16(1) arrive together and count once. Exceptions of
+    higher-ranked units come first, then exceptions to the added exceptions (a
+    counter-exception such as "Notwithstanding the first subparagraph"), until `limit`
+    provisions were added; further units of an already added provision still join
+    without counting. Every item gets `retrieval` ("search" or
+    "linked_exception"), `linked_exceptions` (exception IDs present in the evidence)
+    and `modifies` (IDs present that it is an exception to). Exceptions left out by
+    the limit stay listed in `exceptions` and are still reported by the completeness
+    check.
+    """
+    from regrag.exceptions import provision_key
+    items = [dict(unit, retrieval=unit.get("retrieval") or "search") for unit in evidence]
+    present = {unit["id"] for unit in items}
+    added_provisions: set[tuple] = set()
+    queue = list(items)
+    while queue and limit > 0:
+        unit = queue.pop(0)
+        if len(added_provisions) >= limit and unit["retrieval"] == "search":
+            continue  # full: only counter-exceptions inside added provisions can still join
+        wanted = [uid for uid in unit.get("exceptions") or [] if uid not in present]
+        if not wanted:
+            continue
+        fetched = fetch(wanted)
+        groups: dict[tuple, list[dict]] = {}
+        for candidate in fetched:
+            groups.setdefault(provision_key(candidate), []).append(candidate)
+        for key, group in groups.items():
+            # A counter-exception can sit in the provision just added (AI Act 6(3): the
+            # profiling rule after the points); it completes that provision at no cost.
+            if key not in added_provisions:
+                if len(added_provisions) >= limit:
+                    continue
+                added_provisions.add(key)
+            for candidate in group[:MAX_UNITS_PER_EXCEPTION]:
+                if candidate["id"] in present:
+                    continue
+                present.add(candidate["id"])
+                item = dict(candidate, retrieval="linked_exception", score=None, reranker_score=None)
+                items.append(item)
+                queue.append(item)
+    ids = {unit["id"] for unit in items}
+    for unit in items:
+        unit["linked_exceptions"] = [uid for uid in unit.get("exceptions") or [] if uid in ids]
+        unit["modifies"] = [uid for uid in unit.get("exception_to") or [] if uid in ids]
+    return items
+
+
+class _UnitLookup:
+    """Fetch units by ID from an in-memory corpus, in the order requested."""
+
+    def fetch(self, ids: list[str]) -> list[dict]:
+        if not hasattr(self, "_by_id"):
+            self._by_id = {unit["id"]: unit for unit in self.units}
+        return [dict(self._by_id[uid], score=None, reranker_score=None) for uid in ids if uid in self._by_id]
+
+
 def _check_act(act: str | None) -> None:
     # The act key is interpolated into an OData filter, so only known keys pass.
     if act is not None and act not in all_sources():
         raise ValueError(f"Unknown act filter: {act}")
 
 
-class LocalRetriever:
+class LocalRetriever(_UnitLookup):
     name = "local-tfidf"
 
     def __init__(self, units: list[dict], min_score: float = 0.05, top_k: int = 8):
@@ -104,7 +172,7 @@ class LocalRetriever:
                 for score, i in ranked[:self.top_k] if score >= self.min_score]
 
 
-class LocalBM25Retriever:
+class LocalBM25Retriever(_UnitLookup):
     """Okapi BM25 over the local corpus; the lexical half of hybrid search, offline."""
     name = "local-bm25"
 
@@ -148,6 +216,9 @@ class RRFRetriever:
     def __init__(self, retrievers: list, top_k: int = 8, k: int = 60):
         self.retrievers, self.top_k, self.k = retrievers, top_k, k
         self.name = "rrf(" + "+".join(r.name for r in retrievers) + ")"
+
+    def fetch(self, ids: list[str]) -> list[dict]:
+        return self.retrievers[0].fetch(ids)
 
     def retrieve(self, question: str, act: str | None = None) -> list[dict]:
         fused: dict[str, float] = {}
@@ -199,3 +270,17 @@ class AzureSearchRetriever:
             hits.append({**{key: result.get(key) for key in RETRIEVABLE},
                          "score": result.get("@search.score"), "reranker_score": reranker})
         return hits
+
+    def fetch(self, ids: list[str]) -> list[dict]:
+        """Look linked units up by key; a unit missing from the index is skipped."""
+        from azure.core.exceptions import ResourceNotFoundError
+
+        from regrag.search_index import RETRIEVABLE
+        units = []
+        for uid in ids:
+            try:
+                document = self.client.get_document(key=uid, selected_fields=RETRIEVABLE)
+            except ResourceNotFoundError:
+                continue
+            units.append({**{key: document.get(key) for key in RETRIEVABLE}, "score": None, "reranker_score": None})
+        return units

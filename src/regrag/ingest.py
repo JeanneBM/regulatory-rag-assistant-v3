@@ -9,10 +9,11 @@ import json
 from datetime import UTC, datetime
 
 from regrag.cellar import fetch_act
+from regrag.exceptions import LINKER_VERSION, link_exceptions
 from regrag.nist import fetch_framework
 from regrag.parser import PARSER_VERSION, parse_act, require_coverage
 from regrag.pdf_sources import fetch_pdf_source
-from regrag.sources import ACTS, PDF_SOURCES, Act, all_sources
+from regrag.sources import ACTS, PDF_SOURCES, Act, all_sources, pdf_scope_links
 
 
 def corpus_digest(units: list[dict]) -> str:
@@ -49,9 +50,19 @@ def build_corpus(acts: list[Act] | None = None, fetch=fetch_act, now: datetime |
                 "source_type": source.source_type, "units": len(parsed),
                 "fetched_from": document.fetched_from, "source_sha256": document.sha256,
             }
+    # Links are derived from the text of the whole corpus, so they are computed once
+    # all sources are parsed and before the digest, which therefore covers them too.
+    links = link_exceptions(units, pdf_scope_links())
+    if links["unresolved"] and any(item["kind"] == "scope_link" for item in links["unresolved"]):
+        # A declared link that points nowhere means a source or ID changed: fail closed.
+        raise ValueError("Declared scope links do not resolve: "
+                         + "; ".join(i["sentence"] for i in links["unresolved"] if i["kind"] == "scope_link"))
     manifest = {
         "corpus_sha256": corpus_digest(units),
         "parser_version": PARSER_VERSION,
+        "linker_version": LINKER_VERSION,
+        "exception_links": {key: links[key] for key in ("detections", "exception_units", "rule_units", "links")}
+        | {"unresolved": len(links["unresolved"])},
         "fetched_at": now.isoformat(),
         "units": len(units),
         "acts": summary,
@@ -75,11 +86,13 @@ def run_ingest(store, publisher=None, fetch=fetch_act, acts: list[Act] | None = 
 
 
 def ensure_local_corpus(store, fetch=fetch_act, log=print) -> tuple[dict, list[dict]]:
-    """Return the local corpus, importing it on first use or when ACTS gained an act."""
+    """Return the local corpus, importing it on first use, when ACTS gained an act or
+    when the corpus predates the current exception linker."""
     current = store.active()
-    if current and set(all_sources()) <= set(current[0]["acts"]):
+    if (current and set(all_sources()) <= set(current[0]["acts"])
+            and current[0].get("linker_version") == LINKER_VERSION):
         manifest, units = current
         return manifest, [u for u in units if u["act"] in all_sources()]
-    log("Importing official EU acts, NIST frameworks and GPAI Code (first use or source update)")
+    log("Importing official EU acts, NIST frameworks and GPAI Code (first use, source or linker update)")
     run_ingest(store, fetch=fetch, log=log)
     return store.active()

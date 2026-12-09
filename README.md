@@ -1,10 +1,59 @@
-# Regulatory RAG Assistant v2
+# Regulatory RAG Assistant v3
 
-**Research PoC milestone: implementation and automated regression complete.**
-Human source-fidelity review was not performed. The tool remains research support
-with documented semantic limitations, not a production-readiness or compliance assessment.
+**v3 continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2) and targets one failure:
+an answer that cites the right source and still leaves out the exception.**
+The code base is v2's, imported unchanged in the first commit; v3 adds exception links,
+retrieval of linked exceptions, an exception-aware answer step and a completeness check.
+v3 has been validated offline and on the real imported corpus (retrieval only). It has
+**not yet been run against Azure OpenAI**; the model-backed results below are v2's.
+The tool remains research support, not a production-readiness or compliance assessment.
 
 Imports the EU AI Act, DORA, NIST AI RMF 1.0, the NIST Generative AI Profile and the three chapters of the EU GPAI Code of Practice from official sources. Generates cited answers with Azure OpenAI. The repository includes a CLI and a FastAPI web UI. The Azure deployment configuration uses Container Apps for the API, UI and weekly import job, and Azure AI Search for hybrid retrieval.
+
+## What v3 adds: exceptions in other provisions
+
+**The problem.** v2 checks each statement against its own quotation. A statement can be
+fully supported and the answer still mislead, because the exception sits in another
+citable unit. Asked which technical documentation providers of general-purpose AI models
+prepare, v2 retrieved AI Act Article 53(3) and 53(1), points (a), (b) and (d), in all three
+pilot runs, but never Article 53(2), which exempts qualifying open-source models from points
+(a) and (b). The model never saw the exception, so no citation check could catch the omission
+([v2 pilot review](evidence/eval-20261113T115349Z-review.md)). For the GPAI Code example the
+scope page was retrieved and the exception was still left out.
+
+**What v3 does.**
+
+1. **Link at import** ([exceptions.py](src/regrag/exceptions.py)). Every EU unit is scanned for
+   "By (way of) derogation from …", "… shall not apply" / "does not apply", "exempt(ed) from …"
+   and "Notwithstanding …" with an explicit reference: "paragraph 1, points (a) and (b)",
+   "Articles 5 to 15", "point (a) of Article 53(1)", "this Article", "the first subparagraph".
+   Each unit records `exception_to` and `exceptions`. References to other acts and act-wide
+   exclusions ("This Regulation does not apply to …") are not linked; references that resolve
+   to nothing are reported. PDF guidance has no machine-readable references, so a source can
+   declare a **scope link** that the import verifies on the page: the GPAI Code Transparency
+   chapter says on page 4 that it applies "without prejudice to the exception laid down in
+   Article 53(2) AI Act", so all its pages are linked to that unit.
+2. **Retrieve linked exceptions.** After search, exceptions linked to the retrieved units are
+   appended whatever their rank, per provision (the eight points of DORA Article 16(1) arrive
+   together) and including counter-exceptions (the profiling rule after AI Act Article 6(3)).
+   Default: up to four provisions (`REGRAG_MAX_LINKED_EXCEPTIONS`, 0 switches linking off).
+   Works for local TF-IDF and Azure AI Search (lookup by key).
+3. **Generate with the relation visible.** The model sees which excerpt is an exception to
+   which, is told to state each one in a separate claim cited to the exception, and gets up
+   to two extra claims for that. Each claim is still verified against its own quotation.
+4. **Check completeness.** After verification, every exception linked to a cited unit that no
+   shown claim cites is returned in `exception_check.missing` with its text, and the web UI
+   shows it under "Exceptions in the sources that this answer does not state". The check does
+   not decide whether an exception applies to the question; it makes sure the reader sees it.
+5. **Measure it.** Cases can list `expected_exceptions`. Reports count expected exceptions
+   retrieved, cited in the answer, and cited or shown to the reader, and list per case the
+   search results and the linked exceptions that were added, so a miss can be traced to
+   retrieval or to generation. [eval/exceptions.json](eval/exceptions.json) has eight such cases.
+
+**Results on the real corpus** (live-ingest CI, retrieval only, no model calls): with linking
+off, none of the eight exception cases has its exception in the evidence; with linking on,
+all eight do. Details: [evidence/v3-exception-links-2026-12-09.md](evidence/v3-exception-links-2026-12-09.md).
+The model-backed run is prepared but not done: [Azure test runbook](docs/azure-v3-test-runbook.md).
 
 ## Web interface
 
@@ -37,6 +86,16 @@ Statement-level source assessment still finds semantic errors; these results do 
 Without model configuration, the local application returns excerpts only.
 
 ## Project status
+
+**v3** (9 December 2026): offline tests, lint and UI regression pass; on the real imported
+corpus the linker finds 28 exception phrases with 0 unresolved, CI enforces eight known
+rule/exception pairs, and the expected exception is in the evidence for every exception
+case. See the [v3 evidence](evidence/v3-exception-links-2026-12-09.md). Not yet done:
+a model-backed run of v3 (answers, verification, completeness check against Azure OpenAI)
+and an Azure deployment of schema v3. Both are prepared: `regrag acceptance` runs the whole
+v3 test set against Azure in one command; see the [Azure test runbook](docs/azure-v3-test-runbook.md).
+
+**v2 results (inherited; not re-run with v3):**
 
 | Component | Validation |
 | --- | --- |
@@ -79,7 +138,7 @@ regrag ask "How does the framework describe GOVERN, MAP, MEASURE and MANAGE?" --
 
 The CLI, API `act` filter and web source selector accept `NIST_AI_RMF`. The importer preserves the original PDF bytes and SHA-256, validates the 48-page version and extracts page-addressable units with `#page=N` citation links. Page numbers refer to PDF viewer pages, not printed page numbers. Missing text, unexpected content types, redirects or a failed import leave the active corpus unchanged. Page-based extraction can split tables across pages; claim support still needs review.
 
-Existing local corpora are refreshed automatically when NIST is absent. Azure requires deploying this code and rerunning the ingest job to build the new versioned index (schema v2). No Azure deployment or model evaluation is implied by local validation. See [NIST validation](evidence/nist-ai-rmf-validation-2026-11-19.json).
+Existing local corpora are refreshed automatically when a source is absent or the exception linker version changes. Azure requires deploying this code and rerunning the ingest job to build the new versioned index (schema v3, which adds the exception link fields). No Azure deployment or model evaluation is implied by local validation. See [NIST validation](evidence/nist-ai-rmf-validation-2026-11-19.json).
 
 ## Additional AI guidance
 
@@ -166,11 +225,13 @@ action group.
 ## How an answer is built
 
 1. **Import.** The job asks Cellar for each CELEX resource with `Accept: application/xhtml+xml` and `Accept-Language: eng`. Every redirect is upgraded to HTTPS and pinned to `publications.europa.eu`. EUR-Lex pages answer scripts with a WAF challenge, so they are only used as citation links. Any HTTP error, foreign redirect, unexpected content type or missing article stops the import.
-2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, annexes, signatures and recitals are excluded. Every article from 1 to N must be present.
+2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, annexes, signatures and recitals are excluded. Every article from 1 to N must be present. **(v3)** Exception links are computed over the whole corpus and stored on every unit; a declared PDF scope link that no longer appears on its page, or points to a missing unit, stops the import.
 3. **Index.** Units are embedded and uploaded to a new index named after the corpus digest, the embedding deployment and the schema version. The alias moves only after every document has been counted. An unchanged corpus re-uses its index, so the weekly import costs no embeddings. The previous index is kept for rollback, and older ones are deleted.
-4. **Retrieve.** A hybrid keyword and vector query, filtered by act if requested, is re-ranked by the semantic ranker. The assistant abstains without calling the model when no result reaches the reranker threshold. The threshold is a provisional 1.2 out of 4 that needs calibration.
-5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept; extras are dropped and counted rather than failing the answer.
+4. **Retrieve.** A hybrid keyword and vector query, filtered by act if requested, is re-ranked by the semantic ranker. The assistant abstains without calling the model when no result reaches the reranker threshold. The threshold is a provisional 1.2 out of 4 that needs calibration. **(v3)** Exceptions linked to the results are then appended, marked `linked_exception`. A linked exception can come from another source than the act filter, for example AI Act Article 53(2) for a GPAI Code question.
+5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept, plus up to two for linked exceptions (v3); extras are dropped and counted rather than failing the answer.
 6. **Verify.** Each claim is checked against its quotation. Numeric and article-reference rules apply to all sources. EU paragraph/point units also have rules for legal force, exceptions, qualifiers and Annex scope. NIST claims have a guard against explicit mandatory wording. Whole PDF pages can contain unrelated measures and table rows, so their semantic scope and modality are checked by the model rather than page-wide exception keywords. The model receives the registered source type and edition and answers five checks (actor, modality, conditions, exceptions, additions), then labels the claim `supported`, `partial` or `unsupported`. A `supported` label with a failed check is downgraded to `partial`. Under the default `strict` policy only `supported` claims are shown. Rejected claims retain their reasons. If none remain, the answer is an abstention.
+
+7. **Check exceptions (v3).** Linked exceptions of the cited units that no shown claim cites are returned in `exception_check` (`complete`, `incomplete` or `none`) with their citation, link and text, and whether a claim about them was rejected by verification.
 
 Truncated, filtered or refused model replies, malformed output and verifier inconsistencies are errors, never abstentions. The verifier is itself a model, so it reduces partial-support errors without eliminating them. Manual review remains part of the evaluation.
 
@@ -202,6 +263,8 @@ export AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
 export AZURE_OPENAI_CHAT_DEPLOYMENT=<your gpt-4.1-mini deployment>
 export AZURE_OPENAI_API_KEY=<key>      # or omit and use `az login` with the Cognitive Services OpenAI User role
 regrag eval
+regrag eval --cases eval/exceptions.json   # v3: exception cases, with exception metrics
+regrag acceptance --no-web                 # v3: the whole acceptance set, linking on and off, one summary
 ```
 
 One run produces both sides of the comparison on the same retrieved fragments and the same generation. `summary.verification` reports claims generated and claims shown, rejections by rule and by the model, and whether the expected article was cited before and after verification. The Markdown report lists every shown and rejected claim and has a review column; the JSON preserves their full quotations. Review those quotations to determine whether verification removed wrong claims or lost correct ones. Reports also name the chat and verifier deployments, and a generation error still records what was retrieved.
@@ -224,6 +287,8 @@ azd env set REGRAG_ALLOWED_IP_RANGES "203.0.113.10/32"   # optional: restrict th
 azd env set AZURE_BUDGET_AMOUNT 50 && azd env set AZURE_BUDGET_EMAIL you@example.com   # optional
 azd up
 ```
+
+For the v3 test on Azure, follow the [Azure test runbook](docs/azure-v3-test-runbook.md); it ends with `regrag acceptance --azd-env`.
 
 `azd up` provisions [infra/main.bicep](infra/main.bicep), builds and deploys the image, then runs the [postdeploy hook](scripts/postdeploy.sh), which points the ingest job at the new image and starts the first import. Until the import finishes, questions can fail with a search error.
 
@@ -256,10 +321,10 @@ Your user gets the same data-plane roles as the ingest job, so `regrag ingest --
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yml) | push to `main`, pull requests | ruff, pytest (offline fakes for Cellar, OpenAI and Search), `pip-audit` on the hash-pinned lock, Bicep build and lint, Docker build and smoke test (non-root user, `/healthz`, CSP header) |
-| [Live ingest](.github/workflows/live-ingest.yml) | weekly, relevant pull requests | Real import from Cellar, [structure checks](scripts/check_corpus.py) on the real text (article coverage, point tables, AI Act Art. 5(1)(c) sub-points, no chapter headings in units), retrieval-only pilot |
+| [Live ingest](.github/workflows/live-ingest.yml) | weekly, relevant pull requests | Real import from Cellar, [structure checks](scripts/check_corpus.py) on the real text (article coverage, point tables, AI Act Art. 5(1)(c) sub-points, no chapter headings in units), [exception-link checks](scripts/exception_report.py) (known rule/exception pairs, full link list, unresolved detections), retrieval-only pilot, exception and guidance cases (failing when an expected exception is not in the evidence), and the exception cases with linking off for comparison |
 | [Deploy](.github/workflows/deploy.yml) | manual | `azd provision` and `azd deploy` with OpenID Connect federation, so no Azure secret is stored in GitHub |
 
-For the deploy workflow, create an app registration with a federated credential for `repo:JeanneBM/regulatory-rag-assistant-v2:environment:azure`, grant it Owner on the subscription (or Contributor plus Role Based Access Control Administrator), and set the repository variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ENV_NAME` and `AZURE_LOCATION`.
+For the deploy workflow, create an app registration with a federated credential for `repo:JeanneBM/regulatory-rag-assistant-v3:environment:azure`, grant it Owner on the subscription (or Contributor plus Role Based Access Control Administrator), and set the repository variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ENV_NAME` and `AZURE_LOCATION`.
 
 ## Security
 
@@ -273,7 +338,7 @@ For the deploy workflow, create an app registration with a federated credential 
 
 ## Configuration
 
-All settings are environment variables, documented in [.env.example](.env.example) and [config.py](src/regrag/config.py). The most relevant: `REGRAG_BACKEND` (`local` | `azure`), `REGRAG_CLAIM_POLICY` (`strict` | `lenient`), `REGRAG_VERIFY_CLAIMS`, `REGRAG_MIN_RERANKER_SCORE`, `REGRAG_TOP_K`, `AZURE_OPENAI_VERIFIER_DEPLOYMENT` (to use a different model as the judge).
+All settings are environment variables, documented in [.env.example](.env.example) and [config.py](src/regrag/config.py). The most relevant: `REGRAG_BACKEND` (`local` | `azure`), `REGRAG_CLAIM_POLICY` (`strict` | `lenient`), `REGRAG_VERIFY_CLAIMS`, `REGRAG_MIN_RERANKER_SCORE`, `REGRAG_TOP_K`, `REGRAG_MAX_LINKED_EXCEPTIONS` (v3; exception provisions added per question, default 4, 0 = off), `AZURE_OPENAI_VERIFIER_DEPLOYMENT` (to use a different model as the judge).
 
 ## Limitations
 
@@ -293,19 +358,23 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 - The corpus is the original published acts, not consolidated versions. Amendments, corrigenda, delegated and implementing acts, annexes and recitals are not indexed. Retrieval timestamps are not dates of application.
 - Retrieval thresholds are provisional, and the two development sets are small (18 answerable questions, 4 controls). Calibrate on 30–50 expert-reviewed questions, including adversarial ones, before relying on abstention behaviour.
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
-- Each claim is checked against its own quotation. An answer can consist only of supported claims and still mislead by omission, for example by leaving out an exemption in another paragraph (AI Act Article 53(2) in the first pilot).
+- Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.
+- The completeness check reports linked exceptions the answer does not cite; it does not judge whether they apply to the question, and an exception stated without citing its unit counts as missing. Linking can add an exception that is irrelevant to the question (the eight points of DORA Article 16(1) for any question on Articles 5 to 15).
+- Whether the model states linked exceptions, and how often the completeness check fires on real answers, has not been measured: v3 has not been run against Azure OpenAI.
 - Point units carry the text introducing their list, so a claim drawn from that introduction is cited as the point.
 - Rate limits and daily caps are per replica.
 
 ## Repository layout
 
 ```
-src/regrag/      cellar.py (download) · parser.py (citable units) · ingest.py · storage.py (local/Blob)
+src/regrag/      cellar.py (download) · parser.py (citable units) · exceptions.py (v3: rule/exception links,
+                 completeness check) · ingest.py · storage.py (local/Blob)
                  search_index.py (schema, versioned build, alias swap) · retrieval.py (Azure hybrid, local TF-IDF)
-                 generation.py · verification.py · pipeline.py · api.py + static/ · evaluation.py · cli.py
+                 generation.py · verification.py · pipeline.py · api.py + static/ · evaluation.py
+                 acceptance.py (v3 acceptance run) · cli.py
 infra/           main.bicep + modules (openai, search, storage, registry, identities, rbac, apps, monitoring, budget)
-eval/pilot.json  the ten pilot questions with expected articles
-scripts/         azd postdeploy hooks, real-corpus structure checks
+eval/            pilot.json (ten pilot questions) · ai-guidance.json · exceptions.json (v3) · gate baseline
+scripts/         azd postdeploy hooks, real-corpus structure and exception-link checks
 tests/           offline tests with fakes for Cellar, Azure OpenAI and Azure AI Search
 evidence/        validation reports (added after each run)
 ```
