@@ -87,6 +87,27 @@
           "sha256": "f838adf97fc295d2b90f7a0beb995ffd98c09f8761a1a74f816dd683d67cf1fe"
         }
       ]
+    },
+    {
+      "archive": "v3-completeness-20261210T134452Z.zip",
+      "archive_sha256": "1b3501226e741973ffb0ae383df70e69b0ed2e2ba062dc49364b483c5013c4f6",
+      "files": [
+        {
+          "path": "completeness-134452/application-commit.txt",
+          "bytes": 41,
+          "sha256": "c1c8c6a1ab9557a46e90664f1299527474d4743ab5d2722c65f619425e328ebb"
+        },
+        {
+          "path": "completeness-134452/eval-20261210T134515Z.json",
+          "bytes": 32561,
+          "sha256": "dfc3f1998b1018838fde6195b5d5d4dafb355800a74d4e4bfe47f3b3c9282549"
+        },
+        {
+          "path": "completeness-134452/eval-20261210T134515Z.md",
+          "bytes": 6255,
+          "sha256": "739c876ad2df6a8a2f1caadf063654cd06f860653ef73e6be30966b81693e215"
+        }
+      ]
     }
   ]
 }
