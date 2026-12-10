@@ -131,14 +131,22 @@ def criteria(checks: list[dict], runs: dict, web: dict | None) -> list[dict]:
     errors = {name: r["summary"]["checks"].get("error", 0) for name, r in runs.items()}
     rows.append({"criterion": "No technical errors in any run", "required": True,
                  "passed": not any(errors.values()), "detail": str(errors)})
-    on = runs.get("exceptions-linking-on", {}).get("summary", {}).get("exceptions", {})
+    on_summary = runs.get("exceptions-linking-on", {}).get("summary", {})
+    on = on_summary.get("exceptions", {})
     done, total = _share(on.get("retrieved"))
+    expected = on.get("expected", total)
     rows.append({"criterion": "Linking on: every expected exception reaches the model", "required": True,
-                 "passed": total > 0 and done == total, "detail": on.get("retrieved")})
+                 "passed": total > 0 and done == total == expected, "detail": on.get("retrieved")})
     done, total = _share(on.get("cited_or_shown_to_reader"))
     rows.append({"criterion": "Linking on: every expected exception is cited or shown to the reader",
-                 "required": True, "passed": total > 0 and done == total,
+                 "required": True, "passed": total > 0 and done == total == expected,
                  "detail": f"{on.get('cited_or_shown_to_reader')} (cited in the answer: {on.get('cited_in_answer')})"})
+    done, total = _share(on_summary.get("expected_article_cited"))
+    rows.append({"criterion": "Linking on: every answerable exception case has an answer citing its expected source",
+                 "required": True,
+                 "passed": total > 0 and done == total
+                           and not on_summary.get("checks", {}).get("expected_answer_missing", 0),
+                 "detail": on_summary.get("expected_article_cited")})
     off = runs.get("exceptions-linking-off", {}).get("summary", {}).get("exceptions", {})
     rows.append({"criterion": "Comparison: linking off (v2 behaviour) on the same questions", "required": False,
                  "passed": None, "detail": f"retrieved {off.get('retrieved')}, cited {off.get('cited_in_answer')}, "
@@ -218,3 +226,4 @@ def main(settings, output: Path | None = None, web_url: str | None = None, log=p
     log(f"Summary: {output / 'acceptance-summary.md'}")
     log("Required criteria failed: " + "; ".join(failed) if failed else "All required criteria passed.")
     return int(bool(failed))
+

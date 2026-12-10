@@ -333,28 +333,37 @@ def provision_text(units: list[dict]) -> str:
 
 def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
                        rejected_claims: list[dict] | None = None) -> dict:
-    """Which exceptions to the cited rules does the shown answer itself cite?
+    """Citation coverage of the exceptions reachable from the cited rules.
 
-    Exceptions are counted per provision: citing any point of DORA Article 16(1)
-    covers that exception. `missing` lists every linked exception provision that no
-    shown claim cites, with its text, so the reader sees the clause even when the
-    answer leaves it out. The check does not decide whether the exception applies to
-    the question; it reports that the source has one and the answer does not state it.
+    Follow counter-exceptions even when their parent exception was not cited or was
+    left out of generation by a retrieval limit. Group by provision for display, but
+    require a citation to every linked unit before that provision is covered. Keep
+    the full provision text in a partial warning so conditions are not cut off.
+    `complete` describes unit citations only; it proves neither semantic completeness
+    nor applicability to the question. Missing lookups remain explicit warnings.
     """
     from regrag.generation import citation
     by_id = {unit["id"]: unit for unit in evidence}
     cited = set(claim["unit_id"] for claim in claims)
     rejected_units = {claim["unit_id"] for claim in rejected_claims or []}
-    linked: dict[str, list[str]] = {}
-    for uid in dict.fromkeys(claim["unit_id"] for claim in claims):
-        for exception in (by_id.get(uid) or {}).get("exceptions") or []:
-            rules = linked.setdefault(exception, [])
-            if uid not in rules:
-                rules.append(uid)
     lookup = dict(by_id)
-    absent = [uid for uid in linked if uid not in lookup]
-    if absent and fetch is not None:
-        lookup.update({unit["id"]: unit for unit in fetch(absent)})
+    linked: dict[str, list[str]] = {}
+    frontier = list(dict.fromkeys(claim["unit_id"] for claim in claims))
+    visited = set(frontier)
+    while frontier:
+        absent = [uid for uid in frontier if uid not in lookup]
+        if absent and fetch is not None:
+            lookup.update({unit["id"]: unit for unit in fetch(absent)})
+        following = []
+        for uid in frontier:
+            for exception in (lookup.get(uid) or {}).get("exceptions") or []:
+                rules = linked.setdefault(exception, [])
+                if uid not in rules:
+                    rules.append(uid)
+                if exception not in visited:
+                    visited.add(exception)
+                    following.append(exception)
+        frontier = following
     provisions: dict[tuple, dict] = {}
     for uid, rules in linked.items():
         unit = lookup.get(uid) or {"id": uid, "act": uid.split("-")[0], "label": uid, "text": None}
@@ -366,15 +375,17 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
         units = entry["units"]
         unit_ids = [unit["id"] for unit in units]
         label = provision_citation(units) if all(unit.get("act") in _sources() for unit in units) else unit_ids[0]
-        if cited & set(unit_ids):
+        uncited = [uid for uid in unit_ids if uid not in cited]
+        if not uncited and all(unit.get("text") for unit in units):
             covered.append(label)
             continue
         missing.append({
             "citation": label,
             "unit_ids": unit_ids,
+            "uncited_unit_ids": uncited,
             "url": units[0].get("url"),
             "text": provision_text(units) if all(unit.get("text") for unit in units) else None,
-            "exception_to": [citation(by_id[rule]) for rule in entry["rules"] if rule in by_id],
+            "exception_to": list(dict.fromkeys(citation(lookup[rule]) for rule in entry["rules"] if rule in lookup)),
             "in_evidence": all(uid in by_id for uid in unit_ids),
             "claim_rejected": bool(rejected_units & set(unit_ids)),
         })
@@ -385,3 +396,4 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
 def _sources() -> dict:
     from regrag.sources import all_sources
     return all_sources()
+

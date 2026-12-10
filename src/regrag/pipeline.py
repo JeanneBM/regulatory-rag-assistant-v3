@@ -1,5 +1,5 @@
 """Question answering pipeline: retrieve -> add linked exceptions -> check scope ->
-generate -> verify -> check that exceptions to the cited rules are stated."""
+generate -> verify -> check citations across the linked exception chain."""
 import re
 from time import perf_counter
 
@@ -147,7 +147,8 @@ class Assistant:
                     if accepted:
                         result["status"] = "answered"
                         # The answer may be right about the rule and still leave out an
-                        # exception in another unit; report every such exception.
+                        # exception in another unit; report uncited units across
+                        # the exception chain without claiming semantic completeness.
                         result["exception_check"] = exception_coverage(accepted, evidence, self._fetch, rejected)
                     else:
                         result.update(status="insufficient_evidence", abstention_reason=(
@@ -194,3 +195,4 @@ def build_assistant(settings: Settings, log=print) -> Assistant:
             verifier = ModelVerifier(client, settings.verifier_deployment or settings.chat_deployment)
     return Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
                      settings.log_questions, settings.max_linked_exceptions)
+
