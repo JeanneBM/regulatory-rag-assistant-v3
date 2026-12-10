@@ -154,6 +154,8 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
     except Exception as exc:
         row.update(check="error", error_type=type(exc).__name__, error=str(exc)[:300],
                    elapsed_ms=round((perf_counter() - start) * 1000))
+        if getattr(exc, "usage", None):
+            row["usage"] = exc.usage
         if not retrieval_only:
             _record_retrieval_after_error(assistant, case, expected, row)
         return row

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from conftest import FakeOpenAI, completion, unit
@@ -78,40 +80,79 @@ def test_answer_schema_has_no_unsupported_strict_keywords():
         assert keyword not in text
 
 
-def test_overlong_claim_is_regenerated_once_from_same_evidence_and_usage_is_summed():
+def test_overlong_claim_is_repaired_once_with_its_source_fixed_and_usage_summed():
     long_reply = completion({"claims": [{"statement": "x" * (MAX_STATEMENT_CHARS + 1),
-                                         "excerpt_id": "E1"}], "abstention_reason": ""})
+                                         "excerpt_id": "E2"}], "abstention_reason": ""})
     statement = "The framework is reviewed at least once a year."
-    repaired = completion({"claims": [{"statement": statement, "excerpt_id": "E2"}],
-                           "abstention_reason": ""})
+    repaired = completion({"statement": statement})
     gen, client = generator(long_reply, repaired)
     result = gen.generate("How often is the framework reviewed?", EVIDENCE)
     assert result["claims"][0]["statement"] == statement
     assert result["claims"][0]["quote"] == EVIDENCE[1]["text"]
     assert result["usage"] == {"prompt_tokens": 200, "completion_tokens": 40, "total_tokens": 240}
     assert len(client.requests) == 2
-    assert client.requests[0]["messages"][1] == client.requests[1]["messages"][1]
-    assert "previous response exceeded" in client.requests[1]["messages"][0]["content"]
+    repair = json.loads(client.requests[1]["messages"][1]["content"])
+    assert repair["excerpt"]["text"] == EVIDENCE[1]["text"]
+    assert repair["draft_statement"] == "x" * (MAX_STATEMENT_CHARS + 1)
+    assert "450 characters" in client.requests[1]["messages"][0]["content"]
 
 
 def test_second_overlong_reply_stays_an_error_without_truncation_or_further_calls():
     reply = completion({"claims": [{"statement": "x" * (MAX_STATEMENT_CHARS + 1),
                                     "excerpt_id": "E1"}], "abstention_reason": ""})
-    gen, client = generator(reply, reply)
-    with pytest.raises(GenerationError, match="too long"):
+    gen, client = generator(reply, completion({"statement": "x" * (MAX_STATEMENT_CHARS + 1)}))
+    with pytest.raises(GenerationError, match=r"too long \(601 characters; limit 600\)") as caught:
         gen.generate("q", EVIDENCE)
     assert len(client.requests) == 2
+    assert caught.value.usage["total_tokens"] == 240
 
 
-def test_regenerated_reply_must_still_pass_validation():
+def test_repair_cannot_change_the_citation_or_return_an_answer_object():
     too_long = completion({"claims": [{"statement": "x" * (MAX_STATEMENT_CHARS + 1),
                                        "excerpt_id": "E1"}], "abstention_reason": ""})
     unknown_source = completion({"claims": [{"statement": "Short statement.", "excerpt_id": "E9"}],
                                 "abstention_reason": ""})
     gen, client = generator(too_long, unknown_source)
-    with pytest.raises(GenerationError, match="unknown evidence"):
+    with pytest.raises(GenerationError, match="invalid statement object"):
         gen.generate("q", EVIDENCE)
     assert len(client.requests) == 2
+
+
+def test_repair_keeps_other_claims_and_their_exception_citations_unchanged():
+    good = {"statement": "Financial entities must document the framework.", "excerpt_id": "E1"}
+    bad = {"statement": "x" * 601, "excerpt_id": "E2"}
+    gen, client = generator(completion({"claims": [good, bad], "abstention_reason": ""}),
+                            completion({"statement": "The framework is reviewed at least once a year."}))
+    result = gen.generate("q", EVIDENCE)
+    assert result["claims"][0]["statement"] == good["statement"]
+    assert [c["unit_id"] for c in result["claims"]] == [u["id"] for u in EVIDENCE]
+    assert len(client.requests) == 2
+
+
+def test_at_most_two_overlong_statements_are_repaired_per_answer():
+    bad = {"statement": "x" * 601, "excerpt_id": "E1"}
+    gen, client = generator(completion({"claims": [bad] * 3, "abstention_reason": ""}))
+    with pytest.raises(GenerationError, match="repair limit is 2") as caught:
+        gen.generate("q", EVIDENCE)
+    assert len(client.requests) == 1 and caught.value.usage["total_tokens"] == 120
+
+
+def test_two_repairs_are_independent_and_their_usage_is_recorded():
+    bad = {"statement": "x" * 601, "excerpt_id": "E1"}
+    gen, client = generator(completion({"claims": [bad, bad], "abstention_reason": ""}),
+                            completion({"statement": "Financial entities need a documented framework."}),
+                            completion({"statement": "Financial entities need a comprehensive framework."}))
+    result = gen.generate("q", EVIDENCE)
+    assert len(client.requests) == 3 and result["usage"]["total_tokens"] == 360
+
+
+def test_invalid_original_citation_fails_before_any_repair_call():
+    gen, client = generator(completion({"claims": [
+        {"statement": "x" * 601, "excerpt_id": "E1"},
+        {"statement": "Unknown source.", "excerpt_id": "E9"}], "abstention_reason": ""}))
+    with pytest.raises(GenerationError, match="unknown evidence"):
+        gen.generate("q", EVIDENCE)
+    assert len(client.requests) == 1
 
 
 def claim(statement, quote=EVIDENCE[1]["text"], label="Article 6(5)"):
@@ -244,3 +285,4 @@ def test_pipeline_reports_model_abstention_and_retrieval_only_mode():
     assert result["abstention_reason"] == "No VAT rate in the excerpts."
     evidence_only = Assistant(LocalRetriever(EVIDENCE)).ask("ICT risk management framework")
     assert evidence_only["status"] == "retrieval_only" and evidence_only["evidence"]
+

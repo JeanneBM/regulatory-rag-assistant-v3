@@ -1,0 +1,102 @@
+[
+  {
+    "suite": "exceptions-linking-on",
+    "case_id": "X03",
+    "claim": {
+      "citation": "AI Act Article 6(3), point (a)",
+      "unit_id": "AI_ACT-art-6-par-3-pt-a",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(3), point (a)",
+      "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to perform a narrow procedural task.",
+      "support": "partial",
+      "support_note": "Statement omits an exception or derogation stated in the cited text",
+      "support_method": "rule",
+      "failed_checks": null,
+      "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(a) the AI system is intended to perform a narrow procedural task;"
+    }
+  },
+  {
+    "suite": "exceptions-linking-on",
+    "case_id": "X03",
+    "claim": {
+      "citation": "AI Act Article 6(3), point (b)",
+      "unit_id": "AI_ACT-art-6-par-3-pt-b",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(3), point (b)",
+      "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to improve the result of a previously completed human activity.",
+      "support": "partial",
+      "support_note": "Statement omits an exception or derogation stated in the cited text",
+      "support_method": "rule",
+      "failed_checks": null,
+      "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(b) the AI system is intended to improve the result of a previously completed human activity;"
+    }
+  },
+  {
+    "suite": "exceptions-linking-on",
+    "case_id": "X03",
+    "claim": {
+      "citation": "AI Act Article 6(3), point (c)",
+      "unit_id": "AI_ACT-art-6-par-3-pt-c",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(3), point (c)",
+      "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review.",
+      "support": "partial",
+      "support_note": "Statement omits an exception or derogation stated in the cited text",
+      "support_method": "rule",
+      "failed_checks": null,
+      "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or"
+    }
+  },
+  {
+    "suite": "exceptions-linking-on",
+    "case_id": "X03",
+    "claim": {
+      "citation": "AI Act Article 6(3), point (d)",
+      "unit_id": "AI_ACT-art-6-par-3-pt-d",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(3), point (d)",
+      "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.",
+      "support": "partial",
+      "support_note": "Statement omits an exception or derogation stated in the cited text",
+      "support_method": "rule",
+      "failed_checks": null,
+      "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III."
+    }
+  },
+  {
+    "suite": "pilot",
+    "case_id": "D03",
+    "claim": {
+      "citation": "DORA Article 11(7)",
+      "unit_id": "DORA-art-11-par-7",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "act": "DORA",
+      "article": "11",
+      "label": "Article 11(7)",
+      "statement": "Financial entities, other than microenterprises, shall have a crisis management function, which, in the event of activation of their ICT business continuity plans or ICT response and recovery plans, shall, inter alia, set out clear procedures to manage internal and external crisis communications in accordance with Article 14.",
+      "support": "partial",
+      "support_note": "Statement mentions an exception or exclusion that the cited text does not contain",
+      "support_method": "rule",
+      "failed_checks": null,
+      "quote": "7. Financial entities, other than microenterprises, shall have a crisis management function, which, in the event of activation of their ICT business continuity plans or ICT response and recovery plans, shall, inter alia, set out clear procedures to manage internal and external crisis communications in accordance with Article 14."
+    }
+  }
+]

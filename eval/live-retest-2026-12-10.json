@@ -1,0 +1,61 @@
+[
+  {
+    "id": "X01",
+    "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "53"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "53",
+        "paragraph": "2"
+      }
+    ],
+    "review_focus": "Article 53(1), points (a) and (b); open-source exception in 53(2) and its systemic-risk limit."
+  },
+  {
+    "id": "X03",
+    "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "6",
+        "paragraph": "3"
+      }
+    ],
+    "review_focus": "Annex III systems are high-risk; the 6(3) derogation and its profiling counter-exception."
+  },
+  {
+    "id": "X07",
+    "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "DORA",
+        "article": "16",
+        "paragraph": "1"
+      }
+    ],
+    "review_focus": "Article 6 framework; Article 16(1) disapplies Articles 5 to 15 for listed small entities."
+  },
+  {
+    "id": "D03",
+    "question": "What does DORA require for ICT business continuity and response and recovery plans?",
+    "expected": {
+      "act": "DORA",
+      "article": "11"
+    }
+  }
+]
