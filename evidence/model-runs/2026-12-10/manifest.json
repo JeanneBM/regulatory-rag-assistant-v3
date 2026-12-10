@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "archives": [
+    {
+      "archive": "v3-acceptance-2026-12-10.zip",
+      "archive_sha256": "3bf51b54c3008ad179597f98d72bb042baaf342a96e8ccfd2bb7bf4fbd6a9d4b",
+      "files": [
+        {
+          "path": "acceptance/acceptance-summary.json",
+          "bytes": 8297,
+          "sha256": "15dbadf2d74ea6591a8295a8377b71a86af441aafeccb72ce166b16b2836820a"
+        },
+        {
+          "path": "acceptance/acceptance-summary.md",
+          "bytes": 2497,
+          "sha256": "71c276d89f781b88cc4dd4cd749b3bebe0e326cc53803eaffd756443f3bcdbb3"
+        },
+        {
+          "path": "acceptance/exceptions-linking-off/eval-20261210T100750Z.json",
+          "bytes": 52005,
+          "sha256": "db3ffadb07502874dd2e95e7f8c69730ee82670824521eb1267c73bf5f5397fe"
+        },
+        {
+          "path": "acceptance/exceptions-linking-off/eval-20261210T100750Z.md",
+          "bytes": 8922,
+          "sha256": "e22dbf05e21b4446cc8763ebb0ff9930c9deaf5d62c804c68eea35411f7cba13"
+        },
+        {
+          "path": "acceptance/exceptions-linking-on/eval-20261210T100644Z.json",
+          "bytes": 42230,
+          "sha256": "7e618c09abb06b65a133a6d7a33429240745982903c06b12fabe3ff25de6640f"
+        },
+        {
+          "path": "acceptance/exceptions-linking-on/eval-20261210T100644Z.md",
+          "bytes": 11003,
+          "sha256": "cca9846d2607e160ea448ce131c7d490d8664488b4539175b9de346fa5622853"
+        },
+        {
+          "path": "acceptance/guidance/eval-20261210T101317Z.json",
+          "bytes": 114716,
+          "sha256": "93b4749357549de2efba1a54da3e0b790056046816f7dd39db33b42bc9b25ec6"
+        },
+        {
+          "path": "acceptance/guidance/eval-20261210T101317Z.md",
+          "bytes": 16332,
+          "sha256": "ec9f00c427925e1f85eb3b585501ef81dc4d300332d3e93ae2e7e497d30ba83a"
+        },
+        {
+          "path": "acceptance/pilot/eval-20261210T100944Z.json",
+          "bytes": 63717,
+          "sha256": "6ff25deeea2062c1d5bb5f703af7b00690ac73f6a8fef0f4d8046aebcd4d5778"
+        },
+        {
+          "path": "acceptance/pilot/eval-20261210T100944Z.md",
+          "bytes": 15148,
+          "sha256": "d18b2c3f04e5230afd366d73142050b4ae35b3a0bac03691c5970254f3c858aa"
+        }
+      ]
+    },
+    {
+      "archive": "v3-retest-2026-12-10.zip",
+      "archive_sha256": "d900b45a896ac0764138a5652e83b1b91dccd0c8eb5d34f6fb4616b5611088e3",
+      "files": [
+        {
+          "path": "retest/application-commit.txt",
+          "bytes": 41,
+          "sha256": "54ea2230220ff8373eb554663654791bddf2a86a8b6bd6fb607710b11d7285d3"
+        },
+        {
+          "path": "retest/eval-20261210T105752Z.json",
+          "bytes": 42925,
+          "sha256": "bbf35702a9d7e6b18f27a4eb3c8c4bdd530a1feb1af87d50080af45cd167f816"
+        },
+        {
+          "path": "retest/eval-20261210T105752Z.md",
+          "bytes": 11530,
+          "sha256": "606a4f7301a62bcfd928b1674fcb9e33678b50ca562436a353b5020f008b9879"
+        },
+        {
+          "path": "retest/eval-20261210T112129Z.json",
+          "bytes": 42903,
+          "sha256": "4f8858830065ab7ad57ac340c09b2f18858a710669bea133c2d030b4b304256e"
+        },
+        {
+          "path": "retest/eval-20261210T112129Z.md",
+          "bytes": 11508,
+          "sha256": "f838adf97fc295d2b90f7a0beb995ffd98c09f8761a1a74f816dd683d67cf1fe"
+        }
+      ]
+    }
+  ]
+}

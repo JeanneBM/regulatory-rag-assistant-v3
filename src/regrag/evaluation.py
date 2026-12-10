@@ -156,6 +156,8 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
                    elapsed_ms=round((perf_counter() - start) * 1000))
         if getattr(exc, "usage", None):
             row["usage"] = exc.usage
+        if getattr(exc, "generation_stats", None):
+            row["generation_stats"] = exc.generation_stats
         if not retrieval_only:
             _record_retrieval_after_error(assistant, case, expected, row)
         return row
@@ -168,6 +170,7 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
         # verifier was right to drop them.
         rejected_claims=[_claim(c) for c in result["rejected_claims"]],
         claims_dropped=result.get("claims_dropped", 0),
+        generation_stats=result.get("generation_stats", {}),
         abstention_reason=result.get("abstention_reason", ""),
         scope_rejection=result.get("scope_rejection"),
         exception_check=result.get("exception_check"),

@@ -5,7 +5,30 @@ The first model-backed run used an existing GPT-4.1 deployment and local retriev
 The full Azure AI Search deployment has not been tested for v3. One command,
 `regrag acceptance`, runs the whole v3 test set and writes evidence into one folder.
 
-## Focused follow-up to the first run
+## Next focused check: X07 and GEN01
+
+The two saved four-case follow-ups below already ran, with no technical errors.
+Their original reports are [retained](../evidence/model-runs/README.md). After the
+exception-budget and definition-priority change, run only the changed X07/GEN01
+cases first, using the same model settings. This Bash example creates a unique
+directory so another run cannot overwrite the previous run's commit companion:
+
+```bash
+regrag_run_stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+regrag_run_output=".local/v3-completeness-${regrag_run_stamp}"
+mkdir -p "$regrag_run_output" &&
+git rev-parse HEAD > "$regrag_run_output/application-commit.txt" &&
+python -m regrag eval --cases eval/completeness-retest-2026-12-10.json --output "$regrag_run_output"
+```
+
+Check GEN01's definition source and answer relevance. For X07, read whether the
+answer now states the scope exception; merely displaying it in the warning is a
+separate outcome. Its conservative full-fragment citation metric can still be
+incomplete even when one claim explains the shared scope correctly. Retain the
+whole output directory. `generation_stats` records the new completion and repair
+counts. Do not combine old cases and this follow-up into a new full-run score.
+
+## Earlier focused follow-up to the first run
 
 After updating to the length-repair and exception-wording fix, keep the same model
 and settings and run only X01, X03, X07 and D03 first:
@@ -145,6 +168,11 @@ answer design; it does not test Azure AI Search or the deployment.
 3. Keep the whole output folder. Copy it to `evidence/azure-v3-<date>/` and commit it, or
    send it over and the evidence summary and README status can be written from it.
 4. **Remove everything:** `azd down --purge` (Path A). Path B creates nothing to remove.
+
+Preserve earlier artifacts byte for byte. The repository's retained-run index and
+checksum manifest distinguish original model results from derived offline replay.
+Use the saved outputs for debugging before paying for another call; make a new
+run directory when code, corpus or model configuration changes.
 
 ## Troubleshooting
 

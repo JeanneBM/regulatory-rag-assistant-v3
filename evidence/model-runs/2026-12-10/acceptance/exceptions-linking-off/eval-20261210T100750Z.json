@@ -1,0 +1,880 @@
+{
+  "utc": "2026-12-10T10:07:50.688996+00:00",
+  "mode": "full",
+  "backend": "local-tfidf",
+  "models": {
+    "chat": "readiness-phase3-gpt41",
+    "verifier": "readiness-phase3-gpt41"
+  },
+  "claim_policy": "strict",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "summary": {
+    "checks": {
+      "citation_hit_needs_review": 8
+    },
+    "expected_article_retrieved": "8/8",
+    "expected_article_ranked_first": "8/8",
+    "expected_article_cited": "8/8",
+    "correct_abstentions": "0/0",
+    "controls_without_evidence": "0/0",
+    "claim_support_labels": {
+      "supported": 13,
+      "partial": 3
+    },
+    "exceptions": {
+      "expected": 8,
+      "retrieved": "0/8",
+      "cited_in_answer": "0/8",
+      "cited_or_shown_to_reader": "8/8",
+      "answers_with_unstated_linked_exceptions": 8
+    },
+    "verification": {
+      "claims_generated": 16,
+      "claims_shown": 13,
+      "claims_dropped_over_limit": 0,
+      "rejected_by_rules": 2,
+      "rejected_by_model": 1,
+      "expected_article_cited_before": "8/8",
+      "expected_article_cited_after": "8/8"
+    },
+    "tokens": {
+      "prompt_tokens": 22649,
+      "completion_tokens": 1675,
+      "total_tokens": 24324
+    },
+    "latency_ms": {
+      "p50": 8317.5,
+      "max": 13838
+    }
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "53"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 53(2)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-53-par-1-pt-a",
+        "AI_ACT-art-53-par-1-pt-d",
+        "AI_ACT-art-53-par-3",
+        "AI_ACT-art-53-par-1-pt-b",
+        "AI_ACT-art-56-par-3",
+        "AI_ACT-art-56-par-7",
+        "AI_ACT-art-55-par-1-pt-d",
+        "AI_ACT-art-55-par-1-pt-c"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 53(1), point (a)",
+          "unit_id": "AI_ACT-art-53-par-1-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(1), point (a)",
+          "statement": "Providers of general-purpose AI models must draw up and keep up-to-date technical documentation of the model, including its training and testing process and the results of its evaluation, containing at least the information set out in Annex XI, for the purpose of providing it, upon request, to the AI Office and national competent authorities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Providers of general-purpose AI models shall:\n(a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;"
+        },
+        {
+          "citation": "AI Act Article 53(1), point (b)",
+          "unit_id": "AI_ACT-art-53-par-1-pt-b",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(1), point (b)",
+          "statement": "Providers of general-purpose AI models must draw up, keep up-to-date, and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model, which must enable understanding of the model's capabilities and limitations and compliance with obligations, and contain at least the elements set out in Annex XII, while observing intellectual property rights and trade secrets.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Providers of general-purpose AI models shall:\n(b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii) contain, at a minimum, the elements set out in Annex XII;"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 53(2)",
+            "unit_ids": [
+              "AI_ACT-art-53-par-2"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-53-par-2"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+            "text": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+            "exception_to": [
+              "AI Act Article 53(1), point (a)",
+              "AI Act Article 53(1), point (b)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 2943,
+        "completion_tokens": 245,
+        "total_tokens": 3188
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 10648
+    },
+    {
+      "id": "X02",
+      "question": "Must providers of general-purpose AI models established in third countries appoint an authorised representative under the AI Act?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "54"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 54(6)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-54-par-1",
+        "AI_ACT-art-22-par-1",
+        "AI_ACT-art-54-par-2",
+        "AI_ACT-art-53-par-3",
+        "AI_ACT-art-54-par-4",
+        "AI_ACT-art-53-par-1-pt-d",
+        "AI_ACT-art-54-par-3-pt-b",
+        "AI_ACT-art-54-par-3-pt-d"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 54(1)",
+          "unit_id": "AI_ACT-art-54-par-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_54",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "54",
+          "label": "Article 54(1)",
+          "statement": "Prior to placing a general-purpose AI model on the Union market, providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Prior to placing a general-purpose AI model on the Union market, providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 54(6)",
+            "unit_ids": [
+              "AI_ACT-art-54-par-6"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-54-par-6"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_54",
+            "text": "6. The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available, unless the general-purpose AI models present systemic risks.",
+            "exception_to": [
+              "AI Act Article 54(1)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 2552,
+        "completion_tokens": 99,
+        "total_tokens": 2651
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 8901
+    },
+    {
+      "id": "X03",
+      "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "6"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 6(3)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-6-par-2"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 6(2)",
+          "unit_id": "AI_ACT-art-6-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(2)",
+          "statement": "AI systems referred to in Annex III shall be considered to be high-risk, in addition to the high-risk AI systems referred to in paragraph 1.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems referred to in Annex III shall be considered to be high-risk."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 6(3)",
+            "unit_ids": [
+              "AI_ACT-art-6-par-3-pt-a",
+              "AI_ACT-art-6-par-3-pt-b",
+              "AI_ACT-art-6-par-3-pt-c",
+              "AI_ACT-art-6-par-3-pt-d",
+              "AI_ACT-art-6-par-3-text-1"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-6-par-3-pt-a",
+              "AI_ACT-art-6-par-3-pt-b",
+              "AI_ACT-art-6-par-3-pt-c",
+              "AI_ACT-art-6-par-3-pt-d",
+              "AI_ACT-art-6-par-3-text-1"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+            "text": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(a) the AI system is intended to perform a narrow procedural task;\n(b) the AI system is intended to improve the result of a previously completed human activity;\n(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or\n(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.\nNotwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons.",
+            "exception_to": [
+              "AI Act Article 6(2)",
+              "AI Act Article 6(3), point (a)",
+              "AI Act Article 6(3), point (b)",
+              "AI Act Article 6(3), point (c)",
+              "AI Act Article 6(3), point (d)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1693,
+        "completion_tokens": 94,
+        "total_tokens": 1787
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 4573
+    },
+    {
+      "id": "X04",
+      "question": "What conformity assessment procedure must providers of high-risk AI systems follow under Article 43 of the AI Act?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "43"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 46(1)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-43-par-2",
+        "AI_ACT-art-43-par-1-pt-b-dup2",
+        "AI_ACT-art-43-par-1-pt-c",
+        "AI_ACT-art-43-par-1-pt-d",
+        "AI_ACT-art-43-par-1-pt-a-dup2",
+        "AI_ACT-art-43-par-4",
+        "AI_ACT-art-43-par-1-text-1",
+        "AI_ACT-art-43-par-6"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 43(2)",
+          "unit_id": "AI_ACT-art-43-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_43",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "43",
+          "label": "Article 43(2)",
+          "statement": "Providers of high-risk AI systems referred to in points 2 to 8 of Annex III must follow the conformity assessment procedure based on internal control as described in Annex VI, which does not involve a notified body.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. For high-risk AI systems referred to in points 2 to 8 of Annex III, providers shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body."
+        },
+        {
+          "citation": "AI Act Article 43(4)",
+          "unit_id": "AI_ACT-art-43-par-4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_43",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "43",
+          "label": "Article 43(4)",
+          "statement": "High-risk AI systems that have already undergone a conformity assessment must undergo a new conformity assessment if there is a substantial modification, regardless of whether the modified system is intended for further distribution or continued use by the current deployer.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "4. High-risk AI systems that have already been subject to a conformity assessment procedure shall undergo a new conformity assessment procedure in the event of a substantial modification, regardless of whether the modified system is intended to be further distributed or continues to be used by the current deployer.\nFor high-risk AI systems that continue to learn after being placed on the market or put into service, changes to the high-risk AI system and its performance that have been pre-determined by the provider at the moment of the initial conformity assessment and are part of the information contained in the technical documentation referred to in point 2(f) of Annex IV, shall not constitute a substantial modification."
+        }
+      ],
+      "rejected_claims": [
+        {
+          "citation": "AI Act Article 43(1), point (a)",
+          "unit_id": "AI_ACT-art-43-par-1-pt-a-dup2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_43",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "43",
+          "label": "Article 43(1), point (a)",
+          "statement": "Providers must follow the conformity assessment procedure set out in Annex VII if harmonised standards do not exist and common specifications are not available, or if they have not applied or only partially applied harmonised standards, or if common specifications exist but have not been applied, or if a harmonised standard has been published with a restriction and only for the restricted part.",
+          "support": "partial",
+          "support_note": "The evidence only covers the case where harmonised standards do not exist and common specifications are not available; the other cases in the statement are not supported.",
+          "support_method": "model",
+          "failed_checks": [
+            "conditions",
+            "exceptions",
+            "additions"
+          ],
+          "quote": "In demonstrating the compliance of a high-risk AI system with the requirements set out in Section 2, the provider shall follow the conformity assessment procedure set out in Annex VII where:\n(a) harmonised standards referred to in Article 40 do not exist, and common specifications referred to in Article 41 are not available;"
+        },
+        {
+          "citation": "AI Act Article 43(6)",
+          "unit_id": "AI_ACT-art-43-par-6",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_43",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "43",
+          "label": "Article 43(6)",
+          "statement": "The Commission may adopt delegated acts to amend the conformity assessment procedure for high-risk AI systems referred to in points 2 to 8 of Annex III, potentially subjecting them to the procedure in Annex VII or parts thereof, considering the effectiveness of internal control and the capacities of notified bodies.",
+          "support": "partial",
+          "support_note": "The cited text sets an obligation; the statement weakens it to an option",
+          "support_method": "rule",
+          "failed_checks": null,
+          "quote": "6. The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend paragraphs 1 and 2 of this Article in order to subject high-risk AI systems referred to in points 2 to 8 of Annex III to the conformity assessment procedure referred to in Annex VII or parts thereof. The Commission shall adopt such delegated acts taking into account the effectiveness of the conformity assessment procedure based on internal control referred to in Annex VI in preventing or minimising the risks to health and safety and protection of fundamental rights posed by such systems, as well as the availability of adequate capacities and resources among notified bodies."
+        }
+      ],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 46(1)",
+            "unit_ids": [
+              "AI_ACT-art-46-par-1"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-46-par-1"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_46",
+            "text": "1. By way of derogation from Article 43 and upon a duly justified request, any market surveillance authority may authorise the placing on the market or the putting into service of specific high-risk AI systems within the territory of the Member State concerned, for exceptional reasons of public security or the protection of life and health of persons, environmental protection or the protection of key industrial and infrastructural assets. That authorisation shall be for a limited period while the necessary conformity assessment procedures are being carried out, taking into account the exceptional reasons justifying the derogation. The completion of those procedures shall be undertaken without undue delay.",
+            "exception_to": [
+              "AI Act Article 43(2)",
+              "AI Act Article 43(4)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 3107,
+        "completion_tokens": 404,
+        "total_tokens": 3511
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 9467
+    },
+    {
+      "id": "X05",
+      "question": "Does Article 86(1) of the AI Act give affected persons a right to an explanation of individual decision-making?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "86"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 86(2)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-86-par-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 86(1)",
+          "unit_id": "AI_ACT-art-86-par-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_86",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "86",
+          "label": "Article 86(1)",
+          "statement": "Any affected person subject to a decision taken by the deployer based on the output from a high-risk AI system listed in Annex III, except for systems listed under point 2 thereof, and which produces legal effects or similarly significantly affects them in a way they consider adverse to their health, safety or fundamental rights, shall have the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Any affected person subject to a decision which is taken by the deployer on the basis of the output from a high-risk AI system listed in Annex III, with the exception of systems listed under point 2 thereof, and which produces legal effects or similarly significantly affects that person in a way that they consider to have an adverse impact on their health, safety or fundamental rights shall have the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 86(2)",
+            "unit_ids": [
+              "AI_ACT-art-86-par-2"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-86-par-2"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_86",
+            "text": "2. Paragraph 1 shall not apply to the use of AI systems for which exceptions from, or restrictions to, the obligation under that paragraph follow from Union or national law in compliance with Union law.",
+            "exception_to": [
+              "AI Act Article 86(1)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1922,
+        "completion_tokens": 161,
+        "total_tokens": 2083
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 5311
+    },
+    {
+      "id": "X06",
+      "question": "Under DORA Article 31(1), point (a), what must the ESAs designate?",
+      "expected": {
+        "act": "DORA",
+        "article": "31"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "DORA 31(8)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-31-par-1-pt-a"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "DORA Article 31(1), point (a)",
+          "unit_id": "DORA-art-31-par-1-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_31",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "31",
+          "label": "Article 31(1), point (a)",
+          "statement": "The ESAs, through the Joint Committee and upon recommendation from the Oversight Forum, shall designate the ICT third-party service providers that are critical for financial entities, following an assessment that takes into account the criteria specified in paragraph 2.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. The ESAs, through the Joint Committee and upon recommendation from the Oversight Forum established pursuant to Article 32(1), shall:\n(a) designate the ICT third-party service providers that are critical for financial entities, following an assessment that takes into account the criteria specified in paragraph 2;"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "DORA Article 31(8)",
+            "unit_ids": [
+              "DORA-art-31-par-8-pt-i",
+              "DORA-art-31-par-8-pt-ii",
+              "DORA-art-31-par-8-pt-iii",
+              "DORA-art-31-par-8-pt-iv"
+            ],
+            "uncited_unit_ids": [
+              "DORA-art-31-par-8-pt-i",
+              "DORA-art-31-par-8-pt-ii",
+              "DORA-art-31-par-8-pt-iii",
+              "DORA-art-31-par-8-pt-iv"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_31",
+            "text": "8. The designation referred to in paragraph 1, point (a), shall not apply to the following:\n(i) financial entities providing ICT services to other financial entities;\n(ii) ICT third-party service providers that are subject to oversight frameworks established for the purposes of supporting the tasks referred to in Article 127(2) of the Treaty on the Functioning of the European Union;\n(iii) ICT intra-group service providers;\n(iv) ICT third-party service providers providing ICT services solely in one Member State to financial entities that are only active in that Member State.",
+            "exception_to": [
+              "DORA Article 31(1), point (a)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1779,
+        "completion_tokens": 111,
+        "total_tokens": 1890
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 6077
+    },
+    {
+      "id": "X07",
+      "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+      "expected": {
+        "act": "DORA",
+        "article": "6"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "DORA 16(1)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-6-par-3",
+        "DORA-art-6-par-1",
+        "DORA-art-6-par-6",
+        "DORA-art-6-par-8-pt-a",
+        "DORA-art-6-par-10",
+        "DORA-art-6-par-4",
+        "DORA-art-6-par-8-pt-b",
+        "DORA-art-6-par-8-pt-h"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "DORA Article 6(1)",
+          "unit_id": "DORA-art-6-par-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(1)",
+          "statement": "Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience."
+        },
+        {
+          "citation": "DORA Article 6(3)",
+          "unit_id": "DORA-art-6-par-3",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(3)",
+          "statement": "Financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools, and shall provide complete and updated information on ICT risk and their ICT risk management framework to competent authorities upon request.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. In accordance with their ICT risk management framework, financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools. They shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request."
+        },
+        {
+          "citation": "DORA Article 6(8), point (a)",
+          "unit_id": "DORA-art-6-par-8-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(8), point (a)",
+          "statement": "The ICT risk management framework shall include a digital operational resilience strategy that explains how the framework supports the financial entity’s business strategy and objectives.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "8. The ICT risk management framework shall include a digital operational resilience strategy setting out how the framework shall be implemented. To that end, the digital operational resilience strategy shall include methods to address ICT risk and attain specific ICT objectives, by:\n(a) explaining how the ICT risk management framework supports the financial entity’s business strategy and objectives;"
+        }
+      ],
+      "rejected_claims": [
+        {
+          "citation": "DORA Article 6(4)",
+          "unit_id": "DORA-art-6-par-4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(4)",
+          "statement": "Financial entities, other than microenterprises, shall assign responsibility for managing and overseeing ICT risk to a control function with an appropriate level of independence to avoid conflicts of interest, and ensure appropriate segregation and independence of ICT risk management, control, and internal audit functions according to the three lines of defence model or an internal risk management and control model.",
+          "support": "partial",
+          "support_note": "Statement mentions an exception or exclusion that the cited text does not contain",
+          "support_method": "rule",
+          "failed_checks": null,
+          "quote": "4. Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model."
+        }
+      ],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "DORA Article 16(1)",
+            "unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "uncited_unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+            "text": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;\n(b) continuously monitor the security and functioning of all ICT systems;\n(c) minimise the impact of ICT risk through the use of sound, resilient and updated ICT systems, protocols and tools which are appropriate to support the performance of their activities and the provision of services and adequately protect availability, authenticity, integrity and confidentiality of data in the network and information systems;\n(d) allow sources of ICT risk and anomalies in the network and information systems to be promptly identified and detected and ICT-related incidents to be swiftly handled;\n(e) identify key dependencies on ICT third-party service providers;\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;\n(g) test, on a regular basis, the plans and measures referred to in point (f), as well as the effectiveness of the controls implemented in accordance with points (a) and (c);\n(h) implement, as appropriate, relevant operational conclusions resulting from the tests referred to in point (g) and from post-incident analysis into the ICT risk assessment process and develop, according to needs and ICT risk profile, ICT security awareness programmes and digital operational resilience training for staff and management.",
+            "exception_to": [
+              "DORA Article 6(1)",
+              "DORA Article 6(3)",
+              "DORA Article 6(8), point (a)"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 2909,
+        "completion_tokens": 351,
+        "total_tokens": 3260
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 7734
+    },
+    {
+      "id": "X08",
+      "question": "What model documentation do signatories of the GPAI Code Transparency chapter draw up and keep up to date under Measure 1.1?",
+      "expected": {
+        "act": "GPAI_TRANSPARENCY",
+        "unit_ids": [
+          "GPAI_TRANSPARENCY-page-5-part-1"
+        ]
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 53(2)",
+          "retrieved": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "GPAI_TRANSPARENCY-page-5-part-1",
+        "GPAI_TRANSPARENCY-page-2-part-1",
+        "GPAI_TRANSPARENCY-page-1-part-1",
+        "GPAI_TRANSPARENCY-page-4-part-1",
+        "GPAI_TRANSPARENCY-page-6-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "GPAI Code: Transparency PDF page 5, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 5, part 1",
+          "statement": "Signatories, when placing a general-purpose AI model on the market, will have documented at least all the information referred to in the Model Documentation Form below, and will update the Model Documentation to reflect relevant changes, including for updated versions, while keeping previous versions for 10 years after the model has been placed on the market.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b), AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authorities upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high-risk AI system built on a general-purpose AI model where the provider of the \nsystem is different from the provider of the model1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open-source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 years after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general-purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up-to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  "
+        },
+        {
+          "citation": "GPAI Code: Transparency PDF page 5, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 5, part 1",
+          "statement": "Signatories may choose to complete the Model Documentation Form provided in the Appendix to comply with the commitment to draw up and keep up-to-date model documentation under Measure 1.1.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b), AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authorities upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high-risk AI system built on a general-purpose AI model where the provider of the \nsystem is different from the provider of the model1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open-source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 years after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general-purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up-to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "AI Act Article 53(2)",
+            "unit_ids": [
+              "AI_ACT-art-53-par-2"
+            ],
+            "uncited_unit_ids": [
+              "AI_ACT-art-53-par-2"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+            "text": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+            "exception_to": [
+              "GPAI Code: Transparency PDF page 5, part 1"
+            ],
+            "in_evidence": false,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 5744,
+        "completion_tokens": 210,
+        "total_tokens": 5954
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 13838
+    }
+  ]
+}

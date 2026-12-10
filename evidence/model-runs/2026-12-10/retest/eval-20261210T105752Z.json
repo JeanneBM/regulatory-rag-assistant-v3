@@ -1,0 +1,680 @@
+{
+  "utc": "2026-12-10T10:57:52.323692+00:00",
+  "mode": "full",
+  "backend": "local-tfidf",
+  "models": {
+    "chat": "readiness-phase3-gpt41",
+    "verifier": "readiness-phase3-gpt41"
+  },
+  "claim_policy": "strict",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "summary": {
+    "checks": {
+      "citation_hit_needs_review": 4
+    },
+    "expected_article_retrieved": "4/4",
+    "expected_article_ranked_first": "4/4",
+    "expected_article_cited": "4/4",
+    "correct_abstentions": "0/0",
+    "controls_without_evidence": "0/0",
+    "claim_support_labels": {
+      "supported": 21
+    },
+    "exceptions": {
+      "expected": 3,
+      "retrieved": "3/3",
+      "cited_in_answer": "2/3",
+      "cited_or_shown_to_reader": "3/3",
+      "answers_with_unstated_linked_exceptions": 2
+    },
+    "verification": {
+      "claims_generated": 21,
+      "claims_shown": 21,
+      "claims_dropped_over_limit": 0,
+      "rejected_by_rules": 0,
+      "rejected_by_model": 0,
+      "expected_article_cited_before": "4/4",
+      "expected_article_cited_after": "4/4"
+    },
+    "tokens": {
+      "prompt_tokens": 19138,
+      "completion_tokens": 2498,
+      "total_tokens": 21636
+    },
+    "latency_ms": {
+      "p50": 6352.5,
+      "max": 9441
+    }
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "53"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 53(2)",
+          "retrieved": true,
+          "cited": true,
+          "shown_as_missing": false,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-53-par-1-pt-a",
+        "AI_ACT-art-53-par-1-pt-d",
+        "AI_ACT-art-53-par-3",
+        "AI_ACT-art-53-par-1-pt-b",
+        "AI_ACT-art-56-par-3",
+        "AI_ACT-art-56-par-7",
+        "AI_ACT-art-55-par-1-pt-d",
+        "AI_ACT-art-55-par-1-pt-c"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 53(1), point (a)",
+          "unit_id": "AI_ACT-art-53-par-1-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(1), point (a)",
+          "statement": "Providers of general-purpose AI models shall draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Providers of general-purpose AI models shall:\n(a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;"
+        },
+        {
+          "citation": "AI Act Article 53(1), point (b)",
+          "unit_id": "AI_ACT-art-53-par-1-pt-b",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(1), point (b)",
+          "statement": "Under the AI Act, providers of general-purpose AI models must prepare, update, and make available to downstream AI system providers information and documentation that enables understanding of the model’s capabilities and limitations and compliance with the Regulation, including at least the elements in Annex XII, while protecting intellectual property and confidential business information (AI Act Article 53(1), point (b)).",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Providers of general-purpose AI models shall:\n(b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii) contain, at a minimum, the elements set out in Annex XII;"
+        },
+        {
+          "citation": "AI Act Article 53(2)",
+          "unit_id": "AI_ACT-art-53-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(2)",
+          "statement": "The obligations to draw up and keep up-to-date the technical documentation for the AI Office and to make available information and documentation to downstream providers do not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available, except for general-purpose AI models with systemic risks.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "complete",
+        "linked": 1,
+        "covered": [
+          "AI Act Article 53(2)"
+        ],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 3868,
+        "completion_tokens": 514,
+        "total_tokens": 4382
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 9441
+    },
+    {
+      "id": "X03",
+      "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+      "expected": {
+        "act": "AI_ACT",
+        "article": "6"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 6(3)",
+          "retrieved": true,
+          "cited": true,
+          "shown_as_missing": false,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-6-par-2"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-6-par-3-pt-a",
+        "AI_ACT-art-6-par-3-pt-b",
+        "AI_ACT-art-6-par-3-pt-c",
+        "AI_ACT-art-6-par-3-pt-d",
+        "AI_ACT-art-6-par-3-text-1"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "AI Act Article 6(2)",
+          "unit_id": "AI_ACT-art-6-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(2)",
+          "statement": "AI systems referred to in Annex III shall be considered to be high-risk in addition to those referred to in paragraph 1.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems referred to in Annex III shall be considered to be high-risk."
+        },
+        {
+          "citation": "AI Act Article 6(3), point (a)",
+          "unit_id": "AI_ACT-art-6-par-3-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(3), point (a)",
+          "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to perform a narrow procedural task.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(a) the AI system is intended to perform a narrow procedural task;"
+        },
+        {
+          "citation": "AI Act Article 6(3), point (b)",
+          "unit_id": "AI_ACT-art-6-par-3-pt-b",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(3), point (b)",
+          "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to improve the result of a previously completed human activity.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(b) the AI system is intended to improve the result of a previously completed human activity;"
+        },
+        {
+          "citation": "AI Act Article 6(3), point (c)",
+          "unit_id": "AI_ACT-art-6-par-3-pt-c",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(3), point (c)",
+          "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or"
+        },
+        {
+          "citation": "AI Act Article 6(3), point (d)",
+          "unit_id": "AI_ACT-art-6-par-3-pt-d",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(3), point (d)",
+          "statement": "An AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making, where the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III."
+        },
+        {
+          "citation": "AI Act Article 6(3)",
+          "unit_id": "AI_ACT-art-6-par-3-text-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "6",
+          "label": "Article 6(3)",
+          "statement": "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "complete",
+        "linked": 1,
+        "covered": [
+          "AI Act Article 6(3)"
+        ],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 3508,
+        "completion_tokens": 638,
+        "total_tokens": 4146
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 5579
+    },
+    {
+      "id": "X07",
+      "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+      "expected": {
+        "act": "DORA",
+        "article": "6"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "DORA 16(1)",
+          "retrieved": true,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-6-par-3",
+        "DORA-art-6-par-1",
+        "DORA-art-6-par-6",
+        "DORA-art-6-par-8-pt-a",
+        "DORA-art-6-par-10",
+        "DORA-art-6-par-4",
+        "DORA-art-6-par-8-pt-b",
+        "DORA-art-6-par-8-pt-h"
+      ],
+      "linked_exceptions_added": [
+        "DORA-art-16-par-1-pt-a",
+        "DORA-art-16-par-1-pt-b",
+        "DORA-art-16-par-1-pt-c",
+        "DORA-art-16-par-1-pt-d",
+        "DORA-art-16-par-1-pt-e",
+        "DORA-art-16-par-1-pt-f",
+        "DORA-art-16-par-1-pt-g",
+        "DORA-art-16-par-1-pt-h"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "DORA Article 6(1)",
+          "unit_id": "DORA-art-6-par-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(1)",
+          "statement": "Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience."
+        },
+        {
+          "citation": "DORA Article 6(3)",
+          "unit_id": "DORA-art-6-par-3",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(3)",
+          "statement": "Financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools, and shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. In accordance with their ICT risk management framework, financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools. They shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request."
+        },
+        {
+          "citation": "DORA Article 6(6)",
+          "unit_id": "DORA-art-6-par-6",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(6)",
+          "statement": "The ICT risk management framework of financial entities, other than microenterprises, shall be subject to internal audit by auditors on a regular basis in line with the financial entities’ audit plan, and those auditors shall possess sufficient knowledge, skills and expertise in ICT risk, as well as appropriate independence, with the frequency and focus of ICT audits commensurate to the ICT risk of the financial entity.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "6. The ICT risk management framework of financial entities, other than microenterprises, shall be subject to internal audit by auditors on a regular basis in line with the financial entities’ audit plan. Those auditors shall possess sufficient knowledge, skills and expertise in ICT risk, as well as appropriate independence. The frequency and focus of ICT audits shall be commensurate to the ICT risk of the financial entity."
+        },
+        {
+          "citation": "DORA Article 6(4)",
+          "unit_id": "DORA-art-6-par-4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(4)",
+          "statement": "Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest, and shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "4. Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model."
+        },
+        {
+          "citation": "DORA Article 6(8), point (a)",
+          "unit_id": "DORA-art-6-par-8-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(8), point (a)",
+          "statement": "DORA requires that the ICT risk management framework includes a digital operational resilience strategy detailing its implementation, including methods to address ICT risk and achieve specific ICT objectives by explaining how the framework supports the financial entity’s business strategy and objectives (DORA Article 6(8), point (a)).",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "8. The ICT risk management framework shall include a digital operational resilience strategy setting out how the framework shall be implemented. To that end, the digital operational resilience strategy shall include methods to address ICT risk and attain specific ICT objectives, by:\n(a) explaining how the ICT risk management framework supports the financial entity’s business strategy and objectives;"
+        },
+        {
+          "citation": "DORA Article 6(10)",
+          "unit_id": "DORA-art-6-par-10",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(10)",
+          "statement": "Financial entities may, in accordance with Union and national sectoral law, outsource the tasks of verifying compliance with ICT risk management requirements to intra-group or external undertakings, but in case of such outsourcing, the financial entity remains fully responsible for the verification of compliance with the ICT risk management requirements.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "10. Financial entities may, in accordance with Union and national sectoral law, outsource the tasks of verifying compliance with ICT risk management requirements to intra-group or external undertakings. In case of such outsourcing, the financial entity remains fully responsible for the verification of compliance with the ICT risk management requirements."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "DORA Article 16(1)",
+            "unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "uncited_unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+            "text": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;\n(b) continuously monitor the security and functioning of all ICT systems;\n(c) minimise the impact of ICT risk through the use of sound, resilient and updated ICT systems, protocols and tools which are appropriate to support the performance of their activities and the provision of services and adequately protect availability, authenticity, integrity and confidentiality of data in the network and information systems;\n(d) allow sources of ICT risk and anomalies in the network and information systems to be promptly identified and detected and ICT-related incidents to be swiftly handled;\n(e) identify key dependencies on ICT third-party service providers;\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;\n(g) test, on a regular basis, the plans and measures referred to in point (f), as well as the effectiveness of the controls implemented in accordance with points (a) and (c);\n(h) implement, as appropriate, relevant operational conclusions resulting from the tests referred to in point (g) and from post-incident analysis into the ICT risk assessment process and develop, according to needs and ICT risk profile, ICT security awareness programmes and digital operational resilience training for staff and management.",
+            "exception_to": [
+              "DORA Article 6(1)",
+              "DORA Article 6(3)",
+              "DORA Article 6(6)",
+              "DORA Article 6(4)",
+              "DORA Article 6(8), point (a)",
+              "DORA Article 6(10)"
+            ],
+            "in_evidence": true,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 6227,
+        "completion_tokens": 766,
+        "total_tokens": 6993
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 6246
+    },
+    {
+      "id": "D03",
+      "question": "What does DORA require for ICT business continuity and response and recovery plans?",
+      "expected": {
+        "act": "DORA",
+        "article": "11"
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-11-par-8",
+        "DORA-art-33-par-3-pt-c",
+        "DORA-art-11-par-6-pt-a",
+        "DORA-art-11-par-7",
+        "DORA-art-11-par-2-pt-a",
+        "DORA-art-5-par-2-pt-e",
+        "DORA-art-11-par-4",
+        "DORA-art-11-par-9"
+      ],
+      "linked_exceptions_added": [
+        "DORA-art-16-par-1-pt-a",
+        "DORA-art-16-par-1-pt-b",
+        "DORA-art-16-par-1-pt-c",
+        "DORA-art-16-par-1-pt-d",
+        "DORA-art-16-par-1-pt-e",
+        "DORA-art-16-par-1-pt-f",
+        "DORA-art-16-par-1-pt-g",
+        "DORA-art-16-par-1-pt-h"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "DORA Article 11(2), point (a)",
+          "unit_id": "DORA-art-11-par-2-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "11",
+          "label": "Article 11(2), point (a)",
+          "statement": "Financial entities shall implement the ICT business continuity policy through dedicated, appropriate and documented arrangements, plans, procedures and mechanisms aiming to ensure the continuity of the financial entity’s critical or important functions.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. Financial entities shall implement the ICT business continuity policy through dedicated, appropriate and documented arrangements, plans, procedures and mechanisms aiming to:\n(a) ensure the continuity of the financial entity’s critical or important functions;"
+        },
+        {
+          "citation": "DORA Article 11(4)",
+          "unit_id": "DORA-art-11-par-4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "11",
+          "label": "Article 11(4)",
+          "statement": "Financial entities shall put in place, maintain and periodically test appropriate ICT business continuity plans, notably with regard to critical or important functions outsourced or contracted through arrangements with ICT third-party service providers.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "4. Financial entities shall put in place, maintain and periodically test appropriate ICT business continuity plans, notably with regard to critical or important functions outsourced or contracted through arrangements with ICT third-party service providers."
+        },
+        {
+          "citation": "DORA Article 11(6), point (a)",
+          "unit_id": "DORA-art-11-par-6-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "11",
+          "label": "Article 11(6), point (a)",
+          "statement": "As part of their comprehensive ICT risk management, financial entities shall test the ICT business continuity plans and the ICT response and recovery plans in relation to ICT systems supporting all functions at least yearly, as well as in the event of any substantive changes to ICT systems supporting critical or important functions.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "6. As part of their comprehensive ICT risk management, financial entities shall:\n(a) test the ICT business continuity plans and the ICT response and recovery plans in relation to ICT systems supporting all functions at least yearly, as well as in the event of any substantive changes to ICT systems supporting critical or important functions;"
+        },
+        {
+          "citation": "DORA Article 11(8)",
+          "unit_id": "DORA-art-11-par-8",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "11",
+          "label": "Article 11(8)",
+          "statement": "Financial entities shall keep readily accessible records of activities before and during disruption events when their ICT business continuity plans and ICT response and recovery plans are activated.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "8. Financial entities shall keep readily accessible records of activities before and during disruption events when their ICT business continuity plans and ICT response and recovery plans are activated."
+        },
+        {
+          "citation": "DORA Article 11(7)",
+          "unit_id": "DORA-art-11-par-7",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "11",
+          "label": "Article 11(7)",
+          "statement": "Financial entities, other than microenterprises, shall have a crisis management function, which, in the event of activation of their ICT business continuity plans or ICT response and recovery plans, shall, inter alia, set out clear procedures to manage internal and external crisis communications in accordance with Article 14.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "7. Financial entities, other than microenterprises, shall have a crisis management function, which, in the event of activation of their ICT business continuity plans or ICT response and recovery plans, shall, inter alia, set out clear procedures to manage internal and external crisis communications in accordance with Article 14."
+        },
+        {
+          "citation": "DORA Article 16(1), point (f)",
+          "unit_id": "DORA-art-16-par-1-pt-f",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "16",
+          "label": "Article 16(1), point (f)",
+          "statement": "Articles 5 to 15 of this Regulation, including the above requirements, shall not apply to small and non-interconnected investment firms, certain exempted payment and electronic money institutions, and small institutions for occupational retirement provision, which instead must ensure the continuity of critical or important functions through business continuity plans and response and recovery measures including at least back-up and restoration measures.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "DORA Article 16(1)",
+            "unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "uncited_unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+            "text": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;\n(b) continuously monitor the security and functioning of all ICT systems;\n(c) minimise the impact of ICT risk through the use of sound, resilient and updated ICT systems, protocols and tools which are appropriate to support the performance of their activities and the provision of services and adequately protect availability, authenticity, integrity and confidentiality of data in the network and information systems;\n(d) allow sources of ICT risk and anomalies in the network and information systems to be promptly identified and detected and ICT-related incidents to be swiftly handled;\n(e) identify key dependencies on ICT third-party service providers;\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;\n(g) test, on a regular basis, the plans and measures referred to in point (f), as well as the effectiveness of the controls implemented in accordance with points (a) and (c);\n(h) implement, as appropriate, relevant operational conclusions resulting from the tests referred to in point (g) and from post-incident analysis into the ICT risk assessment process and develop, according to needs and ICT risk profile, ICT security awareness programmes and digital operational resilience training for staff and management.",
+            "exception_to": [
+              "DORA Article 11(2), point (a)",
+              "DORA Article 11(4)",
+              "DORA Article 11(6), point (a)",
+              "DORA Article 11(8)",
+              "DORA Article 11(7)"
+            ],
+            "in_evidence": true,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 5535,
+        "completion_tokens": 580,
+        "total_tokens": 6115
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 6459
+    }
+  ]
+}

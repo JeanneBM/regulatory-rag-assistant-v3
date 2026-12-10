@@ -24,6 +24,28 @@ LEGAL_REFERENCE_RE = re.compile(
 )
 
 
+def _definition_term(question: str) -> str | None:
+    """Extract a short literal term from a definition question, not a document title."""
+    patterns = (r"\bmean\s+by\s+(.+)", r"\bwhat\s+does\s+(.+?)\s+mean[?.!]*$", r"\bwhat\s+(?:is|are)\s+(.+)",
+                r"^\s*define\s+(.+)", r"\bco\s+oznacza\s+(.+)")
+    for pattern in patterns:
+        match = re.search(pattern, question, re.IGNORECASE)
+        if match:
+            term = re.split(r"\s+(?:according\s+to|in|under|w|według)\s+", match[1], maxsplit=1,
+                            flags=re.IGNORECASE)[0].strip(" \t\n?.!\"'“”‘’")
+            if re.fullmatch(r"[\w][\w -]{1,79}", term):
+                return term
+    return None
+
+
+def _defines(text: str, term: str) -> bool:
+    # Prefer a defining sentence, not every page that happens to discuss the term.
+    phrase = re.escape(term).replace(r"\ ", r"\s+")
+    return bool(re.search(
+        rf"(?:^|\n)\s*(?:\(?\d{{1,3}}\)?[.)]?\s+)?[\"'“‘]?{phrase}[\"'”’]?\s+"
+        r"(?:refers?\s+to|means?|is\s+defined\s+as)\b", text, re.IGNORECASE))
+
+
 def _legal_locator(question: str, act: str | None) -> tuple | None:
     """Resolve one explicit EU locator, never numbers mentioned in source prose.
 
@@ -166,10 +188,12 @@ class LocalRetriever(_UnitLookup):
             exact.sort(key=lambda i: -float(scores[i]))
             return [dict(self.units[i], score=float(scores[i]), reranker_score=None)
                     for i in exact[:self.top_k]]
-        ranked = sorted(((score, i) for i, score in enumerate(scores)
-                         if act is None or self.units[i]["act"] == act), reverse=True)
+        term = _definition_term(question)
+        ranked = sorted(((bool(term and _defines(self.units[i]["text"], term)), score, i)
+                         for i, score in enumerate(scores)
+                         if score >= self.min_score and (act is None or self.units[i]["act"] == act)), reverse=True)
         return [dict(self.units[i], score=float(score), reranker_score=None)
-                for score, i in ranked[:self.top_k] if score >= self.min_score]
+                for _, score, i in ranked[:self.top_k]]
 
 
 class LocalBM25Retriever(_UnitLookup):
@@ -284,3 +308,4 @@ class AzureSearchRetriever:
                 continue
             units.append({**{key: document.get(key) for key in RETRIEVABLE}, "score": None, "reranker_score": None})
         return units
+

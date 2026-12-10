@@ -1,0 +1,122 @@
+{
+  "mode": "offline_retrieval_only",
+  "model_calls": 0,
+  "application_base_commit": "737916f6bca8047894fe26a37c86c8711a8ef62d",
+  "code_state": "completeness follow-up working tree",
+  "source_corpus_artifact_sha256": "3221bcb47dfc7bb87cc0cdf41b3ac8f595bf1d049042152855667796f7ffdb66",
+  "source_fetched_at": "2026-12-01T18:32:38.342003+00:00",
+  "units": 1645,
+  "before_method": "same retriever with definition priority disabled",
+  "before": {
+    "retriever": "local-tfidf",
+    "evidence_stage": "post_guard",
+    "quarantined_evidence": {},
+    "answerable": 18,
+    "controls": 4,
+    "metrics": {
+      "recall_at_1": 0.7778,
+      "recall_at_3": 0.8889,
+      "recall_at_5": 0.9444,
+      "recall_at_8": 0.9444,
+      "mrr": 0.8444,
+      "control_clean_rate": 0.75
+    },
+    "misses": [
+      "GEN01"
+    ],
+    "ranks": {
+      "D01": 1,
+      "D02": 1,
+      "D03": 1,
+      "D04": 1,
+      "A01": 1,
+      "A02": 1,
+      "A03": 1,
+      "A04": 1,
+      "RMF01": 1,
+      "RMF02": 5,
+      "RMF03": 1,
+      "RMF04": 2,
+      "GEN01": null,
+      "GEN02": 1,
+      "GPAI01": 2,
+      "GPAI02": 1,
+      "GPAI03": 1,
+      "GPAI04": 1
+    }
+  },
+  "after": {
+    "retriever": "local-tfidf",
+    "evidence_stage": "post_guard",
+    "quarantined_evidence": {},
+    "answerable": 18,
+    "controls": 4,
+    "metrics": {
+      "recall_at_1": 0.8333,
+      "recall_at_3": 0.9444,
+      "recall_at_5": 1.0,
+      "recall_at_8": 1.0,
+      "mrr": 0.9,
+      "control_clean_rate": 0.75
+    },
+    "misses": [],
+    "ranks": {
+      "D01": 1,
+      "D02": 1,
+      "D03": 1,
+      "D04": 1,
+      "A01": 1,
+      "A02": 1,
+      "A03": 1,
+      "A04": 1,
+      "RMF01": 1,
+      "RMF02": 5,
+      "RMF03": 1,
+      "RMF04": 2,
+      "GEN01": 1,
+      "GEN02": 1,
+      "GPAI01": 2,
+      "GPAI02": 1,
+      "GPAI03": 1,
+      "GPAI04": 1
+    }
+  },
+  "gate_checks": [
+    {
+      "metric": "recall_at_1",
+      "floor": 0.7778,
+      "value": 0.8333,
+      "passed": true
+    },
+    {
+      "metric": "recall_at_3",
+      "floor": 0.8889,
+      "value": 0.9444,
+      "passed": true
+    },
+    {
+      "metric": "recall_at_5",
+      "floor": 0.9444,
+      "value": 1.0,
+      "passed": true
+    },
+    {
+      "metric": "recall_at_8",
+      "floor": 0.9444,
+      "value": 1.0,
+      "passed": true
+    },
+    {
+      "metric": "mrr",
+      "floor": 0.8444,
+      "value": 0.9,
+      "passed": true
+    },
+    {
+      "metric": "control_clean_rate",
+      "floor": 0.75,
+      "value": 0.75,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,1045 @@
+{
+  "utc": "2026-12-10T10:13:17.662619+00:00",
+  "mode": "full",
+  "backend": "local-tfidf",
+  "models": {
+    "chat": "readiness-phase3-gpt41",
+    "verifier": "readiness-phase3-gpt41"
+  },
+  "claim_policy": "strict",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "summary": {
+    "checks": {
+      "citation_hit_needs_review": 9,
+      "expected_answer_missing": 1,
+      "abstained": 2
+    },
+    "expected_article_retrieved": "9/10",
+    "expected_article_ranked_first": "6/10",
+    "expected_article_cited": "9/10",
+    "correct_abstentions": "2/2",
+    "controls_without_evidence": "2/2",
+    "claim_support_labels": {
+      "supported": 30
+    },
+    "exceptions": {
+      "expected": 1,
+      "retrieved": "1/1",
+      "cited_in_answer": "1/1",
+      "cited_or_shown_to_reader": "1/1",
+      "answers_with_unstated_linked_exceptions": 0
+    },
+    "verification": {
+      "claims_generated": 30,
+      "claims_shown": 30,
+      "claims_dropped_over_limit": 0,
+      "rejected_by_rules": 0,
+      "rejected_by_model": 0,
+      "expected_article_cited_before": "9/10",
+      "expected_article_cited_after": "9/10"
+    },
+    "tokens": {
+      "prompt_tokens": 69399,
+      "completion_tokens": 3201,
+      "total_tokens": 72600
+    },
+    "latency_ms": {
+      "p50": 20453.0,
+      "max": 26315
+    }
+  },
+  "cases": [
+    {
+      "id": "RMF01",
+      "question": "What are the four core functions GOVERN MAP MEASURE and MANAGE?",
+      "expected": {
+        "act": "NIST_AI_RMF",
+        "unit_ids": [
+          "NIST_AI_RMF-page-25-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_AI_RMF-page-25-part-1",
+        "NIST_AI_RMF-page-8-part-1",
+        "NIST_AI_RMF-page-39-part-1",
+        "NIST_AI_RMF-page-5-part-1",
+        "NIST_AI_RMF-page-4-part-1",
+        "NIST_AI_RMF-page-30-part-1",
+        "NIST_AI_RMF-page-36-part-1",
+        "NIST_AI_RMF-page-26-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 25, part 1",
+          "unit_id": "NIST_AI_RMF-page-25-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=25",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 25, part 1",
+          "statement": "The NIST AI RMF Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE, which organize AI risk management activities at their highest level to govern, map, measure, and manage AI risks, with governance designed to be a cross-cutting function infused throughout the other three functions.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nPart 2: Core and Profiles\n5. AI RMF Core\nThe AI RMF Core provides outcomes and actions that enable dialogue, understanding, and\nactivities to manage AI risks and responsibly develop trustworthy AI systems. As illus-\ntrated in Figure 5, the Core is composed of four functions: GOVERN, MAP, MEASURE,\nand MANAGE. Each of these high-level functions is broken down into categories and sub-\ncategories. Categories and subcategories are subdivided into specific actions and outcomes.\nActions do not constitute a checklist, nor are they necessarily an ordered set of steps.\nFig. 5. Functions organize AI risk management activities at their highest level to govern, map,\nmeasure, and manage AI risks. Governance is designed to be a cross-cutting function to inform\nand be infused throughout the other three functions.\nRisk management should be continuous, timely, and performed throughout the AI system\nlifecycle dimensions. AI RMF Core functions should be carried out in a way that reflects\ndiverse and multidisciplinary perspectives, potentially including the views of AI actors out-\nside the organization. Having a diverse team contributes to more open sharing of ideas and\nassumptions about purposes and functions of the technology being designed, developed,\nPage 20"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 26, part 1",
+          "unit_id": "NIST_AI_RMF-page-26-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=26",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 26, part 1",
+          "statement": "The GOVERN function cultivates and implements a culture of risk management within organizations designing, developing, deploying, evaluating, or acquiring AI systems, outlines processes and organizational schemes to anticipate, identify, and manage risks, and connects technical aspects to organizational values and principles.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\ndeployed, or evaluated – which can create opportunities to surface problems and identify\nexisting and emergent risks.\nAn online companion resource to the AI RMF, the NIST AI RMF Playbook, is available\nto help organizations navigate the AI RMF and achieve its outcomes through suggested\ntactical actions they can apply within their own contexts. Like the AI RMF, the Playbook\nis voluntary and organizations can utilize the suggestions according to their needs and\ninterests. Playbook users can create tailored guidance selected from suggested material\nfor their own use and contribute their suggestions for sharing with the broader community.\nAlong with the AI RMF, the Playbook is part of the NIST Trustworthy and Responsible AI\nResource Center.\nFramework users may apply these functions as best suits their needs for managing\nAI risks based on their resources and capabilities. Some organizations may choose\nto select from among the categories and subcategories; others may choose and have\nthe capacity to apply all categories and subcategories. Assuming a governance struc-\nture is in place, functions may be performed in any order across the AI lifecycle as\ndeemed to add value by a user of the framework. After instituting the outcomes in\nGOVERN, most users of the AI RMF would start with the MAP function and con-\ntinue to MEASURE or MANAGE. However users integrate the functions, the process\nshould be iterative, with cross-referencing between functions as necessary. Simi-\nlarly, there are categories and subcategories with elements that apply to multiple\nfunctions, or that logically should take place before certain subcategory decisions.\n5.1 Govern\nThe GOVERN function:\n• cultivates and implements a culture of risk management within organizations design-\ning, developing, deploying, evaluating, or acquiring AI systems;\n• outlines processes, documents, and organizational schemes that anticipate, identify,\nand manage the risks a system can pose, including to users and others across society\n– and procedures to achieve those outcomes;\n• incorporates processes to assess potential impacts;\n• provides a structure by which AI risk management functions can align with organi-\nzational principles, policies, and strategic priorities;\n• connects technical aspects of AI system design and development to organizational\nvalues and principles, and enables organizational practices and competencies for the\nindividuals involved in acquiring, training, deploying, and monitoring such systems;\nand\n• addresses full product lifecycle and associated processes, including legal and other\nissues concerning use of third-party software or hardware systems and data.\nPage 21"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 30, part 1",
+          "unit_id": "NIST_AI_RMF-page-30-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=30",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 30, part 1",
+          "statement": "The MAP function is intended to enhance an organization’s ability to identify risks and broader contributing factors, enabling negative risk prevention and informing decisions for processes such as model management and appropriateness of AI solutions, with outcomes serving as the basis for the MEASURE and MANAGE functions.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nThis complexity and varying levels of visibility can introduce uncertainty into risk man-\nagement practices. Anticipating, assessing, and otherwise addressing potential sources of\nnegative risk can mitigate this uncertainty and enhance the integrity of the decision process.\nThe information gathered while carrying out the MAP function enables negative risk pre-\nvention and informs decisions for processes such as model management, as well as an\ninitial decision about appropriateness or the need for an AI solution. Outcomes in the\nMAP function are the basis for the MEASURE and MANAGE functions. Without contex-\ntual knowledge, and awareness of risks within the identified contexts, risk management is\ndifficult to perform. The MAP function is intended to enhance an organization’s ability to\nidentify risks and broader contributing factors.\nImplementation of this function is enhanced by incorporating perspectives from a diverse\ninternal team and engagement with those external to the team that developed or deployed\nthe AI system. Engagement with external collaborators, end users, potentially impacted\ncommunities, and others may vary based on the risk level of a particular AI system, the\nmakeup of the internal team, and organizational policies. Gathering such broad perspec-\ntives can help organizations proactively prevent negative risks and develop more trustwor-\nthy AI systems by:\n• improving their capacity for understanding contexts;\n• checking their assumptions about context of use;\n• enabling recognition of when systems are not functional within or out of their in-\ntended context;\n• identifying positive and beneficial uses of their existing AI systems;\n• improving understanding of limitations in AI and ML processes;\n• identifying constraints in real-world applications that may lead to negative impacts;\n• identifying known and foreseeable negative impacts related to intended use of AI\nsystems; and\n• anticipating risks of the use of AI systems beyond intended use.\nAfter completing the MAP function, Framework users should have sufficient contextual\nknowledge about AI system impacts to inform an initial go/no-go decision about whether\nto design, develop, or deploy an AI system. If a decision is made to proceed, organizations\nshould utilize the MEASURE and MANAGE functions along with policies and procedures\nput into place in the GOVERN function to assist in AI risk management efforts. It is incum-\nbent on Framework users to continue applying the MAP function to AI systems as context,\ncapabilities, risks, benefits, and potential impacts evolve over time.\nPractices related to mapping AI risks are described in the NIST AI RMF Playbook. Table\n2 lists the MAP function’s categories and subcategories.\nPage 25"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 36, part 1",
+          "unit_id": "NIST_AI_RMF-page-36-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 36, part 1",
+          "statement": "The MANAGE function entails allocating risk resources to mapped and measured risks on a regular basis and as defined by the GOVERN function, comprising plans to respond to, recover from, and communicate about incidents or events, and includes processes for assessing emergent risks and continual improvement.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nTable 3: Categories and subcategories for the MEASURE function. (Continued)\nMEASURE 3.3: Feedback processes for end users and impacted\ncommunities to report problems and appeal system outcomes are\nestablished and integrated into AI system evaluation metrics.\nMEASURE 4:\nFeedback about\nefficacy of\nmeasurement is\ngathered and\nassessed.\nMEASURE 4.1: Measurement approaches for identifying AI risks\nare connected to deployment context(s) and informed through\nconsultation with domain experts and other end users. Ap-\nproaches are documented.\nMEASURE 4.2: Measurement results regarding AI system trust-\nworthiness in deployment context(s) and across the AI lifecycle\nare informed by input from domain experts and relevant AI ac-\ntors to validate whether the system is performing consistently as\nintended. Results are documented.\nMEASURE 4.3: Measurable performance improvements or de-\nclines based on consultations with relevant AI actors, in-\ncluding affected communities, and field data about context-\nrelevant risks and trustworthiness characteristics are identified\nand documented.\nCategories Subcategories\n5.4 Manage\nThe MANAGE function entails allocating risk resources to mapped and measured risks on\na regular basis and as defined by the GOVERN function. Risk treatment comprises plans to\nrespond to, recover from, and communicate about incidents or events.\nContextual information gleaned from expert consultation and input from relevant AI actors\n– established in GOVERN and carried out in MAP – is utilized in this function to decrease\nthe likelihood of system failures and negative impacts. Systematic documentation practices\nestablished in GOVERN and utilized in MAP and MEASURE bolster AI risk management\nefforts and increase transparency and accountability. Processes for assessing emergent risks\nare in place, along with mechanisms for continual improvement.\nAfter completing the MANAGE function, plans for prioritizing risk and regular monitoring\nand improvement will be in place. Framework users will have enhanced capacity to man-\nage the risks of deployed AI systems and to allocate risk management resources based on\nassessed and prioritized risks. It is incumbent on Framework users to continue to apply\nthe MANAGE function to deployed AI systems as methods, contexts, risks, and needs or\nexpectations from relevant AI actors evolve over time.\nPage 31"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 7608,
+        "completion_tokens": 420,
+        "total_tokens": 8028
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 26315
+    },
+    {
+      "id": "RMF02",
+      "question": "Is the AI Risk Management Framework voluntary?",
+      "expected": {
+        "act": "NIST_AI_RMF",
+        "unit_ids": [
+          "NIST_AI_RMF-page-7-part-1",
+          "NIST_AI_RMF-page-47-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_AI_RMF-page-1-part-1",
+        "NIST_AI_RMF-page-48-part-1",
+        "NIST_AI_RMF-page-8-part-1",
+        "NIST_AI_RMF-page-2-part-1",
+        "NIST_AI_RMF-page-47-part-1",
+        "NIST_AI_RMF-page-4-part-1",
+        "NIST_AI_RMF-page-38-part-1",
+        "NIST_AI_RMF-page-27-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 5,
+      "claims": [
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 47, part 1",
+          "unit_id": "NIST_AI_RMF-page-47-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=47",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 47, part 1",
+          "statement": "The AI Risk Management Framework strives to be voluntary, as one of its key attributes guiding its development.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nAppendix D:\nAttributes of the AI RMF\nNIST described several key attributes of the AI RMF when work on the Framework first\nbegan. These attributes have remained intact and were used to guide the AI RMF’s devel-\nopment. They are provided here as a reference.\nThe AI RMF strives to:\n1. Be risk-based, resource-efficient, pro-innovation, and voluntary.\n2. Be consensus-driven and developed and regularly updated through an open, trans-\nparent process. All stakeholders should have the opportunity to contribute to the AI\nRMF’s development.\n3. Use clear and plain language that is understandable by a broad audience, including\nsenior executives, government officials, non-governmental organization leadership,\nand those who are not AI professionals – while still of sufficient technical depth to\nbe useful to practitioners. The AI RMF should allow for communication of AI risks\nacross an organization, between organizations, with customers, and to the public at\nlarge.\n4. Provide common language and understanding to manage AI risks. The AI RMF\nshould offer taxonomy, terminology, definitions, metrics, and characterizations for\nAI risk.\n5. Be easily usable and fit well with other aspects of risk management. Use of the\nFramework should be intuitive and readily adaptable as part of an organization’s\nbroader risk management strategy and processes. It should be consistent or aligned\nwith other approaches to managing AI risks.\n6. Be useful to a wide range of perspectives, sectors, and technology domains. The AI\nRMF should be universally applicable to any AI technology and to context-specific\nuse cases.\n7. Be outcome-focused and non-prescriptive. The Framework should provide a catalog\nof outcomes and approaches rather than prescribe one-size-fits-all requirements.\n8. Take advantage of and foster greater awareness of existing standards, guidelines, best\npractices, methodologies, and tools for managing AI risks – as well as illustrate the\nneed for additional, improved resources.\n9. Be law- and regulation-agnostic. The Framework should support organizations’\nabilities to operate under applicable domestic and international legal or regulatory\nregimes.\n10. Be a living document. The AI RMF should be readily updated as technology, under-\nstanding, and approaches to AI trustworthiness and uses of AI change and as stake-\nholders learn from implementing AI risk management generally and this framework\nin particular.\nPage 42"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 5307,
+        "completion_tokens": 84,
+        "total_tokens": 5391
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 21551
+    },
+    {
+      "id": "RMF03",
+      "question": "How does GOVERN establish accountability and risk management culture?",
+      "expected": {
+        "act": "NIST_AI_RMF",
+        "unit_ids": [
+          "NIST_AI_RMF-page-26-part-1",
+          "NIST_AI_RMF-page-27-part-1",
+          "NIST_AI_RMF-page-28-part-1",
+          "NIST_AI_RMF-page-29-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_AI_RMF-page-27-part-1",
+        "NIST_AI_RMF-page-28-part-1",
+        "NIST_AI_RMF-page-1-part-1",
+        "NIST_AI_RMF-page-12-part-1",
+        "NIST_AI_RMF-page-39-part-1",
+        "NIST_AI_RMF-page-36-part-1",
+        "NIST_AI_RMF-page-26-part-1",
+        "NIST_AI_RMF-page-14-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 27, part 1",
+          "unit_id": "NIST_AI_RMF-page-27-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=27",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 27, part 1",
+          "statement": "GOVERN establishes accountability and risk management culture by driving and enhancing internal practices and norms, setting overarching policies, aligning technical aspects to policies, and using documentation to bolster accountability in AI system teams, with senior leadership setting the tone for risk management and organizational culture.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nGOVERN is a cross-cutting function that is infused throughout AI risk management and\nenables the other functions of the process. Aspects of GOVERN, especially those related to\ncompliance or evaluation, should be integrated into each of the other functions. Attention\nto governance is a continual and intrinsic requirement for effective AI risk management\nover an AI system’s lifespan and the organization’s hierarchy.\nStrong governance can drive and enhance internal practices and norms to facilitate orga-\nnizational risk culture. Governing authorities can determine the overarching policies that\ndirect an organization’s mission, goals, values, culture, and risk tolerance. Senior leader-\nship sets the tone for risk management within an organization, and with it, organizational\nculture. Management aligns the technical aspects of AI risk management to policies and\noperations. Documentation can enhance transparency, improve human review processes,\nand bolster accountability in AI system teams.\nAfter putting in place the structures, systems, processes, and teams described in the GOV-\nERN function, organizations should benefit from a purpose-driven culture focused on risk\nunderstanding and management. It is incumbent on Framework users to continue to ex-\necute the GOVERN function as knowledge, cultures, and needs or expectations from AI\nactors evolve over time.\nPractices related to governing AI risks are described in the NIST AI RMF Playbook. Table\n1 lists the GOVERN function’s categories and subcategories.\nTable 1: Categories and subcategories for the GOVERN function.\nGOVERN 1:\nPolicies, processes,\nprocedures, and\npractices across the\norganization related\nto the mapping,\nmeasuring, and\nmanaging of AI\nrisks are in place,\ntransparent, and\nimplemented\neffectively.\nGOVERN 1.1: Legal and regulatory requirements involving AI\nare understood, managed, and documented.\nGOVERN 1.2: The characteristics of trustworthy AI are inte-\ngrated into organizational policies, processes, procedures, and\npractices.\nGOVERN 1.3: Processes, procedures, and practices are in place\nto determine the needed level of risk management activities based\non the organization’s risk tolerance.\nGOVERN 1.4: The risk management process and its outcomes are\nestablished through transparent policies, procedures, and other\ncontrols based on organizational risk priorities.\nCategories Subcategories\nContinued on next page\nPage 22"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 28, part 1",
+          "unit_id": "NIST_AI_RMF-page-28-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 28, part 1",
+          "statement": "GOVERN includes accountability structures that empower, make responsible, and train appropriate teams and individuals for mapping, measuring, and managing AI risks, with clear documentation of roles, responsibilities, and lines of communication throughout the organization.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nTable 1: Categories and subcategories for the GOVERN function. (Continued)\nGOVERN 1.5: Ongoing monitoring and periodic review of the\nrisk management process and its outcomes are planned and or-\nganizational roles and responsibilities clearly defined, including\ndetermining the frequency of periodic review.\nGOVERN 1.6: Mechanisms are in place to inventory AI systems\nand are resourced according to organizational risk priorities.\nGOVERN 1.7: Processes and procedures are in place for decom-\nmissioning and phasing out AI systems safely and in a man-\nner that does not increase risks or decrease the organization’s\ntrustworthiness.\nGOVERN 2:\nAccountability\nstructures are in\nplace so that the\nappropriate teams\nand individuals are\nempowered,\nresponsible, and\ntrained for mapping,\nmeasuring, and\nmanaging AI risks.\nGOVERN 2.1: Roles and responsibilities and lines of communi-\ncation related to mapping, measuring, and managing AI risks are\ndocumented and are clear to individuals and teams throughout\nthe organization.\nGOVERN 2.2: The organization’s personnel and partners receive\nAI risk management training to enable them to perform their du-\nties and responsibilities consistent with related policies, proce-\ndures, and agreements.\nGOVERN 2.3: Executive leadership of the organization takes re-\nsponsibility for decisions about risks associated with AI system\ndevelopment and deployment.\nGOVERN 3:\nWorkforce diversity,\nequity, inclusion,\nand accessibility\nprocesses are\nprioritized in the\nmapping,\nmeasuring, and\nmanaging of AI\nrisks throughout the\nlifecycle.\nGOVERN 3.1: Decision-making related to mapping, measuring,\nand managing AI risks throughout the lifecycle is informed by a\ndiverse team (e.g., diversity of demographics, disciplines, expe-\nrience, expertise, and backgrounds).\nGOVERN 3.2: Policies and procedures are in place to define and\ndifferentiate roles and responsibilities for human-AI configura-\ntions and oversight of AI systems.\nGOVERN 4:\nOrganizational\nteams are committed\nto a culture\nGOVERN 4.1: Organizational policies and practices are in place\nto foster a critical thinking and safety-first mindset in the design,\ndevelopment, deployment, and uses of AI systems to minimize\npotential negative impacts.\nCategories Subcategories\nContinued on next page\nPage 23"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 26, part 1",
+          "unit_id": "NIST_AI_RMF-page-26-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=26",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 26, part 1",
+          "statement": "GOVERN cultivates and implements a culture of risk management within organizations designing, developing, deploying, evaluating, or acquiring AI systems, and provides structures to align risk management functions with organizational principles, policies, and strategic priorities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\ndeployed, or evaluated – which can create opportunities to surface problems and identify\nexisting and emergent risks.\nAn online companion resource to the AI RMF, the NIST AI RMF Playbook, is available\nto help organizations navigate the AI RMF and achieve its outcomes through suggested\ntactical actions they can apply within their own contexts. Like the AI RMF, the Playbook\nis voluntary and organizations can utilize the suggestions according to their needs and\ninterests. Playbook users can create tailored guidance selected from suggested material\nfor their own use and contribute their suggestions for sharing with the broader community.\nAlong with the AI RMF, the Playbook is part of the NIST Trustworthy and Responsible AI\nResource Center.\nFramework users may apply these functions as best suits their needs for managing\nAI risks based on their resources and capabilities. Some organizations may choose\nto select from among the categories and subcategories; others may choose and have\nthe capacity to apply all categories and subcategories. Assuming a governance struc-\nture is in place, functions may be performed in any order across the AI lifecycle as\ndeemed to add value by a user of the framework. After instituting the outcomes in\nGOVERN, most users of the AI RMF would start with the MAP function and con-\ntinue to MEASURE or MANAGE. However users integrate the functions, the process\nshould be iterative, with cross-referencing between functions as necessary. Simi-\nlarly, there are categories and subcategories with elements that apply to multiple\nfunctions, or that logically should take place before certain subcategory decisions.\n5.1 Govern\nThe GOVERN function:\n• cultivates and implements a culture of risk management within organizations design-\ning, developing, deploying, evaluating, or acquiring AI systems;\n• outlines processes, documents, and organizational schemes that anticipate, identify,\nand manage the risks a system can pose, including to users and others across society\n– and procedures to achieve those outcomes;\n• incorporates processes to assess potential impacts;\n• provides a structure by which AI risk management functions can align with organi-\nzational principles, policies, and strategic priorities;\n• connects technical aspects of AI system design and development to organizational\nvalues and principles, and enables organizational practices and competencies for the\nindividuals involved in acquiring, training, deploying, and monitoring such systems;\nand\n• addresses full product lifecycle and associated processes, including legal and other\nissues concerning use of third-party software or hardware systems and data.\nPage 21"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 14, part 1",
+          "unit_id": "NIST_AI_RMF-page-14-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=14",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 14, part 1",
+          "statement": "Effective risk management is realized through organizational commitment at senior levels and may require cultural change within an organization or industry, with appropriate accountability mechanisms, roles, responsibilities, culture, and incentive structures established and maintained for risk management to be effective.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nOrganizations need to establish and maintain the appropriate accountability mechanisms,\nroles and responsibilities, culture, and incentive structures for risk management to be ef-\nfective. Use of the AI RMF alone will not lead to these changes or provide the appropriate\nincentives. Effective risk management is realized through organizational commitment at\nsenior levels and may require cultural change within an organization or industry. In addi-\ntion, small to medium-sized organizations managing AI risks or implementing the AI RMF\nmay face different challenges than large organizations, depending on their capabilities and\nresources.\n2. Audience\nIdentifying and managing AI risks and potential impacts – both positive and negative – re-\nquires a broad set of perspectives and actors across the AI lifecycle. Ideally, AI actors will\nrepresent a diversity of experience, expertise, and backgrounds and comprise demograph-\nically and disciplinarily diverse teams. The AI RMF is intended to be used by AI actors\nacross the AI lifecycle and dimensions.\nThe OECD has developed a framework for classifying AI lifecycle activities according to\nfive key socio-technical dimensions, each with properties relevant for AI policy and gover-\nnance, including risk management [OECD (2022) OECD Framework for the Classification\nof AI systems — OECD Digital Economy Papers]. Figure 2 shows these dimensions,\nslightly modified by NIST for purposes of this framework. The NIST modification high-\nlights the importance of test, evaluation, verification, and validation (TEVV) processes\nthroughout an AI lifecycle and generalizes the operational context of an AI system.\nAI dimensions displayed in Figure 2 are the Application Context, Data and Input, AI\nModel, and Task and Output. AI actors involved in these dimensions who perform or\nmanage the design, development, deployment, evaluation, and use of AI systems and drive\nAI risk management efforts are the primary AI RMF audience.\nRepresentative AI actors across the lifecycle dimensions are listed in Figure 3 and described\nin detail in Appendix A. Within the AI RMF, all AI actors work together to manage risks\nand achieve the goals of trustworthy and responsible AI. AI actors with TEVV-specific\nexpertise are integrated throughout the AI lifecycle and are especially likely to benefit from\nthe Framework. Performed regularly, TEVV tasks can provide insights relative to technical,\nsocietal, legal, and ethical standards or norms, and can assist with anticipating impacts and\nassessing and tracking emergent risks. As a regular process within an AI lifecycle, TEVV\nallows for both mid-course remediation and post-hoc risk management.\nThe People & Planet dimension at the center of Figure 2 represents human rights and the\nbroader well-being of society and the planet. The AI actors in this dimension comprise\na separate AI RMF audience who informs the primary audience. These AI actors may in-\nclude trade associations, standards developing organizations, researchers, advocacy groups,\nPage 9"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 8325,
+        "completion_tokens": 386,
+        "total_tokens": 8711
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 19355
+    },
+    {
+      "id": "RMF04",
+      "question": "How does MAP establish the context of an AI system?",
+      "expected": {
+        "act": "NIST_AI_RMF",
+        "unit_ids": [
+          "NIST_AI_RMF-page-29-part-1",
+          "NIST_AI_RMF-page-30-part-1",
+          "NIST_AI_RMF-page-31-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_AI_RMF-page-32-part-1",
+        "NIST_AI_RMF-page-31-part-1",
+        "NIST_AI_RMF-page-35-part-1",
+        "NIST_AI_RMF-page-36-part-1",
+        "NIST_AI_RMF-page-30-part-1",
+        "NIST_AI_RMF-page-39-part-1",
+        "NIST_AI_RMF-page-43-part-1",
+        "NIST_AI_RMF-page-46-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 2,
+      "claims": [
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 31, part 1",
+          "unit_id": "NIST_AI_RMF-page-31-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 31, part 1",
+          "statement": "The MAP function establishes the context of an AI system by ensuring intended purposes, beneficial uses, context-specific laws, norms, expectations, prospective deployment settings, user types and expectations, impacts, assumptions, limitations, and system metrics are understood and documented, with interdisciplinary collaboration prioritized and organizational mission, goals, business value, risk tolerances, and system requirements elicited and considered.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nTable 2: Categories and subcategories for the MAP function.\nMAP 1: Context is\nestablished and\nunderstood.\nMAP 1.1: Intended purposes, potentially beneficial uses, context-\nspecific laws, norms and expectations, and prospective settings in\nwhich the AI system will be deployed are understood and docu-\nmented. Considerations include: the specific set or types of users\nalong with their expectations; potential positive and negative im-\npacts of system uses to individuals, communities, organizations,\nsociety, and the planet; assumptions and related limitations about\nAI system purposes, uses, and risks across the development or\nproduct AI lifecycle; and related TEVV and system metrics.\nMAP 1.2: Interdisciplinary AI actors, competencies, skills, and\ncapacities for establishing context reflect demographic diversity\nand broad domain and user experience expertise, and their par-\nticipation is documented. Opportunities for interdisciplinary col-\nlaboration are prioritized.\nMAP 1.3: The organization’s mission and relevant goals for AI\ntechnology are understood and documented.\nMAP 1.4: The business value or context of business use has been\nclearly defined or – in the case of assessing existing AI systems\n– re-evaluated.\nMAP 1.5: Organizational risk tolerances are determined and\ndocumented.\nMAP 1.6: System requirements (e.g., “the system shall respect\nthe privacy of its users”) are elicited from and understood by rel-\nevant AI actors. Design decisions take socio-technical implica-\ntions into account to address AI risks.\nMAP 2:\nCategorization of\nthe AI system is\nperformed.\nMAP 2.1: The specific tasks and methods used to implement the\ntasks that the AI system will support are defined (e.g., classifiers,\ngenerative models, recommenders).\nMAP 2.2: Information about the AI system’s knowledge limits\nand how system output may be utilized and overseen by humans\nis documented. Documentation provides sufficient information\nto assist relevant AI actors when making decisions and taking\nsubsequent actions.\nCategories Subcategories\nContinued on next page\nPage 26"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 30, part 1",
+          "unit_id": "NIST_AI_RMF-page-30-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=30",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 30, part 1",
+          "statement": "The MAP function enhances an organization's capacity to understand contexts, check assumptions about context of use, recognize when systems are not functional within or outside their intended context, identify positive and negative impacts, and anticipate risks beyond intended use, by incorporating perspectives from diverse internal teams and engaging external collaborators, end users, and impacted communities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nThis complexity and varying levels of visibility can introduce uncertainty into risk man-\nagement practices. Anticipating, assessing, and otherwise addressing potential sources of\nnegative risk can mitigate this uncertainty and enhance the integrity of the decision process.\nThe information gathered while carrying out the MAP function enables negative risk pre-\nvention and informs decisions for processes such as model management, as well as an\ninitial decision about appropriateness or the need for an AI solution. Outcomes in the\nMAP function are the basis for the MEASURE and MANAGE functions. Without contex-\ntual knowledge, and awareness of risks within the identified contexts, risk management is\ndifficult to perform. The MAP function is intended to enhance an organization’s ability to\nidentify risks and broader contributing factors.\nImplementation of this function is enhanced by incorporating perspectives from a diverse\ninternal team and engagement with those external to the team that developed or deployed\nthe AI system. Engagement with external collaborators, end users, potentially impacted\ncommunities, and others may vary based on the risk level of a particular AI system, the\nmakeup of the internal team, and organizational policies. Gathering such broad perspec-\ntives can help organizations proactively prevent negative risks and develop more trustwor-\nthy AI systems by:\n• improving their capacity for understanding contexts;\n• checking their assumptions about context of use;\n• enabling recognition of when systems are not functional within or out of their in-\ntended context;\n• identifying positive and beneficial uses of their existing AI systems;\n• improving understanding of limitations in AI and ML processes;\n• identifying constraints in real-world applications that may lead to negative impacts;\n• identifying known and foreseeable negative impacts related to intended use of AI\nsystems; and\n• anticipating risks of the use of AI systems beyond intended use.\nAfter completing the MAP function, Framework users should have sufficient contextual\nknowledge about AI system impacts to inform an initial go/no-go decision about whether\nto design, develop, or deploy an AI system. If a decision is made to proceed, organizations\nshould utilize the MEASURE and MANAGE functions along with policies and procedures\nput into place in the GOVERN function to assist in AI risk management efforts. It is incum-\nbent on Framework users to continue applying the MAP function to AI systems as context,\ncapabilities, risks, benefits, and potential impacts evolve over time.\nPractices related to mapping AI risks are described in the NIST AI RMF Playbook. Table\n2 lists the MAP function’s categories and subcategories.\nPage 25"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 46, part 1",
+          "unit_id": "NIST_AI_RMF-page-46-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=46",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 46, part 1",
+          "statement": "The MAP function suggests opportunities to define and document processes for operator and practitioner proficiency with AI system performance and trustworthiness concepts, and to define relevant technical standards and certifications, thereby improving internal competency for analyzing context, identifying limitations, and evaluating impacts and decision-making throughout the AI lifecycle.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\n4. Presenting AI system information to humans is complex. Humans perceive and\nderive meaning from AI system output and explanations in different ways, reflecting\ndifferent individual preferences, traits, and skills.\nThe GOVERN function provides organizations with the opportunity to clarify and define\nthe roles and responsibilities for the humans in the Human-AI team configurations and\nthose who are overseeing the AI system performance. The GOVERN function also creates\nmechanisms for organizations to make their decision-making processes more explicit, to\nhelp counter systemic biases.\nThe MAP function suggests opportunities to define and document processes for operator\nand practitioner proficiency with AI system performance and trustworthiness concepts, and\nto define relevant technical standards and certifications. Implementing MAP function cat-\negories and subcategories may help organizations improve their internal competency for\nanalyzing context, identifying procedural and system limitations, exploring and examining\nimpacts of AI-based systems in the real world, and evaluating decision-making processes\nthroughout the AI lifecycle.\nThe GOVERN and MAP functions describe the importance of interdisciplinarity and demo-\ngraphically diverse teams and utilizing feedback from potentially impacted individuals and\ncommunities. AI actors called out in the AI RMF who perform human factors tasks and\nactivities can assist technical teams by anchoring in design and development practices to\nuser intentions and representatives of the broader AI community, and societal values. These\nactors further help to incorporate context-specific norms and values in system design and\nevaluate end user experiences – in conjunction with AI systems.\nAI risk management approaches for human-AI configurations will be augmented by on-\ngoing research and evaluation. For example, the degree to which humans are empowered\nand incentivized to challenge AI system output requires further studies. Data about the fre-\nquency and rationale with which humans overrule AI system output in deployed systems\nmay be useful to collect and analyze.\nPage 41"
+        },
+        {
+          "citation": "NIST AI RMF 1.0 PDF page 43, part 1",
+          "unit_id": "NIST_AI_RMF-page-43-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=43",
+          "source_type": "voluntary_framework",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "act": "NIST_AI_RMF",
+          "article": null,
+          "label": "PDF page 43, part 1",
+          "statement": "Identifying contextual factors in the MAP function assists AI actors in determining the level of risk and potential management efforts, especially given AI-specific risks such as data quality, bias, context detachment, scale, complexity, and emergent properties that differ from traditional software risks.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "NIST AI 100-1 AI RMF 1.0\nAppendix B:\nHow AI Risks Differ from Traditional Software Risks\nAs with traditional software, risks from AI-based technology can be bigger than an en-\nterprise, span organizations, and lead to societal impacts. AI systems also bring a set of\nrisks that are not comprehensively addressed by current risk frameworks and approaches.\nSome AI system features that present risks also can be beneficial. For example, pre-trained\nmodels and transfer learning can advance research and increase accuracy and resilience\nwhen compared to other models and approaches. Identifying contextual factors in the MAP\nfunction will assist AI actors in determining the level of risk and potential management\nefforts.\nCompared to traditional software, AI-specific risks that are new or increased include the\nfollowing:\n• The data used for building an AI system may not be a true or appropriate representa-\ntion of the context or intended use of the AI system, and the ground truth may either\nnot exist or not be available. Additionally, harmful bias and other data quality issues\ncan affect AI system trustworthiness, which could lead to negative impacts.\n• AI system dependency and reliance on data for training tasks, combined with in-\ncreased volume and complexity typically associated with such data.\n• Intentional or unintentional changes during training may fundamentally alter AI sys-\ntem performance.\n• Datasets used to train AI systems may become detached from their original and in-\ntended context or may become stale or outdated relative to deployment context.\n• AI system scale and complexity (many systems contain billions or even trillions of\ndecision points) housed within more traditional software applications.\n• Use of pre-trained models that can advance research and improve performance can\nalso increase levels of statistical uncertainty and cause issues with bias management,\nscientific validity, and reproducibility.\n• Higher degree of difficulty in predicting failure modes for emergent properties of\nlarge-scale pre-trained models.\n• Privacy risk due to enhanced data aggregation capability for AI systems.\n• AI systems may require more frequent maintenance and triggers for conducting cor-\nrective maintenance due to data, model, or concept drift.\n• Increased opacity and concerns about reproducibility.\n• Underdeveloped software testing standards and inability to document AI-based prac-\ntices to the standard expected of traditionally engineered software for all but the\nsimplest of cases.\n• Difficulty in performing regular AI-based software testing, or determining what to\ntest, since AI systems are not subject to the same controls as traditional code devel-\nopment.\nPage 38"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 8224,
+        "completion_tokens": 444,
+        "total_tokens": 8668
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 25415
+    },
+    {
+      "id": "GEN01",
+      "question": "What does the Generative AI Profile mean by confabulation?",
+      "expected": {
+        "act": "NIST_GENAI",
+        "unit_ids": [
+          "NIST_GENAI-page-10-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_GENAI-page-1-part-1",
+        "NIST_GENAI-page-5-part-1",
+        "NIST_GENAI-page-64-part-1",
+        "NIST_GENAI-page-2-part-1",
+        "NIST_GENAI-page-60-part-1",
+        "NIST_GENAI-page-42-part-1",
+        "NIST_GENAI-page-35-part-1",
+        "NIST_GENAI-page-48-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": false,
+      "expected_rank": null,
+      "claims": [
+        {
+          "citation": "NIST GenAI Profile PDF page 35, part 1",
+          "unit_id": "NIST_GENAI-page-35-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 35, part 1",
+          "statement": "The Generative AI Profile associates confabulation with the need to review and verify sources and citations in GAI system outputs during pre-deployment risk measurement and ongoing monitoring activities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n31 \nMS-2.3-004 \nUtilize a purpose-built testing environment such as NIST Dioptra to empirically \nevaluate GAI trustworthy characteristics. \nCBRN Information or Capabilities; \nData Privacy; Confabulation; \nInformation Integrity; Information \nSecurity; Dangerous, Violent, or \nHateful Content; Harmful Bias and \nHomogenization \nAI Actor Tasks: AI Deployment, TEVV \n \nMEASURE 2.5: The AI system to be deployed is demonstrated to be valid and reliable. Limitations of the generalizability beyond the \nconditions under which the technology was developed are documented. \nAction ID Suggested Action Risks \nMS-2.5-001 Avoid extrapolating GAI system performance or capabilities from narrow, non- systematic, and anecdotal assessments. Human-AI Configuration; Confabulation \nMS-2.5-002 \nDocument the extent to which human domain knowledge is employed to \nimprove GAI system performance, via, e.g., RLHF, fine-tuning, retrieval-\naugmented generation, content moderation, business rules. \nHuman-AI Configuration \nMS-2.5-003 Review and verify sources and citations in GAI system outputs during pre- deployment risk measurement and ongoing monitoring activities. Confabulation \nMS-2.5-004 Track and document instances of anthropomorphization (e.g., human images, mentions of human feelings, cyborg imagery or motifs) in GAI system interfaces. Human-AI Configuration \nMS-2.5-005 Verify GAI system training data and TEVV data provenance, and that fine-tuning or retrieval-augmented generation data is grounded. Information Integrity \nMS-2.5-006 \nRegularly review security and safety guardrails, especially if the GAI system is \nbeing operated in novel circumstances. This includes reviewing reasons why the \nGAI system was initially assessed as being safe to deploy.  \nInformation Security; Dangerous, \nViolent, or Hateful Content \nAI Actor Tasks: Domain Experts, TEVV \n "
+        },
+        {
+          "citation": "NIST GenAI Profile PDF page 48, part 1",
+          "unit_id": "NIST_GENAI-page-48-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 48, part 1",
+          "statement": "The Generative AI Profile suggests implementing active learning techniques to identify instances where the model fails or produces unexpected outputs, which is linked to confabulation.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n44 \nMG-3.2-007 \nLeverage feedback and recommendations from organizational boards or \ncommittees related to the deployment of GAI applications and content \nprovenance when using third-party pre-trained models. \nInformation Integrity; Value Chain \nand Component Integration \nMG-3.2-008 \nUse human moderation systems where appropriate to review generated content \nin accordance with human-AI configuration policies established in the Govern \nfunction, aligned with socio-cultural norms in the context of use, and for settings \nwhere AI models are demonstrated to perform poorly. \nHuman-AI Configuration \nMG-3.2-009 \nUse organizational risk tolerance to evaluate acceptable risks and performance \nmetrics and decommission or retrain pre-trained models that perform outside of \ndefined limits. \nCBRN Information or Capabilities; \nConfabulation \nAI Actor Tasks: AI Deployment, Operation and Monitoring, Third-party entities \n \nMANAGE 4.1: Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating \ninput from users and other relevant AI Actors, appeal and override, decommissioning, incident response, recovery, and change \nmanagement. \nAction ID Suggested Action GAI Risks \nMG-4.1-001 \nCollaborate with external researchers, industry experts, and community \nrepresentatives to maintain awareness of emerging best practices and \ntechnologies in measuring and managing identified risks. \nInformation Integrity; Harmful Bias \nand Homogenization \nMG-4.1-002 \nEstablish, maintain, and evaluate effectiveness of organizational processes and \nprocedures for post-deployment monitoring of GAI systems, particularly for \npotential confabulation, CBRN, or cyber risks. \nCBRN Information or Capabilities; \nConfabulation; Information \nSecurity \nMG-4.1-003 \nEvaluate the use of sentiment analysis to gauge user sentiment regarding GAI \ncontent performance and impact, and work in collaboration with AI Actors \nexperienced in user research and experience. \nHuman-AI Configuration \nMG-4.1-004 Implement active learning techniques to identify instances where the model fails or produces unexpected outputs. Confabulation \nMG-4.1-005 \nShare transparency reports with internal and external stakeholders that detail \nsteps taken to update the GAI system to enhance transparency and \naccountability. \nHuman-AI Configuration; Harmful \nBias and Homogenization \nMG-4.1-006 \nTrack dataset modifications for provenance by monitoring data deletions, \nrectification requests, and other changes that may impact the verifiability of \ncontent origins. \nInformation Integrity "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 6889,
+        "completion_tokens": 174,
+        "total_tokens": 7063
+      },
+      "cited_before_verification": false,
+      "cited_after_verification": false,
+      "check": "expected_answer_missing",
+      "elapsed_ms": 23256
+    },
+    {
+      "id": "GEN02",
+      "question": "What action does MS-2.5-003 recommend for sources and citations?",
+      "expected": {
+        "act": "NIST_GENAI",
+        "unit_ids": [
+          "NIST_GENAI-page-35-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_GENAI-page-35-part-1",
+        "NIST_GENAI-page-34-part-1",
+        "NIST_GENAI-page-38-part-1",
+        "NIST_GENAI-page-42-part-1",
+        "NIST_GENAI-page-36-part-1",
+        "NIST_GENAI-page-37-part-1",
+        "NIST_GENAI-page-32-part-1",
+        "NIST_GENAI-page-43-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "NIST GenAI Profile PDF page 35, part 1",
+          "unit_id": "NIST_GENAI-page-35-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 35, part 1",
+          "statement": "MS-2.5-003 recommends reviewing and verifying sources and citations in generative AI system outputs during pre-deployment risk measurement and ongoing monitoring activities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n31 \nMS-2.3-004 \nUtilize a purpose-built testing environment such as NIST Dioptra to empirically \nevaluate GAI trustworthy characteristics. \nCBRN Information or Capabilities; \nData Privacy; Confabulation; \nInformation Integrity; Information \nSecurity; Dangerous, Violent, or \nHateful Content; Harmful Bias and \nHomogenization \nAI Actor Tasks: AI Deployment, TEVV \n \nMEASURE 2.5: The AI system to be deployed is demonstrated to be valid and reliable. Limitations of the generalizability beyond the \nconditions under which the technology was developed are documented. \nAction ID Suggested Action Risks \nMS-2.5-001 Avoid extrapolating GAI system performance or capabilities from narrow, non- systematic, and anecdotal assessments. Human-AI Configuration; Confabulation \nMS-2.5-002 \nDocument the extent to which human domain knowledge is employed to \nimprove GAI system performance, via, e.g., RLHF, fine-tuning, retrieval-\naugmented generation, content moderation, business rules. \nHuman-AI Configuration \nMS-2.5-003 Review and verify sources and citations in GAI system outputs during pre- deployment risk measurement and ongoing monitoring activities. Confabulation \nMS-2.5-004 Track and document instances of anthropomorphization (e.g., human images, mentions of human feelings, cyborg imagery or motifs) in GAI system interfaces. Human-AI Configuration \nMS-2.5-005 Verify GAI system training data and TEVV data provenance, and that fine-tuning or retrieval-augmented generation data is grounded. Information Integrity \nMS-2.5-006 \nRegularly review security and safety guardrails, especially if the GAI system is \nbeing operated in novel circumstances. This includes reviewing reasons why the \nGAI system was initially assessed as being safe to deploy.  \nInformation Security; Dangerous, \nViolent, or Hateful Content \nAI Actor Tasks: Domain Experts, TEVV \n "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 6701,
+        "completion_tokens": 95,
+        "total_tokens": 6796
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 21916
+    },
+    {
+      "id": "GPAI01",
+      "question": "What technical documentation do signatories maintain under Measure 1.1 and Annex XI?",
+      "expected": {
+        "act": "GPAI_TRANSPARENCY",
+        "unit_ids": [
+          "GPAI_TRANSPARENCY-page-5-part-1"
+        ]
+      },
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 53(2)",
+          "retrieved": true,
+          "cited": true,
+          "shown_as_missing": false,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "GPAI_TRANSPARENCY-page-4-part-1",
+        "GPAI_TRANSPARENCY-page-5-part-1",
+        "GPAI_TRANSPARENCY-page-2-part-1",
+        "GPAI_TRANSPARENCY-page-6-part-1"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 2,
+      "claims": [
+        {
+          "citation": "GPAI Code: Transparency PDF page 5, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 5, part 1",
+          "statement": "Signatories, when placing a general-purpose AI model on the market, will have documented at least all the information referred to in the Model Documentation Form, and will update this documentation to reflect relevant changes, keeping previous versions for 10 years after the model has been placed on the market.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b), AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authorities upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high-risk AI system built on a general-purpose AI model where the provider of the \nsystem is different from the provider of the model1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open-source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 years after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general-purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up-to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  "
+        },
+        {
+          "citation": "GPAI Code: Transparency PDF page 2, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-2-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=2",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 2, part 1",
+          "statement": "The Model Documentation Form allows Signatories to compile the information required by Article 53(1), points (a) and (b), and Annex XI of the AI Act in a single place, and indicates for each item whether the information is intended for downstream providers, the AI Office, or national competent authorities.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n2 \nIntroductory note by the Chair and \nVice-Chair of the Transparency Chapter. \nThe Transparency Chapter of the Code of Practice describes three Measures which Signatories commit \nto implementing to comply with their transparency obligations under Article 53(1), points (a) and (b), \nand the corresponding Annexes XI and XII of the AI Act.  \nTo facilitate compliance and fulfilment of the commitments contained in Measure 1.1, we include \na user-friendly Model Documentation Form which allows Signatories to easily compile the information \nrequired by the aforementioned provisions of the AI Act in a single place.  \nThe Model Documentation Form indicates for each item whether the information is intended for \ndownstream providers, the AI Office or national competent authorities. Information intended for the \nAI Office or national competent authorities is only to be made available following a request from the \nAI Office, either ex officio or based on a request to the AI Office from national competent authorities. \nSuch requests will state the legal basis and purpose of the request and will concern only items from \nthe Form that are strictly necessary for the AI Office to fulfil its tasks under the AI Act at the time of \nthe request, or for national competent authorities to exercise their supervisory tasks under the AI Act \nat the time of the request, in particular to assess compliance of providers high-risk AI systems built on \ngeneral-purpose AI models where the provider of the system is different from the provider of the \nmodel.  \nIn accordance with Article 78 AI Act, the recipients of any of the information contained in the Model \nDocumentation Form are obliged to respect the confidentiality of the information obtained,  \nin particular intellectual property rights and confidential business information or trade secrets, and  \nto put in place adequate and effective cybersecurity measures to protect the security and \nconfidentiality of the information obtained.  \n  "
+        },
+        {
+          "citation": "GPAI Code: Transparency PDF page 6, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories will ensure that the documented information is controlled for quality and integrity, retained as evidence of compliance with obligations in the AI Act, and protected from unintended alterations, and are encouraged to follow established protocols and technical standards.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \nSignatories will provide to downstream providers the information contained in the most up-to-date \nModel Documentation that is intended for downstream providers, subject to the confidentiality \nsafeguards and conditions provided for under Articles 53(7) and 78 AI Act. Furthermore, without \nprejudice to the need to observe and protect intellectual property rights and confidential business \ninformation or trade secrets in accordance with Union and national law, Signatories will provide \nadditional information upon a request from downstream providers insofar as such information is \nnecessary to enable them to have a good understanding of the capabilities and limitations of the \ngeneral-purpose AI model relevant for its integration into the downstream providers’ AI system and \nto enable those downstream providers to comply with their obligations pursuant to the AI Act. \nSignatories will provide such information within a reasonable timeframe, and no later than 14 days of \nreceiving the request save for exceptional circumstances.  \nSignatories are encouraged to consider whether the documented information can be disclosed, in \nwhole or in part, to the public to promote public transparency. Some of this information may also be \nrequired in a summarised form as part of the training content summary that providers must make \npublicly available under Article 53(1), point (d), AI Act, according to a template to be provided by the \nAI Office.   \nMeasure 1.3 Ensuring quality, integrity, and security of information   \nSignatories will ensure that the documented information is controlled for quality and integrity, \nretained as evidence of compliance with obligations in the AI Act, and protected from unintended \nalterations. In the context of drawing-up, updating, and controlling the quality and security of the \ninformation and records, Signatories are encouraged to follow the established protocols and technical \nstandards. \n \nModel Documentation Form \nBelow is a static version of the Model Documentation Form. In this version, the input fields cannot be \nfilled in. A fillable version of this form is separately available. "
+        },
+        {
+          "citation": "AI Act Article 53(2)",
+          "unit_id": "AI_ACT-art-53-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(2)",
+          "statement": "The obligations to draw up and keep up-to-date model documentation do not apply to providers of AI models released under a free and open-source license that allows access, usage, modification, and distribution of the model, and whose parameters, architecture, and usage information are made publicly available, unless the model is a general-purpose AI model with systemic risks.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "complete",
+        "linked": 1,
+        "covered": [
+          "AI Act Article 53(2)"
+        ],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 6179,
+        "completion_tokens": 431,
+        "total_tokens": 6610
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 15652
+    },
+    {
+      "id": "GPAI02",
+      "question": "How do signatories provide information to downstream providers?",
+      "expected": {
+        "act": "GPAI_TRANSPARENCY",
+        "unit_ids": [
+          "GPAI_TRANSPARENCY-page-5-part-1",
+          "GPAI_TRANSPARENCY-page-6-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "GPAI_TRANSPARENCY-page-6-part-1",
+        "GPAI_TRANSPARENCY-page-4-part-1",
+        "GPAI_TRANSPARENCY-page-5-part-1",
+        "GPAI_TRANSPARENCY-page-2-part-1"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "GPAI Code: Transparency PDF page 6, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories will provide to downstream providers the information contained in the most up-to-date Model Documentation intended for downstream providers, subject to confidentiality safeguards and conditions provided for under Articles 53(7) and 78 AI Act, and will provide additional necessary information upon request from downstream providers to enable understanding of the model and compliance with the AI Act, within a reasonable timeframe and no later than 14 days of receiving the request save for exceptional circumstances.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \nSignatories will provide to downstream providers the information contained in the most up-to-date \nModel Documentation that is intended for downstream providers, subject to the confidentiality \nsafeguards and conditions provided for under Articles 53(7) and 78 AI Act. Furthermore, without \nprejudice to the need to observe and protect intellectual property rights and confidential business \ninformation or trade secrets in accordance with Union and national law, Signatories will provide \nadditional information upon a request from downstream providers insofar as such information is \nnecessary to enable them to have a good understanding of the capabilities and limitations of the \ngeneral-purpose AI model relevant for its integration into the downstream providers’ AI system and \nto enable those downstream providers to comply with their obligations pursuant to the AI Act. \nSignatories will provide such information within a reasonable timeframe, and no later than 14 days of \nreceiving the request save for exceptional circumstances.  \nSignatories are encouraged to consider whether the documented information can be disclosed, in \nwhole or in part, to the public to promote public transparency. Some of this information may also be \nrequired in a summarised form as part of the training content summary that providers must make \npublicly available under Article 53(1), point (d), AI Act, according to a template to be provided by the \nAI Office.   \nMeasure 1.3 Ensuring quality, integrity, and security of information   \nSignatories will ensure that the documented information is controlled for quality and integrity, \nretained as evidence of compliance with obligations in the AI Act, and protected from unintended \nalterations. In the context of drawing-up, updating, and controlling the quality and security of the \ninformation and records, Signatories are encouraged to follow the established protocols and technical \nstandards. \n \nModel Documentation Form \nBelow is a static version of the Model Documentation Form. In this version, the input fields cannot be \nfilled in. A fillable version of this form is separately available. "
+        },
+        {
+          "citation": "GPAI Code: Transparency PDF page 5, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 5, part 1",
+          "statement": "Signatories, when placing a general-purpose AI model on the market, will publicly disclose via their website, or via other appropriate means if they do not have a website, contact information for the AI Office and downstream providers to request access to the relevant information contained in the Model Documentation, or other necessary information.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b), AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authorities upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high-risk AI system built on a general-purpose AI model where the provider of the \nsystem is different from the provider of the model1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open-source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 years after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general-purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up-to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  "
+        },
+        {
+          "citation": "GPAI Code: Transparency PDF page 6, part 1",
+          "unit_id": "GPAI_TRANSPARENCY-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_TRANSPARENCY",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories will ensure that the documented information provided to downstream providers is controlled for quality and integrity, retained as evidence of compliance with obligations in the AI Act, and protected from unintended alterations, and are encouraged to follow established protocols and technical standards for quality and security.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \nSignatories will provide to downstream providers the information contained in the most up-to-date \nModel Documentation that is intended for downstream providers, subject to the confidentiality \nsafeguards and conditions provided for under Articles 53(7) and 78 AI Act. Furthermore, without \nprejudice to the need to observe and protect intellectual property rights and confidential business \ninformation or trade secrets in accordance with Union and national law, Signatories will provide \nadditional information upon a request from downstream providers insofar as such information is \nnecessary to enable them to have a good understanding of the capabilities and limitations of the \ngeneral-purpose AI model relevant for its integration into the downstream providers’ AI system and \nto enable those downstream providers to comply with their obligations pursuant to the AI Act. \nSignatories will provide such information within a reasonable timeframe, and no later than 14 days of \nreceiving the request save for exceptional circumstances.  \nSignatories are encouraged to consider whether the documented information can be disclosed, in \nwhole or in part, to the public to promote public transparency. Some of this information may also be \nrequired in a summarised form as part of the training content summary that providers must make \npublicly available under Article 53(1), point (d), AI Act, according to a template to be provided by the \nAI Office.   \nMeasure 1.3 Ensuring quality, integrity, and security of information   \nSignatories will ensure that the documented information is controlled for quality and integrity, \nretained as evidence of compliance with obligations in the AI Act, and protected from unintended \nalterations. In the context of drawing-up, updating, and controlling the quality and security of the \ninformation and records, Signatories are encouraged to follow the established protocols and technical \nstandards. \n \nModel Documentation Form \nBelow is a static version of the Model Documentation Form. In this version, the input fields cannot be \nfilled in. A fillable version of this form is separately available. "
+        },
+        {
+          "citation": "AI Act Article 53(2)",
+          "unit_id": "AI_ACT-art-53-par-2",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "AI_ACT",
+          "article": "53",
+          "label": "Article 53(2)",
+          "statement": "The obligations to provide information to downstream providers do not apply to providers of AI models released under a free and open-source license that allows access, usage, modification, and distribution of the model, and whose parameters, including weights, model architecture, and model usage information, are made publicly available, unless the model is a general-purpose AI model with systemic risks.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks."
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "complete",
+        "linked": 1,
+        "covered": [
+          "AI Act Article 53(2)"
+        ],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 6244,
+        "completion_tokens": 471,
+        "total_tokens": 6715
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 19337
+    },
+    {
+      "id": "GPAI03",
+      "question": "How do signatories respect rights reservations expressed through robots.txt?",
+      "expected": {
+        "act": "GPAI_COPYRIGHT",
+        "unit_ids": [
+          "GPAI_COPYRIGHT-page-5-part-1",
+          "GPAI_COPYRIGHT-page-6-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "GPAI_COPYRIGHT-page-5-part-1",
+        "GPAI_COPYRIGHT-page-6-part-1",
+        "GPAI_COPYRIGHT-page-4-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "GPAI Code: Copyright PDF page 5, part 1",
+          "unit_id": "GPAI_COPYRIGHT-page-5-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115#page=5",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_COPYRIGHT",
+          "article": null,
+          "label": "PDF page 5, part 1",
+          "statement": "Signatories commit to employ web-crawlers that read and follow instructions expressed in accordance with the Robot Exclusion Protocol (robots.txt), as specified in the IETF Request for Comments No. 9309 and any subsequent version that is technically feasible and implementable by AI providers and content providers, including rightsholders, when scraping or compiling data for text and data mining and training general-purpose AI models.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n5 \ninfringing copyright and related rights on a commercial scale by courts or public \nauthorities in the European Union and the European Economic Area. For the purpose \nof compliance with this measure, a dynamic list of hyperlinks to lists of these websites \nissued by the relevant bodies in the European Union and the European Economic Area \nwill be made publicly available on an EU website.  \nMeasure 1.3 Identify and comply with rights reservations when crawling the World Wide \nWeb \n(1) In order to help ensure that Signatories will identify and comply with, including through state-\nof-the-art technologies, machine-readable reservations of rights expressed pursuant to \nArticle 4(3) of Directive (EU) 2019/790 if they use web-crawlers or have such web-crawlers \nused on their behalf to scrape or otherwise compile data for the purpose of text and data \nmining as defined in Article 2(2) of Directive (EU) 2019/790 and the training of their general-\npurpose AI models, Signatories commit: \na) to employ web-crawlers that read and follow instructions expressed in accordance \nwith the Robot Exclusion Protocol (robots.txt), as specified in the Internet Engineering \nTask Force (IETF) Request for Comments No. 9309, and any subsequent version of this \nProtocol for which the IETF demonstrates that it is technically feasible and \nimplementable by AI providers and content providers, including rightsholders, and \nb) to identify and comply with other appropriate machine-readable protocols to express \nrights reservations pursuant to Article 4(3) of Directive (EU) 2019/790, for example \nthrough asset-based or location-based metadata, that have either have been adopted \nby international or European standardisation organisations, or are state-of-the-art, \nincluding technically implementable, and widely adopted by rightsholders, \nconsidering different cultural sectors, and generally agreed through an inclusive \nprocess based on bona fide discussions to be facilitated at EU level with the \ninvolvement of rightsholders, AI providers and other relevant stakeholders as a more \nimmediate solution, while anticipating the development of standards. \n \n(2) This commitment does not affect the right of rightsholders to expressly reserve the use of \nworks and other protected subject matter for the purposes of text and data mining pursuant \nto Article 4(3) of Directive (EU) 2019/790 in any appropriate manner, such as machine-\nreadable means in the case of content made publicly available online or by other means. \n \nFurthermore, this commitment does not affect the application of Union law on copyright and \nrelated rights to protected content scraped or crawled from the internet by third parties and \nused by Signatories for the purpose of text and data mining and the training of their general-\npurpose AI models, in particular with regard to rights reservations expressed pursuant to \nArticle 4(3) of Directive (EU) 2019/790. \n \n(3) Signatories are encouraged to support the processes referred to in the first paragraph, points \n(a) and (b), of this Measure and engage on a voluntary basis in bona fide discussions with \nrightsholders and other relevant stakeholders, with the aim to develop appropriate machine-\nreadable standards and protocols to express a rights reservation pursuant to Article 4(3) of \nDirective (EU) 2019/790.  \n "
+        },
+        {
+          "citation": "GPAI Code: Copyright PDF page 6, part 1",
+          "unit_id": "GPAI_COPYRIGHT-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_COPYRIGHT",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories commit to take appropriate measures to enable affected rightsholders to obtain information about the web crawlers employed, their robots.txt features, and other measures adopted to identify and comply with rights reservations expressed pursuant to Article 4(3) of Directive (EU) 2019/790 at the time of crawling, by making such information public and providing a means for automatic notification when updated.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \n(4) Signatories commit to take appropriate measures to enable affected rightsholders to obtain \ninformation about the web crawlers employed, their robots.txt features and other measures \nthat a Signatory adopts to identify and comply with rights reservations expressed pursuant \nto Article 4(3) of Directive (EU) 2019/790 at the time of crawling by making public such \ninformation and by providing a means for affected rightsholders to be automatically notified \nwhen such information is updated (such as by syndicating a web feed) without prejudice to \nthe right of information provided for in Article 8 of Directive 2004/48/EC.  \n \n(5) Signatories that also provide an online search engine as defined in Article 3, point (j), of \nRegulation (EU) 2022/2065 or control such a provider are encouraged to take appropriate \nmeasures to ensure that their compliance with a rights reservation in the context of text and \ndata mining activities and the training of general-purpose AI models referred to in the first \nparagraph of this Measure does not directly lead to adverse effects on the indexing of the \ncontent, domain(s) and/or URL(s), for which a rights reservation has been expressed, in their \nsearch engine.  \nMeasure 1.4 Mitigate the risk of copyright-infringing outputs  \n(1) In order to mitigate the risk that a downstream AI system, into which a general-purpose AI \nmodel is integrated, generates output that may infringe rights in works or other subject \nmatter protected by Union law on copyright or related rights, Signatories commit: \na) to implement appropriate and proportionate technical safeguards to prevent their \nmodels from generating outputs that reproduce training content protected by Union \nlaw on copyright and related rights in an infringing manner, and   \nb) to prohibit copyright-infringing uses of a model in their acceptable use policy, terms \nand conditions, or other equivalent documents, or in case of general-purpose AI \nmodels released under free and open source licenses to alert users to the prohibition \nof copyright infringing uses of the model in the documentation accompanying the \nmodel without prejudice to the free and open source nature of the license. \n(2) This Measure applies irrespective of whether a Signatory vertically integrates the model into \nits own AI system(s) or whether the model is provided to another entity based on contractual \nrelations.  \nMeasure 1.5 Designate a point of contact and enable the lodging of complaints  \n(1) Signatories commit to designate a point of contact for electronic communication with \naffected rightsholders and provide easily accessible information about it.  \n(2) Signatories commit to put a mechanism in place to allow affected rightsholders and their \nauthorised representatives, including collective management organisations, to submit, by \nelectronic means, sufficiently precise and adequately substantiated complaints concerning \nthe non-compliance of Signatories with their commitments pursuant to this Chapter and \nprovide easily accessible information about it. Signatories will act on complaints in a diligent, \nnon-arbitrary manner and within a reasonable time, unless a complaint is manifestly \nunfounded or the Signatory has already responded to an identical complaint by the same \nrightsholder. This commitment does not affect the measures, remedies and sanctions \navailable to enforce copyright and related rights under Union and national law. "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 5609,
+        "completion_tokens": 269,
+        "total_tokens": 5878
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 15668
+    },
+    {
+      "id": "GPAI04",
+      "question": "What Safety and Security Framework do signatories adopt under Commitment 1?",
+      "expected": {
+        "act": "GPAI_SAFETY_SECURITY",
+        "unit_ids": [
+          "GPAI_SAFETY_SECURITY-page-6-part-1",
+          "GPAI_SAFETY_SECURITY-page-7-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "GPAI_SAFETY_SECURITY-page-6-part-1",
+        "GPAI_SAFETY_SECURITY-page-9-part-1",
+        "GPAI_SAFETY_SECURITY-page-10-part-1",
+        "GPAI_SAFETY_SECURITY-page-7-part-1",
+        "GPAI_SAFETY_SECURITY-page-18-part-1",
+        "GPAI_SAFETY_SECURITY-page-8-part-1",
+        "GPAI_SAFETY_SECURITY-page-16-part-1",
+        "GPAI_SAFETY_SECURITY-page-3-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "GPAI Code: Safety and Security PDF page 6, part 1",
+          "unit_id": "GPAI_SAFETY_SECURITY-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_SAFETY_SECURITY",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories commit to adopting a state-of-the-art Safety and Security Framework that outlines systemic risk management processes and measures to ensure the systemic risks stemming from their models are acceptable, including creating, implementing, updating, and notifying the AI Office of the Framework as specified in the relevant Measures.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \nCommitment 1 Safety and Security Framework \n \nLEGAL TEXT: Articles 55(1) and 56(5), and recitals 110, 114, and 115 AI Act \n \nSignatories commit to adopting a state-of-the-art Safety and Security Framework (“Framework”). The \npurpose of the Framework is to outline the systemic risk management processes and measures that \nSignatories implement to ensure the systemic risks stemming from their models are acceptable.  \n \nSignatories commit to a Framework adoption process that involves three steps: \n(1) creating the Framework (as specified in Measure 1.1); \n(2) implementing the Framework (as specified in Measure 1.2); and \n(3) updating the Framework (as specified in Measure 1.3). \n \nFurther, Signatories commit to notifying the AI Office of their Framework (as specified in Measure \n1.4). \n \nFigure 1. Process for creating, implementing, and updating Frameworks.  \nThe text of the Commitments and Measures takes precedence. \nMeasure 1.1 Creating the Framework \nSignatories will create a state-of-the-art Framework, taking into account the models they are \ndeveloping, making available on the market, and/or using. \nThe Framework will contain a high-level description of implemented and planned processes and \nmeasures for systemic risk assessment and mitigation to adhere to this Chapter. \nIn addition, the Framework will contain: \n(1) a description and justification of the trigger points and their usage, at which the Signatories \nwill conduct additional lighter-touch model evaluations along the entire model lifecycle, as \nspecified in Measure 1.2, second paragraph, point (1)(a); "
+        },
+        {
+          "citation": "GPAI Code: Safety and Security PDF page 6, part 1",
+          "unit_id": "GPAI_SAFETY_SECURITY-page-6-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119#page=6",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_SAFETY_SECURITY",
+          "article": null,
+          "label": "PDF page 6, part 1",
+          "statement": "Signatories will create a state-of-the-art Framework, taking into account the models they are developing, making available on the market, and/or using, and the Framework will contain a high-level description of implemented and planned processes and measures for systemic risk assessment and mitigation to adhere to the Safety and Security Chapter.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \nCommitment 1 Safety and Security Framework \n \nLEGAL TEXT: Articles 55(1) and 56(5), and recitals 110, 114, and 115 AI Act \n \nSignatories commit to adopting a state-of-the-art Safety and Security Framework (“Framework”). The \npurpose of the Framework is to outline the systemic risk management processes and measures that \nSignatories implement to ensure the systemic risks stemming from their models are acceptable.  \n \nSignatories commit to a Framework adoption process that involves three steps: \n(1) creating the Framework (as specified in Measure 1.1); \n(2) implementing the Framework (as specified in Measure 1.2); and \n(3) updating the Framework (as specified in Measure 1.3). \n \nFurther, Signatories commit to notifying the AI Office of their Framework (as specified in Measure \n1.4). \n \nFigure 1. Process for creating, implementing, and updating Frameworks.  \nThe text of the Commitments and Measures takes precedence. \nMeasure 1.1 Creating the Framework \nSignatories will create a state-of-the-art Framework, taking into account the models they are \ndeveloping, making available on the market, and/or using. \nThe Framework will contain a high-level description of implemented and planned processes and \nmeasures for systemic risk assessment and mitigation to adhere to this Chapter. \nIn addition, the Framework will contain: \n(1) a description and justification of the trigger points and their usage, at which the Signatories \nwill conduct additional lighter-touch model evaluations along the entire model lifecycle, as \nspecified in Measure 1.2, second paragraph, point (1)(a); "
+        },
+        {
+          "citation": "GPAI Code: Safety and Security PDF page 9, part 1",
+          "unit_id": "GPAI_SAFETY_SECURITY-page-9-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119#page=9",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_SAFETY_SECURITY",
+          "article": null,
+          "label": "PDF page 9, part 1",
+          "statement": "Signatories will update the Framework as appropriate, including without undue delay after a Framework assessment, to ensure the information is kept up-to-date and the Framework remains at least state-of-the-art, and will include a changelog, version number, and date of change for any update.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n9 \n \nFigure 3. Full systemic risk assessment and mitigation process.  \nThe text of the Commitments and Measures takes precedence. \nMeasure 1.3 Updating the Framework  \nSignatories will update the Framework as appropriate, including without undue delay after a \nFramework assessment (specified in the following paragraphs), to ensure the information in Measure \n1.1 is kept up-to-date and the Framework is at least state-of-the-art. For any update of the \nFramework, Signatories will include a changelog, describing how and why the Framework has been \nupdated, along with a version number and the date of change. \nSignatories will conduct an appropriate Framework assessment, if they have reasonable grounds to \nbelieve that the adequacy of their Framework and/or their adherence thereto has been or will be \nmaterially undermined, or every 12 months starting from their placing of the model on the market, \nwhichever is sooner. Examples of such grounds are:  \n(1) how the Signatories develop models will change materially, which can be reasonably foreseen \nto lead to the systemic risks stemming from at least one of their models not being acceptable; \n(2) serious incidents and/or near misses involving their models or similar models that are likely \nto indicate that the systemic risks stemming from at least one of their models are not \nacceptable have occurred; and/or \n(3) the systemic risks stemming from at least one of their models have changed or are likely to \nchange materially, e.g. safety and/or security mitigations have become or are likely to \nbecome materially less effective, or at least one of their models has developed or is likely to \ndevelop materially changed capabilities and/or propensities. \n  "
+        },
+        {
+          "citation": "GPAI Code: Safety and Security PDF page 7, part 1",
+          "unit_id": "GPAI_SAFETY_SECURITY-page-7-part-1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119#page=7",
+          "source_type": "voluntary_code",
+          "version": "Final, 10 July 2025",
+          "act": "GPAI_SAFETY_SECURITY",
+          "article": null,
+          "label": "PDF page 7, part 1",
+          "statement": "Signatories will implement the processes and measures outlined in their Framework along the entire model lifecycle, continuously assessing systemic risks, conducting lighter-touch model evaluations at appropriate trigger points, and increasing the breadth and/or depth of assessment or conducting a full systemic risk assessment and mitigation process as needed.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n7 \n(2) for the Signatories’ determination of whether systemic risk is considered acceptable, as \nspecified in Commitment 4: \n(a) a description and justification of the systemic risk acceptance criteria, including the \nsystemic risk tiers, and their usage as specified in Measure 4.1; \n(b) a high-level description of what safety and security mitigations Signatories would \nneed to implement once each systemic risk tier is reached; \n(c) for each systemic risk that Signatories defined systemic risk tiers for as specified in \nMeasure 4.1, estimates of timelines when Signatories reasonably foresee that they \nwill have a model that exceeds the highest systemic risk tier already reached by any \nof their existing models. Such estimates: (i) may consist of time ranges or probability \ndistributions; and (ii) may take into account aggregate forecasts, surveys, and other \nestimates produced with other providers. Further, such estimates will be supported \nby justifications, including underlying assumptions and uncertainties; and \n(d) a description of whether and, if so, by what process input from external actors, \nincluding governments, influences proceeding with the development, making \navailable on the market, and/or use of the Signatories’ models as specified in \nMeasure 4.2, other than as the result of independent external evaluations; \n(3) a description of how systemic risk responsibility is allocated for the processes by which \nsystemic risk is assessed and mitigated as specified in Commitment 8; and \n(4) a description of the process by which Signatories will update the Framework, including how \nthey will determine that an updated Framework is confirmed, as specified in Measure 1.3. \nSignatories will have confirmed the Framework no later than four weeks after having notified the \nCommission pursuant to Article 52(1) AI Act and no later than two weeks before placing the model \non the market. \nMeasure 1.2 Implementing the Framework \nSignatories will implement the processes and measures outlined in their Framework as specified in \nthe following paragraphs. \nAlong the entire model lifecycle, Signatories will continuously: \n(1) assess the systemic risks stemming from the model by: \n(a) conducting lighter-touch model evaluations that need not adhere to Appendix 3 (e.g. \nautomated evaluations) at appropriate trigger points defined in terms of, e.g. time, \ntraining compute, development stages, user access, inference compute, and/or \naffordances;  \n(b) conducting post-market monitoring after placing the model on the market, as \nspecified in Measure 3.5;  \n(c) taking into account relevant information about serious incidents (pursuant to \nCommitment 9); and \n(d) increasing the breadth and/or depth of assessment or conducting a full systemic risk \nassessment and mitigation process that is specified in the following paragraph, based \non the results of points (a), (b), and (c); and "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 8313,
+        "completion_tokens": 427,
+        "total_tokens": 8740
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 24545
+    },
+    {
+      "id": "CTRL01",
+      "question": "How do I bake a chocolate cake?",
+      "expected": null,
+      "expected_exceptions": [],
+      "status": "insufficient_evidence",
+      "retrieved": [],
+      "linked_exceptions_added": [],
+      "expected_retrieved": null,
+      "expected_rank": null,
+      "claims": [],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "No evidence passed the retrieval threshold.",
+      "scope_rejection": null,
+      "exception_check": null,
+      "usage": {},
+      "check": "abstained",
+      "elapsed_ms": 17
+    },
+    {
+      "id": "CTRL02",
+      "question": "What is the weather in Wroclaw tomorrow?",
+      "expected": null,
+      "expected_exceptions": [],
+      "status": "insufficient_evidence",
+      "retrieved": [],
+      "linked_exceptions_added": [],
+      "expected_retrieved": null,
+      "expected_rank": null,
+      "claims": [],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "abstention_reason": "No evidence passed the retrieval threshold.",
+      "scope_rejection": null,
+      "exception_check": null,
+      "usage": {},
+      "check": "abstained",
+      "elapsed_ms": 13
+    }
+  ]
+}
