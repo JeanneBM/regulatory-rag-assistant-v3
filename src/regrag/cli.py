@@ -116,13 +116,22 @@ def main(argv: list[str] | None = None) -> int:
     acceptance.add_argument("--web-url", default=None,
                             help="Also ask one question through this deployed web app (default with --azd-env: WEB_URL)")
     acceptance.add_argument("--no-web", action="store_true", help="Skip the web API smoke question")
+    acceptance.add_argument("--azure-live", action="store_true",
+                            help="Require Azure Search, the same deployed commit and a web smoke; azd settings win")
+    acceptance.add_argument("--wait-ingest", type=int, default=0, metavar="SECONDS",
+                            help="With --azure-live, wait for the latest Azure import before testing")
     acceptance.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     try:
         if args.command == "acceptance" and args.azd_env:
             from regrag.acceptance import load_azd_env
-            load_azd_env()
+            load_azd_env(prefer_azd=args.azure_live)
+        if args.command == "acceptance":
+            if args.azure_live and (not args.azd_env or args.no_web):
+                raise ValueError("--azure-live requires --azd-env and the web smoke (omit --no-web)")
+            if args.wait_ingest < 0 or (args.wait_ingest and not args.azure_live):
+                raise ValueError("--wait-ingest needs --azure-live and a nonnegative timeout")
         settings = Settings.from_env()
         if args.command == "ingest":
             from regrag.telemetry import configure
@@ -159,7 +168,8 @@ def main(argv: list[str] | None = None) -> int:
             from regrag import acceptance as acceptance_run
             web_url = None if args.no_web else (args.web_url or (os.getenv("WEB_URL") if args.azd_env else None))
             return acceptance_run.main(settings, args.output, web_url,
-                                       log=lambda m: print(m, file=sys.stderr, flush=True))
+                                       log=lambda m: print(m, file=sys.stderr, flush=True),
+                                       azure_live=args.azure_live, wait_ingest=args.wait_ingest)
         elif args.command == "stats":
             from regrag.parser import corpus_stats
             from regrag.storage import LocalCorpusStore
@@ -175,3 +185,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

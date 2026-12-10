@@ -3,7 +3,7 @@
 `regrag acceptance` checks that the deployed corpus carries exception links, then
 runs, with Azure OpenAI generation and verification:
 
-* eval/exceptions.json with linking on (v3) and off (v2 behaviour), same questions;
+* eval/exceptions.json with linking on and off (v3 ablation), same questions;
 * eval/pilot.json and eval/ai-guidance.json, to compare citations and abstentions
   with v2;
 * optionally one question through the deployed web API.
@@ -14,6 +14,7 @@ Markdown reports (with the manual-review column) plus `acceptance-summary.md` an
 `acceptance-summary.json`. The exit code is 1 when a required criterion fails; the
 model's answers still need the manual review the reports are built for.
 """
+import hashlib
 import json
 import os
 import re
@@ -21,6 +22,8 @@ import shlex
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
+
+from regrag.run_evidence import seal, source_revision, write_json
 
 EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
 LINK_PROBES = {
@@ -37,8 +40,8 @@ SMOKE_QUESTION = ("Under the AI Act, what technical documentation must providers
 V2_REFERENCE = {"pilot": {"cited": "8/8", "abstained": "2/2"}, "guidance": {"cited": "10/10", "abstained": "2/2"}}
 
 
-def load_azd_env(run=subprocess.run) -> dict[str, str]:
-    """Values of the current azd environment; variables already set keep precedence."""
+def load_azd_env(run=subprocess.run, prefer_azd: bool = False) -> dict[str, str]:
+    """Load azd values; live validation prefers deployed application settings over stale exports."""
     output = run(["azd", "env", "get-values"], capture_output=True, text=True, check=True).stdout
     values = {}
     for line in output.splitlines():
@@ -48,12 +51,15 @@ def load_azd_env(run=subprocess.run) -> dict[str, str]:
         parts = shlex.split(raw) if raw.strip() else [""]
         values[key.strip()] = parts[0] if parts else ""
     for key, value in values.items():
-        os.environ.setdefault(key, value)
+        if prefer_azd and key.startswith(("REGRAG_", "AZURE_SEARCH_", "AZURE_OPENAI_", "AZURE_STORAGE_")):
+            os.environ[key] = value
+        else:
+            os.environ.setdefault(key, value)
     return values
 
 
 def preflight(assistant) -> list[dict]:
-    """Checks that cost no tokens: the corpus behind the retriever has v3 links."""
+    """Check v3 links before chat calls. Azure retrieval uses a query embedding."""
     checks = []
     fetch = getattr(assistant.retriever, "fetch", None)
     if fetch is None:
@@ -104,21 +110,26 @@ def run_suite(assistant, output: Path, log=print) -> dict:
                             fail_on="none")
         finally:
             assistant.max_linked_exceptions = previous
-        runs[name] = {"summary": report["summary"], "files": report["files"]}
+        runs[name] = {"summary": report["summary"], "files": report["files"],
+                      "case_ids": [case["id"] for case in report["cases"]]}
+        write_json(output / "suite-progress.json", runs)
     return runs
 
 
-def web_smoke(url: str, post=None) -> dict:
+def web_smoke(url: str, post=None, output: Path | None = None) -> dict:
     import requests
     post = post or requests.post
     try:
         response = post(url.rstrip("/") + "/api/ask", json={"question": SMOKE_QUESTION}, timeout=120)
         body = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
+        if output is not None:
+            write_json(output / "web-response.json", body)
     except Exception as exc:
         return {"passed": False, "detail": f"{type(exc).__name__}: {exc}"[:300]}
     check = body.get("exception_check") or {}
-    passed = response.status_code == 200 and body.get("status") == "answered" and check.get("status") in {
-        "complete", "incomplete"}
+    has_exception = any(e.get("id") == "AI_ACT-art-53-par-2" and e.get("text") for e in body.get("evidence", []))
+    passed = (response.status_code == 200 and body.get("status") == "answered" and bool(body.get("claims"))
+              and has_exception and check.get("status") in {"complete", "incomplete"})
     return {"passed": passed, "status_code": response.status_code, "status": body.get("status"),
             "exception_check": check.get("status"),
             "missing": [m.get("citation") for m in check.get("missing", [])],
@@ -131,6 +142,13 @@ def criteria(checks: list[dict], runs: dict, web: dict | None) -> list[dict]:
     errors = {name: r["summary"]["checks"].get("error", 0) for name, r in runs.items()}
     rows.append({"criterion": "No technical errors in any run", "required": True,
                  "passed": not any(errors.values()), "detail": str(errors)})
+    for name, filename in (("exceptions-linking-on", "exceptions.json"), ("exceptions-linking-off", "exceptions.json"),
+                           ("pilot", "pilot.json"), ("guidance", "ai-guidance.json")):
+        expected_ids = [case["id"] for case in json.loads((EVAL_DIR / filename).read_text(encoding="utf-8"))]
+        actual = runs.get(name, {}).get("case_ids", [])
+        rows.append({"criterion": f"{name}: complete case cohort", "required": True,
+                     "passed": sorted(actual) == sorted(expected_ids),
+                     "detail": f"{len(actual)}/{len(expected_ids)} cases"})
     on_summary = runs.get("exceptions-linking-on", {}).get("summary", {})
     on = on_summary.get("exceptions", {})
     done, total = _share(on.get("retrieved"))
@@ -148,16 +166,16 @@ def criteria(checks: list[dict], runs: dict, web: dict | None) -> list[dict]:
                            and not on_summary.get("checks", {}).get("expected_answer_missing", 0),
                  "detail": on_summary.get("expected_article_cited")})
     off = runs.get("exceptions-linking-off", {}).get("summary", {}).get("exceptions", {})
-    rows.append({"criterion": "Comparison: linking off (v2 behaviour) on the same questions", "required": False,
+    rows.append({"criterion": "Comparison: linking off (v3 ablation) on the same questions", "required": False,
                  "passed": None, "detail": f"retrieved {off.get('retrieved')}, cited {off.get('cited_in_answer')}, "
                                            f"cited or shown {off.get('cited_or_shown_to_reader')}"})
     for name in ("pilot", "guidance"):
         summary = runs.get(name, {}).get("summary", {})
         cited, abstained = summary.get("expected_article_cited"), summary.get("correct_abstentions")
         reference = V2_REFERENCE[name]
-        no_worse = (_share(cited)[0] >= _share(reference["cited"])[0]
-                    and _share(abstained)[0] >= _share(reference["abstained"])[0])
-        rows.append({"criterion": f"{name}: citations and abstentions no worse than v2", "required": False,
+        no_worse = (cited == reference["cited"] and abstained == reference["abstained"]
+                    and not summary.get("checks", {}).get("expected_answer_missing", 0))
+        rows.append({"criterion": f"{name}: citations and abstentions no worse than v2", "required": True,
                      "passed": no_worse, "detail": f"cited {cited} (v2 {reference['cited']}), "
                                                    f"abstained {abstained} (v2 {reference['abstained']})"})
     if web is not None:
@@ -194,36 +212,80 @@ def markdown(settings_info: dict, rows: list[dict], runs: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(settings, output: Path | None = None, web_url: str | None = None, log=print) -> int:
+def main(settings, output: Path | None = None, web_url: str | None = None, log=print,
+         azure_live: bool = False, wait_ingest: int = 0) -> int:
     from regrag.pipeline import build_assistant
     if not settings.generation_enabled:
         raise ValueError("The acceptance run needs AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_CHAT_DEPLOYMENT")
     now = datetime.now(UTC)
-    output = output or settings.local_dir / f"acceptance-{now:%Y%m%dT%H%M%SZ}"
+    output = output or settings.local_dir / f"acceptance-{now:%Y%m%dT%H%M%S%fZ}"
+    if (output.exists() and any(output.iterdir())) or output.with_name(output.name + ".zip").exists():
+        raise ValueError(f"Evidence already exists at {output}; choose a new output directory")
     output.mkdir(parents=True, exist_ok=True)
-    assistant = build_assistant(settings, log=log)
-    info = {"utc": now.isoformat(), "backend": assistant.retriever.name,
-            "chat": getattr(assistant.generator, "deployment", None),
-            "verifier": getattr(assistant.verifier, "deployment", None),
-            "max_linked_exceptions": assistant.max_linked_exceptions,
-            "corpus": (assistant.manifest or {}).get("corpus_sha256")}
-    log(f"Backend {info['backend']}, chat {info['chat']}, verifier {info['verifier']}; writing to {output}")
-    checks = preflight(assistant)
-    for check in checks:
-        log(f"preflight: {'ok  ' if check['passed'] else 'FAIL'} {check['name']}: {check['detail']}")
-    if not all(c["passed"] for c in checks):
-        rows = criteria(checks, {}, None)
-        (output / "acceptance-summary.md").write_text(markdown(info, rows, {}), encoding="utf-8")
-        log("Preflight failed; no model calls were made.")
+    revision = source_revision(EVAL_DIR.parent)
+    info = {"utc": now.isoformat(), "backend": settings.backend, "chat": settings.chat_deployment,
+            "verifier": settings.verifier_deployment or settings.chat_deployment,
+            "max_linked_exceptions": settings.max_linked_exceptions, "corpus": None,
+            "source": revision, "azure_live": azure_live,
+            "settings": {"search_endpoint": settings.search_endpoint, "search_alias": settings.search_alias,
+                         "openai_endpoint": settings.openai_endpoint, "embedding": settings.embedding_deployment,
+                         "embedding_dimensions": settings.embedding_dimensions, "top_k": settings.top_k,
+                         "semantic_ranker": settings.semantic_ranker, "min_reranker_score": settings.min_reranker_score,
+                         "min_lexical_score": settings.min_lexical_score, "claim_policy": settings.claim_policy,
+                         "verify_claims": settings.verify_claims},
+            "case_files": {name: hashlib.sha256((EVAL_DIR / name).read_bytes()).hexdigest()
+                           for name in ("exceptions.json", "pilot.json", "ai-guidance.json")},
+            "state": "started"}
+    write_json(output / "run-metadata.json", info)
+    (output / "application-commit.txt").write_text((revision["commit"] or "unknown") + "\n", encoding="utf-8")
+    checks, runs, web = [], {}, None
+    try:
+        checks.append({"name": "Strict model verification enabled", "passed": settings.verify_claims
+                       and settings.claim_policy == "strict", "detail": settings.claim_policy})
+        if azure_live:
+            from regrag.azure_acceptance import deployment_checks
+            checks.extend(deployment_checks(settings, web_url, revision, output, wait_ingest))
+        if all(c["passed"] for c in checks):
+            assistant = build_assistant(settings, log=log)
+            info.update(backend=assistant.retriever.name, corpus=(assistant.manifest or {}).get("corpus_sha256"))
+            if azure_live:
+                checks.append({"name": "CLI retriever is Azure Search", "passed": assistant.retriever.name
+                               == "azure-ai-search-hybrid", "detail": assistant.retriever.name})
+                deployed = json.loads((output / "deployed-info.json").read_text(encoding="utf-8"))
+                checks.append({"name": "Web and CLI corpus snapshots match", "passed": bool(info["corpus"])
+                               and deployed.get("corpus", {}).get("corpus_sha256") == info["corpus"],
+                               "detail": info["corpus"]})
+            if all(c["passed"] for c in checks):
+                checks.extend(preflight(assistant))
+        for check in checks:
+            log(f"preflight: {'ok  ' if check['passed'] else 'FAIL'} {check['name']}: {check['detail']}")
+        if not all(c["passed"] for c in checks):
+            info["state"] = "preflight_failed"
+            log("Preflight failed; no generation or verification calls were made.")
+            return 1
+        log(f"Backend {info['backend']}, chat {info['chat']}, verifier {info['verifier']}; writing to {output}")
+        runs = run_suite(assistant, output, log)
+        web = web_smoke(web_url, output=output) if web_url else None
+        rows = criteria(checks, runs, web)
+        failed = [r["criterion"] for r in rows if r["required"] and not r["passed"]]
+        info["state"] = "failed" if failed else "passed"
+        log("Required criteria failed: " + "; ".join(failed) if failed else "All required criteria passed.")
+        return int(bool(failed))
+    except Exception as exc:
+        info.update(state="error", error=type(exc).__name__)
+        checks.append({"name": "Acceptance execution completed", "passed": False, "detail": type(exc).__name__})
+        log(f"Acceptance stopped: {type(exc).__name__}: {exc}")
         return 1
-    runs = run_suite(assistant, output, log)
-    web = web_smoke(web_url) if web_url else None
-    rows = criteria(checks, runs, web)
-    (output / "acceptance-summary.md").write_text(markdown(info, rows, runs), encoding="utf-8")
-    (output / "acceptance-summary.json").write_text(json.dumps(
-        {"info": info, "criteria": rows, "runs": runs, "web": web}, ensure_ascii=False, indent=2), encoding="utf-8")
-    failed = [r["criterion"] for r in rows if r["required"] and not r["passed"]]
-    log(f"Summary: {output / 'acceptance-summary.md'}")
-    log("Required criteria failed: " + "; ".join(failed) if failed else "All required criteria passed.")
-    return int(bool(failed))
+    finally:
+        if info["state"] == "started":
+            info["state"] = "interrupted"
+            checks.append({"name": "Acceptance execution completed", "passed": False, "detail": "interrupted"})
+        progress = output / "suite-progress.json"
+        if not runs and progress.exists():
+            runs = json.loads(progress.read_text(encoding="utf-8"))
+        rows = criteria(checks, runs, web)
+        write_json(output / "acceptance-summary.json", {"info": info, "criteria": rows, "runs": runs, "web": web})
+        (output / "acceptance-summary.md").write_text(markdown(info, rows, runs), encoding="utf-8")
+        write_json(output / "run-metadata.json", info)
+        log(f"Evidence archive: {seal(output)}")
 

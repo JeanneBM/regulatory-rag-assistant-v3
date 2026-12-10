@@ -1,5 +1,6 @@
 """Question answering pipeline: retrieve -> add linked exceptions -> check scope ->
 generate -> verify -> check citations across the linked exception chain."""
+import os
 import re
 from time import perf_counter
 
@@ -67,7 +68,11 @@ class Assistant:
     def info(self) -> dict:
         manifest = self.manifest or {}
         return {
+            "application_commit": os.getenv("REGRAG_APPLICATION_COMMIT") or None,
             "backend": self.retriever.name,
+            "models": {"chat": getattr(self.generator, "deployment", None),
+                       "verifier": getattr(self.verifier, "deployment", None)},
+            "runtime": getattr(self, "runtime_info", {}),
             "generation": self.generator is not None,
             "verification": "model" if self.verifier else "rules",
             "claim_policy": self.policy,
@@ -194,6 +199,13 @@ def build_assistant(settings: Settings, log=print) -> Assistant:
         generator = Generator(client, settings.chat_deployment)
         if settings.verify_claims:
             verifier = ModelVerifier(client, settings.verifier_deployment or settings.chat_deployment)
-    return Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
-                     settings.log_questions, settings.max_linked_exceptions)
+    assistant = Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
+                          settings.log_questions, settings.max_linked_exceptions)
+    assistant.runtime_info = {"search_endpoint": settings.search_endpoint, "search_alias": settings.search_alias,
+                              "openai_endpoint": settings.openai_endpoint,
+                              "embedding": settings.embedding_deployment,
+                              "embedding_dimensions": settings.embedding_dimensions,
+                              "top_k": settings.top_k, "semantic_ranker": settings.semantic_ranker,
+                              "min_reranker_score": settings.min_reranker_score}
+    return assistant
 

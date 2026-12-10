@@ -5,6 +5,11 @@ name: Deploy to Azure
 # AZURE_BUDGET_AMOUNT, AZURE_BUDGET_EMAIL.
 on:
   workflow_dispatch:
+    inputs:
+      run_acceptance:
+        description: Run the paid 38-case Azure acceptance suite and one web question
+        type: boolean
+        default: false
 permissions:
   contents: read
   id-token: write
@@ -15,7 +20,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: azure
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
@@ -27,6 +32,9 @@ jobs:
       AZURE_SEARCH_SKU: ${{ vars.AZURE_SEARCH_SKU || 'basic' }}
       AZURE_BUDGET_AMOUNT: ${{ vars.AZURE_BUDGET_AMOUNT || '0' }}
       AZURE_BUDGET_EMAIL: ${{ vars.AZURE_BUDGET_EMAIL }}
+      AZURE_OPENAI_CHAT_MODEL: ${{ vars.AZURE_OPENAI_CHAT_MODEL || 'gpt-4.1-mini' }}
+      AZURE_OPENAI_CHAT_MODEL_VERSION: ${{ vars.AZURE_OPENAI_CHAT_MODEL_VERSION || '2025-04-14' }}
+      AZURE_OPENAI_CHAT_SKU: ${{ vars.AZURE_OPENAI_CHAT_SKU || 'DataZoneStandard' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,6 +50,36 @@ jobs:
           azd auth login --client-id "$AZURE_CLIENT_ID" --tenant-id "$AZURE_TENANT_ID"
           --federated-credential-provider github
       - run: azd provision --no-prompt
+      - name: Identify the application image
+        run: azd env set REGRAG_APPLICATION_COMMIT "$GITHUB_SHA"
       - run: azd deploy --no-prompt
       - name: Show endpoint
         run: azd env get-value WEB_URL >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: inputs.run_acceptance
+        with:
+          python-version: '3.12'
+      - name: Install acceptance CLI
+        if: inputs.run_acceptance
+        run: pip install -e .
+      - name: Full Azure acceptance (paid)
+        if: inputs.run_acceptance
+        run: >
+          python -m regrag acceptance --azd-env --azure-live --wait-ingest 1800
+          --output ".local/azure-acceptance-${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Retain evidence including failed or interrupted runs
+        if: ${{ always() && inputs.run_acceptance }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: azure-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .local/azure-acceptance-${{ github.run_id }}-${{ github.run_attempt }}/
+            .local/azure-acceptance-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Publish acceptance summary
+        if: ${{ always() && inputs.run_acceptance }}
+        run: |
+          report=".local/azure-acceptance-${{ github.run_id }}-${{ github.run_attempt }}/acceptance-summary.md"
+          if test -f "$report"; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi

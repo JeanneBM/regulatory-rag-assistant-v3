@@ -124,6 +124,16 @@ need human review. The [original outputs and offline replays](evidence/model-run
 are retained so measured results can be reused. An Azure deployment of schema v3 remains
 untested; see the [Azure test runbook](docs/azure-v3-test-runbook.md).
 
+The next full run can use `regrag acceptance --azd-env --azure-live --wait-ingest 1800`
+after deploying the current commit. This mode checks the deployed version and settings,
+requires all four complete cohorts, makes pilot/guidance citation and abstention targets
+blocking, and retains per-question checkpoints, provenance, SHA-256 checksums and a ZIP.
+Azure Search now includes bounded definition lookup as well as hybrid retrieval.
+These are [implementation checks](evidence/v3-azure-acceptance-implementation-2026-12-10.md),
+not an Azure acceptance result. The deploy workflow can optionally run and archive the
+same paid test. General condition omissions and incorrect transfer of qualifiers between
+sentences remain semantic limitations.
+
 **v2 results (inherited; not re-run with v3):**
 
 | Component | Validation |
