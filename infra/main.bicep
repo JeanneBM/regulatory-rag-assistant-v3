@@ -183,6 +183,7 @@ module apps 'modules/apps.bicep' = {
       AZURE_OPENAI_ENDPOINT: openAi.outputs.endpoint
       AZURE_OPENAI_API_VERSION: '2024-10-21'
       AZURE_OPENAI_CHAT_DEPLOYMENT: 'chat'
+      AZURE_OPENAI_VERIFIER_DEPLOYMENT: 'chat'
       AZURE_OPENAI_EMBEDDING_DEPLOYMENT: 'embedding'
       AZURE_OPENAI_EMBEDDING_DIMENSIONS: string(embeddingDimensions)
       AZURE_SEARCH_ENDPOINT: search.outputs.endpoint
@@ -192,6 +193,8 @@ module apps 'modules/apps.bicep' = {
       AZURE_STORAGE_CONTAINER: storage.outputs.containerName
       REGRAG_LOCAL_DIR: '/tmp/regrag'
       REGRAG_MAX_LINKED_EXCEPTIONS: '4'
+      REGRAG_VERIFY_CLAIMS: 'true'
+      REGRAG_CLAIM_POLICY: 'strict'
     }
   }
 }
@@ -210,6 +213,10 @@ output AZURE_RESOURCE_GROUP string = rg.name
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = registry.outputs.loginServer
 output AZURE_OPENAI_ENDPOINT string = openAi.outputs.endpoint
 output AZURE_OPENAI_CHAT_DEPLOYMENT string = 'chat'
+output AZURE_OPENAI_VERIFIER_DEPLOYMENT string = 'chat'
+output REGRAG_VERIFY_CLAIMS string = 'true'
+output REGRAG_CLAIM_POLICY string = 'strict'
+output REGRAG_MAX_LINKED_EXCEPTIONS string = '4'
 output AZURE_OPENAI_EMBEDDING_DEPLOYMENT string = 'embedding'
 output AZURE_OPENAI_EMBEDDING_DIMENSIONS string = string(embeddingDimensions)
 output AZURE_SEARCH_ENDPOINT string = search.outputs.endpoint

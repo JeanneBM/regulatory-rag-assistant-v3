@@ -16,6 +16,7 @@ marked as search results or linked exceptions, so a miss can be traced to retrie
 or to generation.
 """
 import json
+import os
 import re
 import statistics
 from collections import Counter
@@ -332,10 +333,18 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
     gate instead), or never (`fail_on="none"`, for comparison runs such as linking
     switched off).
     """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint = output_dir / f"cases-{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}.jsonl"
     rows = []
     for case in cases:
         row = run_case(assistant, case, retrieval_only)
         rows.append(row)
+        # Persist before logging or moving to the next paid case. The final report
+        # is still a full cohort; a checkpoint is never presented as acceptance.
+        with checkpoint.open("a", encoding="utf-8") as saved:
+            saved.write(json.dumps(row, ensure_ascii=False) + "\n")
+            saved.flush()
+            os.fsync(saved.fileno())
         log(f"{row['id']}: {row['check']}")
     now = datetime.now(UTC)
     report = {"utc": now.isoformat(), "mode": "retrieval_only" if retrieval_only else "full",

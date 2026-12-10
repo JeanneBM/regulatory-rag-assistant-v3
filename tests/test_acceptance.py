@@ -82,6 +82,9 @@ def runs(**overrides):
             "pilot": summary("2/2", "2/2", "2/2", 0, "8/8", "2/2"),
             "guidance": summary("1/1", "1/1", "1/1", 0, "10/10", "2/2")}
     base.update(overrides)
+    for name, run in base.items():
+        filename = {"pilot": "pilot.json", "guidance": "ai-guidance.json"}.get(name, "exceptions.json")
+        run["case_ids"] = [c["id"] for c in json.loads((acceptance.EVAL_DIR / filename).read_text())]
     return base
 
 
@@ -95,7 +98,8 @@ def test_criteria_pass_and_fail_on_the_required_items():
     errors = acceptance.criteria(checks, runs(pilot=summary("2/2", "2/2", "2/2", 0, errors=1)), None)
     assert not next(r for r in errors if r["criterion"] == "No technical errors in any run")["passed"]
     worse = acceptance.criteria(checks, runs(guidance=summary("1/1", "1/1", "1/1", 0, "9/10", "2/2")), None)
-    assert next(r for r in worse if r["criterion"].startswith("guidance"))["passed"] is False
+    gate = next(r for r in worse if r["criterion"].startswith("guidance: citations"))
+    assert gate["passed"] is False and gate["required"] is True
 
 
 def test_summary_markdown_lists_criteria_runs_and_reports():
@@ -123,9 +127,11 @@ def test_acceptance_rejects_abstentions_even_with_a_legacy_one_of_one_metric():
 def test_web_smoke_reads_the_exception_check():
     def post(url, json, timeout):
         assert url == "https://web.example/api/ask" and "general-purpose AI models" in json["question"]
-        body = {"status": "answered", "exception_check": {"status": "incomplete", "missing": [
+        body = {"status": "answered", "claims": [{"statement": "Documentation is required."}],
+                "exception_check": {"status": "incomplete", "missing": [
             {"citation": "AI Act Article 53(2)"}]}, "evidence": [{"id": "AI_ACT-art-53-par-2",
-                                                                  "retrieval": "linked_exception"}]}
+                                      "text": "Qualifying open-source models are exempt unless systemic risk.",
+                                      "retrieval": "linked_exception"}]}
         return SimpleNamespace(status_code=200, headers={"content-type": "application/json"}, json=lambda: body)
     result = acceptance.web_smoke("https://web.example/", post)
     assert result["passed"] and result["missing"] == ["AI Act Article 53(2)"]

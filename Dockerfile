@@ -16,6 +16,9 @@ RUN pip install --require-hashes --no-deps -r requirements.lock
 
 COPY src ./src
 COPY eval ./eval
+ARG REGRAG_APPLICATION_COMMIT=unknown
+ENV REGRAG_APPLICATION_COMMIT=${REGRAG_APPLICATION_COMMIT}
+LABEL org.opencontainers.image.revision=${REGRAG_APPLICATION_COMMIT}
 RUN python -m compileall -q src \
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin regrag
 

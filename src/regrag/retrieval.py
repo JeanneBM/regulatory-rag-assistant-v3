@@ -286,14 +286,37 @@ class AzureSearchRetriever:
         if self.semantic:
             options.update(query_type="semantic", semantic_configuration_name=SEMANTIC_CONFIG,
                            semantic_error_mode="fail")
+        term = _definition_term(question) if not _legal_locator(question, act) else None
+        # Broaden the candidate pool only for definition intent. A second, bounded
+        # lexical query can recover the defining page outside the hybrid top eight.
+        # It uses no extra embedding or chat call and requires the same score floor.
+        if term:
+            options["top"] = self.candidates
         hits = []
-        for result in self.client.search(**options):
-            reranker = result.get("@search.reranker_score")
-            if self.semantic and (reranker is None or reranker < self.min_reranker_score):
-                continue
-            hits.append({**{key: result.get(key) for key in RETRIEVABLE},
-                         "score": result.get("@search.score"), "reranker_score": reranker})
-        return hits
+        queries = [options]
+        if term:
+            literal = {key: value for key, value in options.items() if key != "vector_queries"}
+            literal.update(search_text=f'"{term}"', search_fields=["text"])
+            if self.semantic:
+                literal["query_type"] = "simple"
+                literal["semantic_query"] = question
+            queries.append(literal)
+        seen = set()
+        for index, query in enumerate(queries):
+            for result in self.client.search(**query):
+                reranker = result.get("@search.reranker_score")
+                if self.semantic and (reranker is None or reranker < self.min_reranker_score):
+                    continue
+                if index and not _defines(result.get("text") or "", term):
+                    continue  # the literal query contributes definitions only
+                if result["id"] in seen:
+                    continue
+                seen.add(result["id"])
+                hits.append({**{key: result.get(key) for key in RETRIEVABLE},
+                             "score": result.get("@search.score"), "reranker_score": reranker})
+        if term:
+            hits.sort(key=lambda hit: not _defines(hit.get("text") or "", term))
+        return hits[:self.top_k]
 
     def fetch(self, ids: list[str]) -> list[dict]:
         """Look linked units up by key; a unit missing from the index is skipped."""
