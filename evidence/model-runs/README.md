@@ -17,6 +17,7 @@ reports here contain the reusable model outputs and quotations.
 | `2026-12-10/retest` | Two executions of X01/X03/X07/D03 plus application commit | Both have 4/4 expected citations, zero technical errors; X07 still states its exception only in the warning |
 | `2026-12-10/completeness-134452` | X07/GEN01 run at commit `50f61f3`, original JSON/Markdown and commit companion | 2/2 expected citations, zero technical errors; X07 states the exception but a source condition is still omitted |
 | `2026-12-10/offline-followup` | Retrieval measurements on the cached corpus, with/without definition priority | No model calls; development regression only |
+| `2026-12-10/offline-scope-guard` | Replayed current rule decisions on the latest nine statements, linked to the unchanged source report | No model calls; the recorded X07 omission becomes `partial`, other decisions defer to the model |
 
 The reports hold final shown/rejected claims, their quotations, labels, warnings,
 retrieved IDs, model deployment names, corpus digest and reported usage. They are
@@ -30,11 +31,17 @@ python -m pytest tests/test_saved_outputs.py
 ```
 
 That test verifies original checksums, rechecks all 136 previously shown claims for
-new deterministic-rule rejections, and reconstructs an X07 stub from saved final
+deterministic-rule regressions, and reconstructs an X07 stub from saved final
 statements and quotes. The candidate exception text comes from the earlier D02
 output. The reconstructed E IDs and small evidence set are test scaffolding, not
 the original provider request or a newly measured answer to X07. Model verdicts are
 not independent human fidelity labels.
+
+The recorded Member State condition omission is now an intentional changed decision:
+one of the 136 saved statements becomes `partial`; the other 135 still defer to the
+model. Historical model labels and quotations remain unchanged. See
+`python -m pytest tests/test_recorded_scope_condition.py` for kept/inverted/missing
+condition cases and a check that a model `supported` label cannot override the rule.
 
 For new paid runs, create a unique output directory and record its application
 commit beside its reports. Retry changed cases first; retain full acceptance runs
