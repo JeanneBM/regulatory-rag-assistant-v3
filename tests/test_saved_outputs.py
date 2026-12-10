@@ -1,0 +1,156 @@
+"""Offline regression replay of saved outputs, not a new model-quality measurement."""
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from conftest import FakeOpenAI, completion
+from regrag.generation import GenerationError, Generator
+from regrag.verification import rule_check
+
+RUNS = Path(__file__).resolve().parents[1] / "evidence/model-runs/2026-12-10"
+
+
+def load_report(path):
+    return json.loads((RUNS / path).read_text())
+
+
+def x07_replay():
+    """Use recorded final statements and their full quotes, not invented model replies.
+
+    E IDs and the small evidence selection are reconstructed for this stub. This is
+    not a saved raw provider payload or a fresh answer to X07.
+    """
+    latest = load_report("retest/eval-20261210T112129Z.json")
+    pilot = load_report("acceptance/pilot/eval-20261210T100944Z.json")
+    case = next(c for c in latest["cases"] if c["id"] == "X07")
+    exception = next(c for c in pilot["cases"] if c["id"] == "D02")["claims"][-1]
+    other = next(c for c in latest["cases"] if c["id"] == "D03")["claims"][-1]
+    ids = [exception["unit_id"], other["unit_id"]]
+    main_ids = [c["unit_id"] for c in case["claims"]]
+    evidence = []
+    for c in [*case["claims"], exception, other]:
+        is_exception = c["unit_id"] in ids
+        evidence.append({**c, "id": c["unit_id"], "text": c["quote"],
+                         "paragraph": "1" if is_exception else None,
+                         "modifies": main_ids if is_exception else [],
+                         "linked_exceptions": [] if is_exception else ids})
+    reply = {"claims": [{"statement": c["statement"], "excerpt_id": f"E{i}"}
+                         for i, c in enumerate(case["claims"], 1)], "abstention_reason": ""}
+    extra = {"claims": [{"statement": exception["statement"], "excerpt_id": "E7"}], "abstention_reason": ""}
+    return case, evidence, reply, extra
+
+
+def test_original_artifacts_match_their_frozen_checksums():
+    manifest = json.loads((RUNS / "manifest.json").read_text())
+    files = [f for archive in manifest["archives"] for f in archive["files"]]
+    assert len(files) == 15
+    for item in files:
+        data = (RUNS / item["path"]).read_bytes()
+        assert len(data) == item["bytes"]
+        assert hashlib.sha256(data).hexdigest() == item["sha256"]
+
+
+def test_saved_shown_claims_do_not_gain_new_keyword_rejections():
+    checked = 0
+    for path in RUNS.rglob("eval-*.json"):
+        for case in json.loads(path.read_text())["cases"]:
+            for claim in case.get("claims", []):
+                assert rule_check(claim) is None, (path, case["id"], claim["citation"])
+                checked += 1
+    assert checked == 127
+
+
+def test_saturated_x07_replay_adds_exception_instead_of_spending_every_slot_on_rules():
+    case, evidence, reply, extra = x07_replay()
+    client = FakeOpenAI([completion(reply), completion(extra)])
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(client.requests) == 2
+    assert len(generated["claims"]) == 5
+    assert generated["claims"][-1]["unit_id"] == "DORA-art-16-par-1-pt-a"
+    assert generated["claims"][-1]["quote"] == evidence[-2]["text"]
+    assert [c["statement"] for c in generated["claims"][:4]] == [c["statement"] for c in case["claims"][:4]]
+    assert generated["claims_dropped"] == 2
+    assert generated["generation_stats"] == {
+        "statement_repairs": 0, "exception_completion_calls": 1, "claims_replaced_for_exceptions": 2}
+    assert generated["usage"]["total_tokens"] == 240
+    request = client.requests[-1]
+    allowed = request["response_format"]["json_schema"]["schema"]["properties"]["claims"]["items"]["properties"]
+    assert allowed["excerpt_id"]["enum"] == ["E7", "E8"]
+
+
+def test_existing_exception_claim_avoids_an_extra_model_request():
+    case, evidence, reply, extra = x07_replay()
+    reply["claims"] = reply["claims"][:4] + extra["claims"]
+    client = FakeOpenAI([completion(reply)])
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(client.requests) == 1 and generated["generation_stats"]["exception_completion_calls"] == 0
+
+
+def test_empty_supplement_keeps_original_answer_and_warning_path():
+    case, evidence, reply, _ = x07_replay()
+    client = FakeOpenAI([completion(reply), completion({"claims": [], "abstention_reason": "Not relevant."})])
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(generated["claims"]) == 6 and generated["claims_dropped"] == 0
+    assert generated["generation_stats"]["exception_completion_calls"] == 1
+
+
+def test_exception_supplement_cannot_cite_an_ordinary_rule():
+    case, evidence, reply, extra = x07_replay()
+    extra["claims"][0]["excerpt_id"] = "E1"
+    client = FakeOpenAI([completion(reply), completion(extra)])
+    with pytest.raises(GenerationError, match="unknown evidence") as caught:
+        Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert caught.value.usage["total_tokens"] == 240
+
+
+def test_supplement_still_goes_through_normal_support_verification():
+    from regrag.pipeline import Assistant
+    from test_exception_answers import FixedRetriever
+
+    case, evidence, reply, extra = x07_replay()
+    ids = [u["id"] for u in evidence[-2:]]
+    main_ids = [u["id"] for u in evidence[:-2]]
+    for u in evidence:
+        u["exceptions"] = [] if u["id"] in ids else ids
+        u["exception_to"] = main_ids if u["id"] in ids else []
+    extra["claims"][0]["statement"] = "The exemption applies within 99 days."
+    client = FakeOpenAI([completion(reply), completion(extra)])
+    bot = Assistant(FixedRetriever(evidence, main_ids), Generator(client, "saved-output-stub"))
+    result = bot.ask(case["question"])
+    assert result["status"] == "answered"
+    assert any("99" in c["statement"] for c in result["rejected_claims"])
+    assert result["exception_check"]["status"] == "incomplete"
+
+
+def test_supplement_shares_the_two_statement_repair_budget():
+    case, evidence, reply, extra = x07_replay()
+    originals = [c["statement"] for c in reply["claims"][:2]]
+    for c in reply["claims"][:2]:
+        c["statement"] = "x" * 601
+    extra["claims"][0]["statement"] = "x" * 601
+    client = FakeOpenAI([completion(reply), *[completion({"statement": s}) for s in originals], completion(extra)])
+    with pytest.raises(GenerationError, match="repair limit is 2") as caught:
+        Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(client.requests) == 4
+    assert caught.value.usage["total_tokens"] == 480
+    assert caught.value.generation_stats["statement_repairs"] == 2
+
+
+def test_definition_priority_uses_source_wording_not_a_registered_page():
+    from regrag.retrieval import LocalRetriever
+
+    def page(uid, text, act="NIST_GENAI"):
+        return {"id": uid, "act": act, "article": None, "text": text, "article_title": ""}
+
+    definition = page("arbitrary-page-917", '4.2. Calibration\n“Calibration” refers to agreement of '
+                      'predicted and observed frequencies.')
+    distractor = page("discussion-page", "What does the Framework mean by calibration? Monitor calibration errors.")
+    units = [distractor, definition, page("foreign", '“Calibration” means a different concept.', "NIST_AI_RMF")]
+    retriever = LocalRetriever(units)
+    for question in ("What does the Framework mean by calibration?", "What is calibration?",
+                     "Define calibration in the Framework.", "What does calibration mean?"):
+        assert retriever.retrieve(question, "NIST_GENAI")[0]["id"] == definition["id"]
+    assert retriever.retrieve("What is calibration?", "NIST_AI_RMF")[0]["id"] == "foreign"
+    assert LocalRetriever(units, min_score=1.1).retrieve("What is calibration?") == []

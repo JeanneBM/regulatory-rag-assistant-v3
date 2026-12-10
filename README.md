@@ -9,7 +9,11 @@ run on 10 December with GPT-4.1 and local TF-IDF retrieval. That run **failed ac
 two exception cases hit the statement-length limit; the expected exception was cited
 in 5/8 cases with linking on and 0/8 with linking off. This is citation coverage, not
 an independently reviewed fidelity score. See the [run analysis](evidence/v3-model-run-2026-12-10.md).
-Historical model-backed results further below are v2's unless explicitly labelled v3.
+Two subsequent four-case runs at PR #4's merge commit had no technical errors and
+4/4 expected citations, while X07 still left its scope exception to the warning.
+The [next completeness follow-up](evidence/v3-completeness-followup-2026-12-10.md)
+is tested offline and awaits X07/GEN01 model checks. Historical model-backed results
+further below are v2's unless explicitly labelled v3.
 The tool remains research support, not a production-readiness or compliance assessment.
 
 Imports the EU AI Act, DORA, NIST AI RMF 1.0, the NIST Generative AI Profile and the three chapters of the EU GPAI Code of Practice from official sources. Generates cited answers with Azure OpenAI. The repository includes a CLI and a FastAPI web UI. The Azure deployment configuration uses Container Apps for the API, UI and weekly import job, and Azure AI Search for hybrid retrieval.
@@ -63,7 +67,9 @@ scope page was retrieved and the exception was still left out.
 off, none of the eight exception cases has its exception in the evidence; with linking on,
 all eight do. Details: [evidence/v3-exception-links-2026-12-09.md](evidence/v3-exception-links-2026-12-09.md).
 The first model-backed run is recorded in the [10 December analysis](evidence/v3-model-run-2026-12-10.md).
-It failed acceptance; fixes have offline regression coverage and need a model-backed retest.
+It failed acceptance. The [retained focused runs](evidence/model-runs/README.md) confirm
+that the length errors and recorded keyword rejections no longer occur on those four
+cases. They do not replace the full acceptance result.
 The [Azure test runbook](docs/azure-v3-test-runbook.md) covers the full suite.
 The [10 December coverage regression checks](evidence/v3-exception-coverage-2026-12-10.md)
 cover counter-exception warnings, partial citations and abstention-safe acceptance criteria.
@@ -105,8 +111,10 @@ corpus the linker finds 28 exception phrases with 0 unresolved, CI enforces eigh
 rule/exception pairs, and the expected exception is in the evidence for every exception
 case. See the [retrieval evidence](evidence/v3-exception-links-2026-12-09.md).
 The first [GPT-4.1 run](evidence/v3-model-run-2026-12-10.md) used local retrieval and failed
-acceptance on two length errors; its keyword-rule false rejections are covered by replay
-tests. The follow-up fixes need a live retest. An Azure deployment of schema v3 remains
+acceptance on two length errors. Two focused runs after PR #4 had 4/4 expected citations
+and no technical errors. The next X07 exception-budget and GEN01 definition fixes need
+a live retest. The [original outputs and offline replays](evidence/model-runs/README.md)
+are retained so measured results can be reused. An Azure deployment of schema v3 remains
 untested; see the [Azure test runbook](docs/azure-v3-test-runbook.md).
 
 **v2 results (inherited; not re-run with v3):**
@@ -242,7 +250,7 @@ action group.
 2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, annexes, signatures and recitals are excluded. Every article from 1 to N must be present. **(v3)** Exception links are computed over the whole corpus and stored on every unit; a declared PDF scope link that no longer appears on its page, or points to a missing unit, stops the import.
 3. **Index.** Units are embedded and uploaded to a new index named after the corpus digest, the embedding deployment and the schema version. The alias moves only after every document has been counted. An unchanged corpus re-uses its index, so the weekly import costs no embeddings. The previous index is kept for rollback, and older ones are deleted.
 4. **Retrieve.** A hybrid keyword and vector query, filtered by act if requested, is re-ranked by the semantic ranker. The assistant abstains without calling the model when no result reaches the reranker threshold. The threshold is a provisional 1.2 out of 4 that needs calibration. **(v3)** Exceptions linked to the results are then appended, marked `linked_exception`. A linked exception can come from another source than the act filter, for example AI Act Article 53(2) for a GPAI Code question.
-5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept, plus up to two for linked exceptions (v3); extras are dropped and counted rather than failing the answer.
+5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept, plus up to two for linked exceptions (v3); extras are dropped and counted rather than failing the answer. When ordinary claims use their four-claim budget and leave a linked provision uncited, one bounded supplement attempts to state that exception within the existing total cap. Already stated exceptions are preserved; supplementary claims undergo the same verification. The JSON reports record completion calls and shared length-repair counts in `generation_stats`.
 6. **Verify.** Each claim is checked against its quotation. Numeric and article-reference rules apply to all sources. EU paragraph/point units also have rules for legal force, exceptions, qualifiers and Annex scope. NIST claims have a guard against explicit mandatory wording. Whole PDF pages can contain unrelated measures and table rows, so their semantic scope and modality are checked by the model rather than page-wide exception keywords. The model receives the registered source type and edition and answers five checks (actor, modality, conditions, exceptions, additions), then labels the claim `supported`, `partial` or `unsupported`. A `supported` label with a failed check is downgraded to `partial`. Under the default `strict` policy only `supported` claims are shown. Rejected claims retain their reasons. If none remain, the answer is an abstention.
 
 7. **Check exception citations (v3).** Traverse linked exceptions and counter-exceptions from the cited units. Every linked unit needs its own citation for its provision to be covered. `exception_check` (`complete`, `incomplete` or `none`) reports citation coverage, not semantic completeness. Missing or partly cited provisions retain their full text, `uncited_unit_ids`, source link and whether a claim about them was rejected by verification. Missing source text remains a warning.
@@ -266,6 +274,9 @@ Explicit local EU references also resolve numbered definition points such as AI 
 Article 3(1), and lists such as Article 5(1), points (a) and (b). Results are ranked
 within the requested provision before applying `top_k`. See the
 [locator and scope regression checks](evidence/local-locator-scope-2026-12-08.md).
+For recognised literal definition questions, local retrieval prioritises explicit
+"term refers to/means/is defined as" sentences that pass the lexical threshold.
+This does not change Azure AI Search or register terms against particular pages.
 
 ## Evaluate the answer design first (no new Azure resources)
 
@@ -286,6 +297,12 @@ One run produces both sides of the comparison on the same retrieved fragments an
 The first pilot and its manual review are in [evidence/](evidence/eval-20261113T115349Z-review.md): the model verifier passed 21 of 21 shown claims, of which manual review found 4 partial and 2 wrong. The rules for legal force, exceptions and qualifiers were added afterwards and are checked against those 26 reviewed claims (`tests/test_pilot_review.py`). That shows they do what was intended there, not how they generalise; the next pilot should add new questions.
 
 The full Azure stack below is for running the assistant as a service. The first evaluation does not need it.
+
+**Reuse existing results before new calls.** The [retained run index](evidence/model-runs/README.md)
+links the original reports, input hashes and available application commit. Run
+`python -m pytest tests/test_saved_outputs.py` for offline regression replay; it makes
+no model calls. Changed prompts/code still need a clearly labelled new measurement.
+Historical replay is never presented as a fresh model score.
 
 ## Deploy to Azure
 
@@ -374,7 +391,7 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
 - Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.
 - The citation-coverage check follows linked exceptions and counter-exceptions; it does not judge whether they apply to the question or whether their substance is stated correctly. An exception stated without citing its unit counts as missing. Every linked point must be cited, so broad lists such as DORA 16(1) can remain flagged under the bounded claim limit even if the answer addresses one relevant entity type. The panel retains the full source text for review.
-- The first v3 GPT-4.1 run used local retrieval, not Azure AI Search: expected exceptions were cited in 5/8 cases and cited or shown in 6/8, with two length errors. Four Article 6(3) claims were also rejected by a keyword rule that missed their negative-classification wording. The fixes need a live retest; the first run remains a failed acceptance result. The generator and verifier used the same deployment, and no independent human fidelity result is claimed.
+- The first v3 GPT-4.1 run used local retrieval, not Azure AI Search: expected exceptions were cited in 5/8 cases and cited or shown in 6/8, with two length errors. Two subsequent focused runs had 4/4 expected citations, zero technical errors and 21 shown claims each; X07 still omitted its scope exception from the answer. The next completion-budget and definition-priority changes have offline evidence only. The first full run remains failed acceptance. Generator and verifier use the same deployment, and no independent human fidelity result is claimed.
 - Point units carry the text introducing their list, so a claim drawn from that introduction is cited as the point.
 - Rate limits and daily caps are per replica.
 

@@ -133,6 +133,7 @@ class Assistant:
                 timings["generate_ms"] = round((perf_counter() - start) * 1000)
                 _add_usage(usage, generated["usage"])
                 result["claims_dropped"] = generated.get("claims_dropped", 0)
+                result["generation_stats"] = generated.get("generation_stats", {})
                 if not generated["claims"]:
                     result.update(status="insufficient_evidence", abstention_reason=(
                         generated["abstention_reason"] or "The model found the evidence insufficient."))

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "X07",
+    "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "DORA",
+        "article": "16",
+        "paragraph": "1"
+      }
+    ],
+    "review_focus": "Article 6 framework; Article 16(1) disapplies Articles 5 to 15 for listed small entities."
+  },
+  {
+    "id": "GEN01",
+    "question": "What does the Generative AI Profile mean by confabulation?",
+    "act": "NIST_GENAI",
+    "expected": {
+      "act": "NIST_GENAI",
+      "unit_ids": [
+        "NIST_GENAI-page-10-part-1"
+      ]
+    }
+  }
+]

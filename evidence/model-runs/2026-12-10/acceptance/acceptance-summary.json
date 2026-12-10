@@ -1,0 +1,258 @@
+{
+  "info": {
+    "utc": "2026-12-10T10:05:29.727865+00:00",
+    "backend": "local-tfidf",
+    "chat": "readiness-phase3-gpt41",
+    "verifier": "readiness-phase3-gpt41",
+    "max_linked_exceptions": 4,
+    "corpus": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7"
+  },
+  "criteria": [
+    {
+      "criterion": "Preflight: AI Act 53(2) linked to 53(1)(a), (b)",
+      "required": true,
+      "passed": true,
+      "detail": "exception_to: ['AI_ACT-art-53-par-1-pt-a', 'AI_ACT-art-53-par-1-pt-b', 'GPAI_TRANSPARENCY-page-1-part-1', 'GPAI_TRANSPARENCY-page-2-part-1']"
+    },
+    {
+      "criterion": "Preflight: GPAI Transparency linked to AI Act 53(2)",
+      "required": true,
+      "passed": true,
+      "detail": "exceptions: ['AI_ACT-art-53-par-2']"
+    },
+    {
+      "criterion": "Preflight: retrieval brings AI Act 53(2) for the 53(1) question",
+      "required": true,
+      "passed": true,
+      "detail": "search 8, linked ['AI_ACT-art-53-par-2']"
+    },
+    {
+      "criterion": "No technical errors in any run",
+      "required": true,
+      "passed": false,
+      "detail": "{'exceptions-linking-on': 2, 'exceptions-linking-off': 0, 'pilot': 0, 'guidance': 0}"
+    },
+    {
+      "criterion": "Linking on: every expected exception reaches the model",
+      "required": true,
+      "passed": true,
+      "detail": "8/8"
+    },
+    {
+      "criterion": "Linking on: every expected exception is cited or shown to the reader",
+      "required": true,
+      "passed": false,
+      "detail": "6/8 (cited in the answer: 5/8)"
+    },
+    {
+      "criterion": "Linking on: every answerable exception case has an answer citing its expected source",
+      "required": true,
+      "passed": false,
+      "detail": "6/8"
+    },
+    {
+      "criterion": "Comparison: linking off (v2 behaviour) on the same questions",
+      "required": false,
+      "passed": null,
+      "detail": "retrieved 0/8, cited 0/8, cited or shown 8/8"
+    },
+    {
+      "criterion": "pilot: citations and abstentions no worse than v2",
+      "required": false,
+      "passed": true,
+      "detail": "cited 8/8 (v2 8/8), abstained 2/2 (v2 2/2)"
+    },
+    {
+      "criterion": "guidance: citations and abstentions no worse than v2",
+      "required": false,
+      "passed": false,
+      "detail": "cited 9/10 (v2 10/10), abstained 2/2 (v2 2/2)"
+    }
+  ],
+  "runs": {
+    "exceptions-linking-on": {
+      "summary": {
+        "checks": {
+          "error": 2,
+          "citation_hit_needs_review": 6
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "8/8",
+        "expected_article_cited": "6/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 15,
+          "partial": 4
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "8/8",
+          "cited_in_answer": "5/8",
+          "cited_or_shown_to_reader": "6/8",
+          "answers_with_unstated_linked_exceptions": 1
+        },
+        "verification": {
+          "claims_generated": 19,
+          "claims_shown": 15,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 4,
+          "rejected_by_model": 0,
+          "expected_article_cited_before": "6/8",
+          "expected_article_cited_after": "6/8"
+        },
+        "tokens": {
+          "prompt_tokens": 21291,
+          "completion_tokens": 2300,
+          "total_tokens": 23591
+        },
+        "latency_ms": {
+          "p50": 5139.0,
+          "max": 7877
+        }
+      },
+      "files": [
+        ".local\\v3-acceptance-2026-12-10\\exceptions-linking-on\\eval-20261210T100644Z.json",
+        ".local\\v3-acceptance-2026-12-10\\exceptions-linking-on\\eval-20261210T100644Z.md"
+      ]
+    },
+    "exceptions-linking-off": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "8/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 13,
+          "partial": 3
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "0/8",
+          "cited_in_answer": "0/8",
+          "cited_or_shown_to_reader": "8/8",
+          "answers_with_unstated_linked_exceptions": 8
+        },
+        "verification": {
+          "claims_generated": 16,
+          "claims_shown": 13,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 2,
+          "rejected_by_model": 1,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 22649,
+          "completion_tokens": 1675,
+          "total_tokens": 24324
+        },
+        "latency_ms": {
+          "p50": 8317.5,
+          "max": 13838
+        }
+      },
+      "files": [
+        ".local\\v3-acceptance-2026-12-10\\exceptions-linking-off\\eval-20261210T100750Z.json",
+        ".local\\v3-acceptance-2026-12-10\\exceptions-linking-off\\eval-20261210T100750Z.md"
+      ]
+    },
+    "pilot": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "8/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "1/2",
+        "claim_support_labels": {
+          "supported": 27,
+          "partial": 2
+        },
+        "exceptions": {
+          "expected": 2,
+          "retrieved": "2/2",
+          "cited_in_answer": "1/2",
+          "cited_or_shown_to_reader": "2/2",
+          "answers_with_unstated_linked_exceptions": 3
+        },
+        "verification": {
+          "claims_generated": 29,
+          "claims_shown": 27,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 2,
+          "rejected_by_model": 0,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 39874,
+          "completion_tokens": 3217,
+          "total_tokens": 43091
+        },
+        "latency_ms": {
+          "p50": 9421.0,
+          "max": 25869
+        }
+      },
+      "files": [
+        ".local\\v3-acceptance-2026-12-10\\pilot\\eval-20261210T100944Z.json",
+        ".local\\v3-acceptance-2026-12-10\\pilot\\eval-20261210T100944Z.md"
+      ]
+    },
+    "guidance": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 9,
+          "expected_answer_missing": 1,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "9/10",
+        "expected_article_ranked_first": "6/10",
+        "expected_article_cited": "9/10",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "2/2",
+        "claim_support_labels": {
+          "supported": 30
+        },
+        "exceptions": {
+          "expected": 1,
+          "retrieved": "1/1",
+          "cited_in_answer": "1/1",
+          "cited_or_shown_to_reader": "1/1",
+          "answers_with_unstated_linked_exceptions": 0
+        },
+        "verification": {
+          "claims_generated": 30,
+          "claims_shown": 30,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 0,
+          "rejected_by_model": 0,
+          "expected_article_cited_before": "9/10",
+          "expected_article_cited_after": "9/10"
+        },
+        "tokens": {
+          "prompt_tokens": 69399,
+          "completion_tokens": 3201,
+          "total_tokens": 72600
+        },
+        "latency_ms": {
+          "p50": 20453.0,
+          "max": 26315
+        }
+      },
+      "files": [
+        ".local\\v3-acceptance-2026-12-10\\guidance\\eval-20261210T101317Z.json",
+        ".local\\v3-acceptance-2026-12-10\\guidance\\eval-20261210T101317Z.md"
+      ]
+    }
+  },
+  "web": null
+}
