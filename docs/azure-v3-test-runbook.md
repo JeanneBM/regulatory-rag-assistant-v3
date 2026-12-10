@@ -1,8 +1,24 @@
 # v3 on Azure: test runbook
 
-Everything below is implemented and tested offline. The Azure run itself has not been
-done yet. One command, `regrag acceptance`, runs the whole v3 test set against real
-Azure OpenAI and writes all evidence into one folder.
+The first model-backed run used an existing GPT-4.1 deployment and local retrieval on
+10 December. It failed acceptance; see the [analysis](../evidence/v3-model-run-2026-12-10.md).
+The full Azure AI Search deployment has not been tested for v3. One command,
+`regrag acceptance`, runs the whole v3 test set and writes evidence into one folder.
+
+## Focused follow-up to the first run
+
+After updating to the length-repair and exception-wording fix, keep the same model
+and settings and run only X01, X03, X07 and D03 first:
+
+```bash
+python -m regrag eval --cases eval/live-retest-2026-12-10.json --output .local/v3-retest-2026-12-10
+```
+
+This is a four-case regression retest, not a replacement 38-case acceptance score or
+an unseen evaluation. Keep the original run unchanged. Verify that X01/X07 no longer
+fail on length, and inspect X03/D03 after semantic verification. A change to keyword
+recognition only allows claims to reach the model verifier; it does not mark them
+supported automatically. If this passes, schedule the full acceptance comparison.
 
 ## What the run does
 

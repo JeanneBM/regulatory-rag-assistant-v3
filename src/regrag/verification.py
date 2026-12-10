@@ -62,8 +62,11 @@ NIST_MANDATORY_RE = re.compile(
 # so a statement may leave it out; it still counts as exception wording in the text.
 TEXT_EXCEPTION_RE = re.compile(
     r"\b(?:except\w*|exempt\w*|unless|(?:does|do|shall)\s+not\s+apply|shall\s+not\s+be\s+covered"
-    r"|derogat\w*|by\s+way\s+of\s+derogation|excluding|exclusion)\b", re.IGNORECASE)
+    r"|derogat\w*|by\s+way\s+of\s+derogation|excluding|exclusion|other\s+than)\b", re.IGNORECASE)
 ANY_TEXT_EXCEPTION_RE = re.compile(TEXT_EXCEPTION_RE.pattern + r"|\bnotwithstanding\b", re.IGNORECASE)
+NOT_HIGH_RISK_RE = re.compile(
+    r"\b(?:shall\s+not\s+be|(?:is|are)\s+not)\s+(?:considered|classified|regarded|treated)\s+"
+    r"(?:(?:to\s+be|as)\s+)?high[ -]risk\b", re.IGNORECASE)
 STATEMENT_EXCEPTION_RE = re.compile(
     r"\b(?:except\w*|exempt\w*|unless|not\s+apply|not\s+covered|exclud\w*|exclusion|derogat\w*"
     r"|notwithstanding|apart\s+from|other\s+than|wyjąt\w*|chyba\s+że|nie\s+stosuje\s+się|nie\s+dotyczy"
@@ -213,10 +216,10 @@ def rule_check(claim: dict) -> dict | None:
     if must and not may and says_may and not says_must:
         return _partial("The cited text sets an obligation; the statement weakens it to an option")
 
-    says_exception = bool(STATEMENT_EXCEPTION_RE.search(statement))
-    if says_exception and not ANY_TEXT_EXCEPTION_RE.search(quote):
+    says_exception = bool(STATEMENT_EXCEPTION_RE.search(statement) or NOT_HIGH_RISK_RE.search(statement))
+    if says_exception and not (ANY_TEXT_EXCEPTION_RE.search(quote) or NOT_HIGH_RISK_RE.search(quote)):
         return _partial("Statement mentions an exception or exclusion that the cited text does not contain")
-    if TEXT_EXCEPTION_RE.search(quote) and not says_exception:
+    if (TEXT_EXCEPTION_RE.search(quote) or NOT_HIGH_RISK_RE.search(quote)) and not says_exception:
         return _partial("Statement omits an exception or derogation stated in the cited text")
     scope_text = normalize(governing)
     statement_refs = set(ARTICLE_REF_RE.findall(statement))
@@ -306,3 +309,4 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
         else:
             rejected.append(labelled)
     return accepted, rejected, usage
+

@@ -284,6 +284,17 @@ def test_retrieval_errors_keep_expected_exceptions_in_the_denominator(tmp_path):
     assert metrics["retrieved"] == metrics["cited_in_answer"] == metrics["cited_or_shown_to_reader"] == "0/1"
 
 
+def test_model_usage_is_preserved_when_a_statement_repair_still_fails(tmp_path):
+    bad = {"statement": "x" * 601, "excerpt_id": "E1"}
+    client = FakeOpenAI([completion({"claims": [bad], "abstention_reason": ""}),
+                         completion({"statement": "x" * 601})])
+    bot = Assistant(LocalRetriever([unit()]), Generator(client, "chat"))
+    report, code = run(bot, [CASES[0]], False, tmp_path, log=lambda _: None)
+    assert code == 1
+    assert report["summary"]["tokens"]["total_tokens"] == 240
+    assert "601 characters" in report["cases"][0]["error"]
+
+
 def test_exception_case_file_is_valid_and_every_case_expects_an_exception():
     cases = load_cases(Path(__file__).resolve().parents[1] / "eval" / "exceptions.json")
     assert len(cases) >= 6 and all(case["expected_exceptions"] for case in cases)
