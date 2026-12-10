@@ -5,7 +5,14 @@ The first model-backed run used an existing GPT-4.1 deployment and local retriev
 The full Azure AI Search deployment has not been tested for v3. One command,
 `regrag acceptance`, runs the whole v3 test set and writes evidence into one folder.
 
-## Next focused check: X07 and GEN01
+## Recorded focused check: X07 and GEN01
+
+This check ran at commit `50f61f3`, with 2/2 expected citations and no technical
+errors. The [result analysis](../evidence/v3-completeness-result-2026-12-10.md)
+records the remaining X07 scope-condition omission. Review those retained outputs
+before paying to repeat either case. The commands below document the procedure for
+a new run when changed code or settings justify one; they are not a request to rerun
+the unchanged experiment.
 
 The two saved four-case follow-ups below already ran, with no technical errors.
 Their original reports are [retained](../evidence/model-runs/README.md). After the

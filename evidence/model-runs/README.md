@@ -5,8 +5,8 @@ model calls. Preserve historical JSON, Markdown and companion commit files byte 
 byte. Add a new run directory for changed code, model settings or corpus; do not
 overwrite a prior run or silently turn replayed results into a fresh evaluation.
 
-`2026-12-10/manifest.json` identifies the two original archives by SHA-256 and records
-the size and checksum of each of their 15 files. `.gitattributes` disables newline
+`2026-12-10/manifest.json` identifies the three original archives by SHA-256 and records
+the size and checksum of each of their 18 files. `.gitattributes` disables newline
 conversion in this directory so Windows/Linux checkouts preserve those hashes.
 The raw archives are also retained with the uploaded user files; their extracted
 reports here contain the reusable model outputs and quotations.
@@ -15,6 +15,7 @@ reports here contain the reusable model outputs and quotations.
 | --- | --- | --- |
 | `2026-12-10/acceptance` | First 38-case GPT-4.1 run, four suites and acceptance summary | Failed full acceptance; two length errors |
 | `2026-12-10/retest` | Two executions of X01/X03/X07/D03 plus application commit | Both have 4/4 expected citations, zero technical errors; X07 still states its exception only in the warning |
+| `2026-12-10/completeness-134452` | X07/GEN01 run at commit `50f61f3`, original JSON/Markdown and commit companion | 2/2 expected citations, zero technical errors; X07 states the exception but a source condition is still omitted |
 | `2026-12-10/offline-followup` | Retrieval measurements on the cached corpus, with/without definition priority | No model calls; development regression only |
 
 The reports hold final shown/rejected claims, their quotations, labels, warnings,
@@ -28,7 +29,7 @@ Offline reuse:
 python -m pytest tests/test_saved_outputs.py
 ```
 
-That test verifies original checksums, rechecks all 127 previously shown claims for
+That test verifies original checksums, rechecks all 136 previously shown claims for
 new deterministic-rule rejections, and reconstructs an X07 stub from saved final
 statements and quotes. The candidate exception text comes from the earlier D02
 output. The reconstructed E IDs and small evidence set are test scaffolding, not

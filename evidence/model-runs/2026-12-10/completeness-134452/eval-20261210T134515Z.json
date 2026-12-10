@@ -1,0 +1,345 @@
+{
+  "utc": "2026-12-10T13:45:15.596614+00:00",
+  "mode": "full",
+  "backend": "local-tfidf",
+  "models": {
+    "chat": "readiness-phase3-gpt41",
+    "verifier": "readiness-phase3-gpt41"
+  },
+  "claim_policy": "strict",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "summary": {
+    "checks": {
+      "citation_hit_needs_review": 2
+    },
+    "expected_article_retrieved": "2/2",
+    "expected_article_ranked_first": "2/2",
+    "expected_article_cited": "2/2",
+    "correct_abstentions": "0/0",
+    "controls_without_evidence": "0/0",
+    "claim_support_labels": {
+      "supported": 9
+    },
+    "exceptions": {
+      "expected": 1,
+      "retrieved": "1/1",
+      "cited_in_answer": "0/1",
+      "cited_or_shown_to_reader": "1/1",
+      "answers_with_unstated_linked_exceptions": 1
+    },
+    "verification": {
+      "claims_generated": 9,
+      "claims_shown": 9,
+      "claims_dropped_over_limit": 9,
+      "rejected_by_rules": 0,
+      "rejected_by_model": 0,
+      "expected_article_cited_before": "2/2",
+      "expected_article_cited_after": "2/2"
+    },
+    "tokens": {
+      "prompt_tokens": 18295,
+      "completion_tokens": 1797,
+      "total_tokens": 20092
+    },
+    "latency_ms": {
+      "p50": 8336.5,
+      "max": 12517
+    }
+  },
+  "cases": [
+    {
+      "id": "X07",
+      "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+      "expected": {
+        "act": "DORA",
+        "article": "6"
+      },
+      "expected_exceptions": [
+        {
+          "exception": "DORA 16(1)",
+          "retrieved": true,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-6-par-3",
+        "DORA-art-6-par-1",
+        "DORA-art-6-par-6",
+        "DORA-art-6-par-8-pt-a",
+        "DORA-art-6-par-10",
+        "DORA-art-6-par-4",
+        "DORA-art-6-par-8-pt-b",
+        "DORA-art-6-par-8-pt-h"
+      ],
+      "linked_exceptions_added": [
+        "DORA-art-16-par-1-pt-a",
+        "DORA-art-16-par-1-pt-b",
+        "DORA-art-16-par-1-pt-c",
+        "DORA-art-16-par-1-pt-d",
+        "DORA-art-16-par-1-pt-e",
+        "DORA-art-16-par-1-pt-f",
+        "DORA-art-16-par-1-pt-g",
+        "DORA-art-16-par-1-pt-h"
+      ],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "DORA Article 6(1)",
+          "unit_id": "DORA-art-6-par-1",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(1)",
+          "statement": "Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience."
+        },
+        {
+          "citation": "DORA Article 6(3)",
+          "unit_id": "DORA-art-6-par-3",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(3)",
+          "statement": "In accordance with their ICT risk management framework, financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools, and shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "3. In accordance with their ICT risk management framework, financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools. They shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request."
+        },
+        {
+          "citation": "DORA Article 6(6)",
+          "unit_id": "DORA-art-6-par-6",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(6)",
+          "statement": "The ICT risk management framework of financial entities, other than microenterprises, shall be subject to internal audit by auditors on a regular basis in line with the financial entities’ audit plan, and those auditors shall possess sufficient knowledge, skills and expertise in ICT risk, as well as appropriate independence, with the frequency and focus of ICT audits commensurate to the ICT risk of the financial entity.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "6. The ICT risk management framework of financial entities, other than microenterprises, shall be subject to internal audit by auditors on a regular basis in line with the financial entities’ audit plan. Those auditors shall possess sufficient knowledge, skills and expertise in ICT risk, as well as appropriate independence. The frequency and focus of ICT audits shall be commensurate to the ICT risk of the financial entity."
+        },
+        {
+          "citation": "DORA Article 6(4)",
+          "unit_id": "DORA-art-6-par-4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "6",
+          "label": "Article 6(4)",
+          "statement": "Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest, and shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "4. Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model."
+        },
+        {
+          "citation": "DORA Article 16(1), point (a)",
+          "unit_id": "DORA-art-16-par-1-pt-a",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+          "source_type": "eu_regulation",
+          "version": "original published act",
+          "act": "DORA",
+          "article": "16",
+          "label": "Article 16(1), point (a)",
+          "statement": "Small and non-interconnected investment firms, certain exempted payment institutions, exempted institutions under Directive 2013/36/EU, exempted electronic money institutions, and small institutions for occupational retirement provision are not subject to Articles 5 to 15 of DORA, but must maintain a sound and documented ICT risk management framework detailing mechanisms and measures for quick, efficient and comprehensive ICT risk management, including protection of physical components and infrastructures.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;"
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 9,
+      "generation_stats": {
+        "statement_repairs": 1,
+        "exception_completion_calls": 1,
+        "claims_replaced_for_exceptions": 2
+      },
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "incomplete",
+        "linked": 1,
+        "covered": [],
+        "missing": [
+          {
+            "citation": "DORA Article 16(1)",
+            "unit_ids": [
+              "DORA-art-16-par-1-pt-a",
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "uncited_unit_ids": [
+              "DORA-art-16-par-1-pt-b",
+              "DORA-art-16-par-1-pt-c",
+              "DORA-art-16-par-1-pt-d",
+              "DORA-art-16-par-1-pt-e",
+              "DORA-art-16-par-1-pt-f",
+              "DORA-art-16-par-1-pt-g",
+              "DORA-art-16-par-1-pt-h"
+            ],
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+            "text": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;\n(b) continuously monitor the security and functioning of all ICT systems;\n(c) minimise the impact of ICT risk through the use of sound, resilient and updated ICT systems, protocols and tools which are appropriate to support the performance of their activities and the provision of services and adequately protect availability, authenticity, integrity and confidentiality of data in the network and information systems;\n(d) allow sources of ICT risk and anomalies in the network and information systems to be promptly identified and detected and ICT-related incidents to be swiftly handled;\n(e) identify key dependencies on ICT third-party service providers;\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;\n(g) test, on a regular basis, the plans and measures referred to in point (f), as well as the effectiveness of the controls implemented in accordance with points (a) and (c);\n(h) implement, as appropriate, relevant operational conclusions resulting from the tests referred to in point (g) and from post-incident analysis into the ICT risk assessment process and develop, according to needs and ICT risk profile, ICT security awareness programmes and digital operational resilience training for staff and management.",
+            "exception_to": [
+              "DORA Article 6(1)",
+              "DORA Article 6(3)",
+              "DORA Article 6(6)",
+              "DORA Article 6(4)"
+            ],
+            "in_evidence": true,
+            "claim_rejected": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 9249,
+        "completion_tokens": 1374,
+        "total_tokens": 10623
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 12517
+    },
+    {
+      "id": "GEN01",
+      "question": "What does the Generative AI Profile mean by confabulation?",
+      "expected": {
+        "act": "NIST_GENAI",
+        "unit_ids": [
+          "NIST_GENAI-page-10-part-1"
+        ]
+      },
+      "expected_exceptions": [],
+      "status": "answered",
+      "retrieved": [
+        "NIST_GENAI-page-10-part-1",
+        "NIST_GENAI-page-1-part-1",
+        "NIST_GENAI-page-5-part-1",
+        "NIST_GENAI-page-64-part-1",
+        "NIST_GENAI-page-2-part-1",
+        "NIST_GENAI-page-60-part-1",
+        "NIST_GENAI-page-42-part-1",
+        "NIST_GENAI-page-35-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_retrieved": true,
+      "expected_rank": 1,
+      "claims": [
+        {
+          "citation": "NIST GenAI Profile PDF page 10, part 1",
+          "unit_id": "NIST_GENAI-page-10-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 10, part 1",
+          "statement": "The Generative AI Profile defines confabulation as a phenomenon in which GAI systems generate and confidently present erroneous or false content in response to prompts, including outputs that diverge from prompts or contradict previous statements in the same context, and refers to these as 'hallucinations' or 'fabrications'.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \n2.2. Confabulation \n“Confabulation” refers to a phenomenon in which GAI systems generate and confidently present \nerroneous or false content in response to prompts. Confabulations also include generated outputs that \ndiverge from the prompts or other input or that contradict previously generated statements in the same \ncontext. These phenomena are colloquially also referred to as “hallucinations” or “fabrications.” \nConfabulations can occur across GAI outputs and contexts.9,10 Confabulations are a natural result of the \nway generative models are designed: they generate outputs that approximate the statistical distribution \nof their training data; for example, LLMs predict the next token or word in a sentence or phrase. While \nsuch statistical prediction can produce factually accurate and consistent outputs, it can also produce \noutputs that are factually inaccurate or internally inconsistent. This dynamic is particularly relevant when \nit comes to open-ended prompts for long-form responses and in domains which require highly \ncontextual and/or domain expertise.  \nRisks from confabulations may arise when users believe false content – often due to the confident nature \nof the response – leading users to act upon or promote the false information. This poses a challenge for \nmany real-world applications, such as in healthcare, where a confabulated summary of patient \ninformation reports could cause doctors to make incorrect diagnoses and/or recommend the wrong \ntreatments. Risks of confabulated content may be especially important to monitor when integrating GAI \ninto applications involving consequential decision making. \nGAI outputs may also include confabulated logic or citations that purport to justify or explain the \nsystem’s answer, which may further mislead humans into inappropriately trusting the system’s output. \nFor instance, LLMs sometimes provide logical steps for how they arrived at an answer even when the \nanswer itself is incorrect. Similarly, an LLM could falsely assert that it is human or has human traits, \npotentially deceiving humans into believing they are speaking with another human. \nThe extent to which humans can be deceived by LLMs, the mechanisms by which this may occur, and the \npotential risks from adversarial prompting of such behavior are emerging areas of study. Given the wide \nrange of downstream impacts of GAI, it is difficult to estimate the downstream scale and impact of \nconfabulations. \nTrustworthy AI Characteristics: Fair with Harmful Bias Managed, Safe, Valid and Reliable, Explainable \nand Interpretable \n2.3. Dangerous, Violent, or Hateful Content \nGAI systems can produce content that is inciting, radicalizing, or threatening, or that glorifies violence, \nwith greater ease and scale than other technologies. LLMs have been reported to generate dangerous or \nviolent recommendations, and some models have generated actionable instructions for dangerous or \n \n \n9 Confabulations of falsehoods are most commonly a problem for text-based outputs; for audio, image, or video \ncontent, creative generation of non-factual content can be a desired behavior.  \n10 For example, legal confabulations have been shown to be pervasive in current state-of-the-art LLMs. See also, \ne.g.,  "
+        },
+        {
+          "citation": "NIST GenAI Profile PDF page 10, part 1",
+          "unit_id": "NIST_GENAI-page-10-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 10, part 1",
+          "statement": "Confabulations can occur across GAI outputs and contexts, and are a natural result of generative models producing outputs that approximate the statistical distribution of their training data, which can lead to factually inaccurate or internally inconsistent outputs, especially with open-ended prompts or in domains requiring high expertise.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \n2.2. Confabulation \n“Confabulation” refers to a phenomenon in which GAI systems generate and confidently present \nerroneous or false content in response to prompts. Confabulations also include generated outputs that \ndiverge from the prompts or other input or that contradict previously generated statements in the same \ncontext. These phenomena are colloquially also referred to as “hallucinations” or “fabrications.” \nConfabulations can occur across GAI outputs and contexts.9,10 Confabulations are a natural result of the \nway generative models are designed: they generate outputs that approximate the statistical distribution \nof their training data; for example, LLMs predict the next token or word in a sentence or phrase. While \nsuch statistical prediction can produce factually accurate and consistent outputs, it can also produce \noutputs that are factually inaccurate or internally inconsistent. This dynamic is particularly relevant when \nit comes to open-ended prompts for long-form responses and in domains which require highly \ncontextual and/or domain expertise.  \nRisks from confabulations may arise when users believe false content – often due to the confident nature \nof the response – leading users to act upon or promote the false information. This poses a challenge for \nmany real-world applications, such as in healthcare, where a confabulated summary of patient \ninformation reports could cause doctors to make incorrect diagnoses and/or recommend the wrong \ntreatments. Risks of confabulated content may be especially important to monitor when integrating GAI \ninto applications involving consequential decision making. \nGAI outputs may also include confabulated logic or citations that purport to justify or explain the \nsystem’s answer, which may further mislead humans into inappropriately trusting the system’s output. \nFor instance, LLMs sometimes provide logical steps for how they arrived at an answer even when the \nanswer itself is incorrect. Similarly, an LLM could falsely assert that it is human or has human traits, \npotentially deceiving humans into believing they are speaking with another human. \nThe extent to which humans can be deceived by LLMs, the mechanisms by which this may occur, and the \npotential risks from adversarial prompting of such behavior are emerging areas of study. Given the wide \nrange of downstream impacts of GAI, it is difficult to estimate the downstream scale and impact of \nconfabulations. \nTrustworthy AI Characteristics: Fair with Harmful Bias Managed, Safe, Valid and Reliable, Explainable \nand Interpretable \n2.3. Dangerous, Violent, or Hateful Content \nGAI systems can produce content that is inciting, radicalizing, or threatening, or that glorifies violence, \nwith greater ease and scale than other technologies. LLMs have been reported to generate dangerous or \nviolent recommendations, and some models have generated actionable instructions for dangerous or \n \n \n9 Confabulations of falsehoods are most commonly a problem for text-based outputs; for audio, image, or video \ncontent, creative generation of non-factual content can be a desired behavior.  \n10 For example, legal confabulations have been shown to be pervasive in current state-of-the-art LLMs. See also, \ne.g.,  "
+        },
+        {
+          "citation": "NIST GenAI Profile PDF page 10, part 1",
+          "unit_id": "NIST_GENAI-page-10-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 10, part 1",
+          "statement": "Risks from confabulations may arise when users believe false content due to the confident nature of the response, leading to real-world challenges such as incorrect diagnoses in healthcare, and may be especially important to monitor in applications involving consequential decision making.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \n2.2. Confabulation \n“Confabulation” refers to a phenomenon in which GAI systems generate and confidently present \nerroneous or false content in response to prompts. Confabulations also include generated outputs that \ndiverge from the prompts or other input or that contradict previously generated statements in the same \ncontext. These phenomena are colloquially also referred to as “hallucinations” or “fabrications.” \nConfabulations can occur across GAI outputs and contexts.9,10 Confabulations are a natural result of the \nway generative models are designed: they generate outputs that approximate the statistical distribution \nof their training data; for example, LLMs predict the next token or word in a sentence or phrase. While \nsuch statistical prediction can produce factually accurate and consistent outputs, it can also produce \noutputs that are factually inaccurate or internally inconsistent. This dynamic is particularly relevant when \nit comes to open-ended prompts for long-form responses and in domains which require highly \ncontextual and/or domain expertise.  \nRisks from confabulations may arise when users believe false content – often due to the confident nature \nof the response – leading users to act upon or promote the false information. This poses a challenge for \nmany real-world applications, such as in healthcare, where a confabulated summary of patient \ninformation reports could cause doctors to make incorrect diagnoses and/or recommend the wrong \ntreatments. Risks of confabulated content may be especially important to monitor when integrating GAI \ninto applications involving consequential decision making. \nGAI outputs may also include confabulated logic or citations that purport to justify or explain the \nsystem’s answer, which may further mislead humans into inappropriately trusting the system’s output. \nFor instance, LLMs sometimes provide logical steps for how they arrived at an answer even when the \nanswer itself is incorrect. Similarly, an LLM could falsely assert that it is human or has human traits, \npotentially deceiving humans into believing they are speaking with another human. \nThe extent to which humans can be deceived by LLMs, the mechanisms by which this may occur, and the \npotential risks from adversarial prompting of such behavior are emerging areas of study. Given the wide \nrange of downstream impacts of GAI, it is difficult to estimate the downstream scale and impact of \nconfabulations. \nTrustworthy AI Characteristics: Fair with Harmful Bias Managed, Safe, Valid and Reliable, Explainable \nand Interpretable \n2.3. Dangerous, Violent, or Hateful Content \nGAI systems can produce content that is inciting, radicalizing, or threatening, or that glorifies violence, \nwith greater ease and scale than other technologies. LLMs have been reported to generate dangerous or \nviolent recommendations, and some models have generated actionable instructions for dangerous or \n \n \n9 Confabulations of falsehoods are most commonly a problem for text-based outputs; for audio, image, or video \ncontent, creative generation of non-factual content can be a desired behavior.  \n10 For example, legal confabulations have been shown to be pervasive in current state-of-the-art LLMs. See also, \ne.g.,  "
+        },
+        {
+          "citation": "NIST GenAI Profile PDF page 10, part 1",
+          "unit_id": "NIST_GENAI-page-10-part-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10",
+          "source_type": "voluntary_framework",
+          "version": "July 2024, NIST AI 600-1",
+          "act": "NIST_GENAI",
+          "article": null,
+          "label": "PDF page 10, part 1",
+          "statement": "GAI outputs may include confabulated logic or citations that purport to justify or explain the system’s answer, which may further mislead humans into inappropriately trusting the system’s output, including instances where LLMs provide logical steps for incorrect answers or falsely assert human traits.",
+          "support": "supported",
+          "support_note": "",
+          "support_method": "model",
+          "failed_checks": null,
+          "quote": " \n6 \n2.2. Confabulation \n“Confabulation” refers to a phenomenon in which GAI systems generate and confidently present \nerroneous or false content in response to prompts. Confabulations also include generated outputs that \ndiverge from the prompts or other input or that contradict previously generated statements in the same \ncontext. These phenomena are colloquially also referred to as “hallucinations” or “fabrications.” \nConfabulations can occur across GAI outputs and contexts.9,10 Confabulations are a natural result of the \nway generative models are designed: they generate outputs that approximate the statistical distribution \nof their training data; for example, LLMs predict the next token or word in a sentence or phrase. While \nsuch statistical prediction can produce factually accurate and consistent outputs, it can also produce \noutputs that are factually inaccurate or internally inconsistent. This dynamic is particularly relevant when \nit comes to open-ended prompts for long-form responses and in domains which require highly \ncontextual and/or domain expertise.  \nRisks from confabulations may arise when users believe false content – often due to the confident nature \nof the response – leading users to act upon or promote the false information. This poses a challenge for \nmany real-world applications, such as in healthcare, where a confabulated summary of patient \ninformation reports could cause doctors to make incorrect diagnoses and/or recommend the wrong \ntreatments. Risks of confabulated content may be especially important to monitor when integrating GAI \ninto applications involving consequential decision making. \nGAI outputs may also include confabulated logic or citations that purport to justify or explain the \nsystem’s answer, which may further mislead humans into inappropriately trusting the system’s output. \nFor instance, LLMs sometimes provide logical steps for how they arrived at an answer even when the \nanswer itself is incorrect. Similarly, an LLM could falsely assert that it is human or has human traits, \npotentially deceiving humans into believing they are speaking with another human. \nThe extent to which humans can be deceived by LLMs, the mechanisms by which this may occur, and the \npotential risks from adversarial prompting of such behavior are emerging areas of study. Given the wide \nrange of downstream impacts of GAI, it is difficult to estimate the downstream scale and impact of \nconfabulations. \nTrustworthy AI Characteristics: Fair with Harmful Bias Managed, Safe, Valid and Reliable, Explainable \nand Interpretable \n2.3. Dangerous, Violent, or Hateful Content \nGAI systems can produce content that is inciting, radicalizing, or threatening, or that glorifies violence, \nwith greater ease and scale than other technologies. LLMs have been reported to generate dangerous or \nviolent recommendations, and some models have generated actionable instructions for dangerous or \n \n \n9 Confabulations of falsehoods are most commonly a problem for text-based outputs; for audio, image, or video \ncontent, creative generation of non-factual content can be a desired behavior.  \n10 For example, legal confabulations have been shown to be pervasive in current state-of-the-art LLMs. See also, \ne.g.,  "
+        }
+      ],
+      "rejected_claims": [],
+      "claims_dropped": 0,
+      "generation_stats": {
+        "statement_repairs": 0,
+        "exception_completion_calls": 0,
+        "claims_replaced_for_exceptions": 0
+      },
+      "abstention_reason": "",
+      "scope_rejection": null,
+      "exception_check": {
+        "status": "none",
+        "linked": 0,
+        "covered": [],
+        "missing": []
+      },
+      "usage": {
+        "prompt_tokens": 9046,
+        "completion_tokens": 423,
+        "total_tokens": 9469
+      },
+      "cited_before_verification": true,
+      "cited_after_verification": true,
+      "check": "citation_hit_needs_review",
+      "elapsed_ms": 4156
+    }
+  ]
+}

@@ -45,7 +45,7 @@ def x07_replay():
 def test_original_artifacts_match_their_frozen_checksums():
     manifest = json.loads((RUNS / "manifest.json").read_text())
     files = [f for archive in manifest["archives"] for f in archive["files"]]
-    assert len(files) == 15
+    assert len(files) == 18
     for item in files:
         data = (RUNS / item["path"]).read_bytes()
         assert len(data) == item["bytes"]
@@ -59,7 +59,7 @@ def test_saved_shown_claims_do_not_gain_new_keyword_rejections():
             for claim in case.get("claims", []):
                 assert rule_check(claim) is None, (path, case["id"], claim["citation"])
                 checked += 1
-    assert checked == 127
+    assert checked == 136
 
 
 def test_saturated_x07_replay_adds_exception_instead_of_spending_every_slot_on_rules():
