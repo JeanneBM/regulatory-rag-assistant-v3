@@ -6,7 +6,8 @@ statement follow from its quotation. The verifier labels answer the third only
 provisionally; the Markdown report contains a manual-review column for that reason.
 
 v3 adds a fourth question: is an exception that modifies the cited rule part of the
-evidence, and does the answer state it? A case can list `expected_exceptions`
+evidence, and are its units cited or displayed? This measures citation coverage;
+whether the answer states the exception faithfully still needs review. A case can list `expected_exceptions`
 (locators like `expected`, optionally with a paragraph). The report counts whether
 each one was retrieved (search or linked), cited by a shown claim, or at least shown
 to the reader by the completeness check. A retrieval-only run fails when an expected
@@ -91,16 +92,20 @@ def _exception_matches(item: dict, locator: dict) -> bool:
 def _exception_rows(case: dict, evidence: list[dict], result: dict | None) -> list[dict]:
     rows = []
     for locator in _expected_exceptions(case):
+        retrieved = {item["id"] for item in evidence if _exception_matches(item, locator)}
+        required = set(locator.get("unit_ids") or retrieved)
         row = {"exception": _exception_label(locator),
-               "retrieved": any(_exception_matches(item, locator) for item in evidence)}
+               "retrieved": bool(required) and required <= retrieved}
         if result is not None:
-            claims = result.get("claims", [])
             missing = (result.get("exception_check") or {}).get("missing", [])
-            # Claims carry no paragraph field; read it from the cited unit.
-            row["cited"] = any(_exception_matches({**_unit_fields(c["unit_id"], evidence), "id": c["unit_id"]}, locator)
-                               for c in claims)
-            row["shown_as_missing"] = any(_exception_matches({**_unit_fields(uid, evidence), "id": uid}, locator)
-                                          for entry in missing for uid in entry["unit_ids"])
+            # Include units fetched only for warnings, beyond the generation limit.
+            # A matching point cannot stand in for all other points of a provision.
+            required.update(uid for entry in missing for uid in entry["unit_ids"]
+                            if _exception_matches({**_unit_fields(uid, evidence), "id": uid}, locator))
+            cited = {c["unit_id"] for c in result.get("claims", [])}
+            shown = {uid for entry in missing if entry.get("text") for uid in entry["unit_ids"]}
+            row["cited"] = bool(required) and required <= cited
+            row["shown_as_missing"] = bool(required - cited) and required <= cited | shown
             row["answered"] = result.get("status") == "answered"
         rows.append(row)
     return rows
@@ -137,7 +142,7 @@ def _retrieval_result(evidence: list[dict], expected: dict | None) -> dict:
 def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
     expected = _expected(case)
     row = {"id": case["id"], "question": case["question"],
-           "expected": expected}
+           "expected": expected, "expected_exceptions": _exception_rows(case, [], None)}
     start = perf_counter()
     try:
         if retrieval_only:
@@ -221,18 +226,17 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
     cited = sum(r["check"] == "citation_hit_needs_review" for r in answerable)
     abstained = sum(r["check"] == "abstained" for r in controls)
     exceptions = [e for r in rows for e in r.get("expected_exceptions") or []]
-    answered_exceptions = [e for e in exceptions if e.get("answered")]
 
     def share(items, key):
         return f"{sum(bool(e.get(key)) for e in items)}/{len(items)}"
     exception_summary = {
         "expected": len(exceptions),
         "retrieved": share(exceptions, "retrieved"),
-        # Generation is needed to cite or to show a missing exception.
-        "cited_in_answer": "n/a" if retrieval_only else share(answered_exceptions, "cited"),
+        # Keep abstentions and errors in the denominator of the expected set.
+        "cited_in_answer": "n/a" if retrieval_only else share(exceptions, "cited"),
         "cited_or_shown_to_reader": "n/a" if retrieval_only else
-        f"{sum(bool(e.get('cited') or e.get('shown_as_missing')) for e in answered_exceptions)}"
-        f"/{len(answered_exceptions)}",
+        f"{sum(bool(e.get('answered') and (e.get('cited') or e.get('shown_as_missing'))) for e in exceptions)}"
+        f"/{len(exceptions)}",
         "answers_with_unstated_linked_exceptions": "n/a" if retrieval_only else sum(
             (r.get("exception_check") or {}).get("status") == "incomplete" for r in rows),
     }
@@ -351,3 +355,4 @@ def run(assistant, cases: list[dict], retrieval_only: bool, output_dir: Path, lo
     if fail_on == "exceptions":
         return report, int(bool(missed) or "error" in report["summary"]["checks"])
     return report, int(bool(failed) or bool(missed))
+

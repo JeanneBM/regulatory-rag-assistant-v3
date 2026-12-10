@@ -53,7 +53,7 @@ context.testResult = {
 };
 vm.runInContext('render(testResult)', context);
 const notice = texts(ids.exceptions).join(' | ');
-assert.match(notice, /does not state/);
+assert.match(notice, /have no citation in the answer/);
 assert.match(notice, /AI Act Article 53\(2\)/);
 assert.match(notice, /exception to AI Act Article 53\(1\), point \(a\)/);
 assert.match(notice, /claim rejected by verification/);
@@ -63,7 +63,17 @@ assert.equal(ids.exceptions.children[0].children[2].children[0].children[0].href
 assert.match(texts(ids.evidence).join(' '), /linked exception/);
 context.testResult.exception_check = { status: 'complete', linked: 1, covered: ['AI Act Article 53(2)'], missing: [] };
 vm.runInContext('render(testResult)', context);
-assert.match(texts(ids.exceptions).join(' '), /are stated in the answer: AI Act Article 53\(2\)/);
+assert.match(texts(ids.exceptions).join(' '), /All linked exception excerpts have citations: AI Act Article 53\(2\)/);
+assert.match(texts(ids.exceptions).join(' '), /Review the claims and source text for completeness and applicability/);
+assert.doesNotMatch(texts(ids.exceptions).join(' '), /are stated in the answer/);
+context.testResult.exception_check = { status: 'incomplete', linked: 1, covered: [], missing: [{
+  citation: 'DORA Article 16(1)', unit_ids: ['a', 'b'], uncited_unit_ids: ['b'],
+  text: 'Entity types (a) and (b).', exception_to: ['DORA Article 6(1)'] }] };
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /partly cited/);
+context.testResult.exception_check.missing[0].text = null;
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /Source text could not be loaded/);
 context.testResult.exception_check = null;
 vm.runInContext('render(testResult)', context);
 assert.equal(ids.exceptions.children.length, 0);
@@ -79,3 +89,4 @@ assert.equal(ids.exceptions.children.length, 0);
   assert.match(ids.status.children[0].textContent, /Network failure/);
   console.log('PASS: official citation links, hostile URL rejection, exception notice and stale-evidence cleanup');
 })();
+

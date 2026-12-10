@@ -31,12 +31,22 @@ verification call per answered question.
 | No technical errors in any run | yes |
 | Linking on: every expected exception reaches the model (8/8) | yes |
 | Linking on: every expected exception is cited in the answer or shown to the reader by the completeness check | yes |
+| Linking on: every answerable exception case has an answer citing its expected source | yes |
 | Web API answers and returns `exception_check` (if the web smoke runs) | yes |
 | Linking off: same questions, for comparison | information |
 | Pilot and guidance: citations and abstentions no worse than v2 (8/8 and 2/2; 10/10 and 2/2) | information |
 
-"Cited in the answer" is reported separately: it shows how often the model itself states
-the exception, which is the number to quote, after manual review.
+"Cited in the answer" is reported separately and requires citations to all matching
+exception units, not just one point of a provision. All expected exceptions stay in
+the denominator, including cases with abstentions or errors. Cited-or-shown coverage
+can combine citations with the full missing source text displayed to the reader;
+an unavailable quotation does not count as displayed. Acceptance rejects a partial
+denominator such as 1/1 when eight exceptions were expected.
+
+`exception_check.complete` describes citation coverage only. Review whether the
+claims actually state the exceptions and preserve their conditions before quoting
+results. The warning panel follows counter-exceptions even when their parent was
+not cited; for AI Act 6(3), verify that the profiling qualification is visible.
 
 ## Path A: full Azure stack (as in v2)
 
@@ -138,3 +148,4 @@ federated credential for `repo:JeanneBM/regulatory-rag-assistant-v3:environment:
 it Owner (or Contributor plus Role Based Access Control Administrator), and set the
 repository variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`,
 `AZURE_ENV_NAME` and `AZURE_LOCATION`. The acceptance run still happens from a workstation.
+

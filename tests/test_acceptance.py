@@ -107,6 +107,19 @@ def test_summary_markdown_lists_criteria_runs_and_reports():
     assert "eval-1.md" in text and "manual column" in text
 
 
+def test_acceptance_rejects_abstentions_even_with_a_legacy_one_of_one_metric():
+    partial = summary("8/8", "1/1", "1/1", 0, article_cited="1/8")
+    partial["summary"]["exceptions"]["expected"] = 8
+    partial["summary"]["checks"] = {"citation_hit_needs_review": 1, "expected_answer_missing": 7}
+    rows = acceptance.criteria([], runs(**{"exceptions-linking-on": partial}), None)
+    required = [r for r in rows if r["required"]]
+    assert not all(r["passed"] for r in required)
+    assert not next(r for r in required if r["criterion"] ==
+                    "Linking on: every expected exception is cited or shown to the reader")["passed"]
+    assert not next(r for r in required if r["criterion"] ==
+                    "Linking on: every answerable exception case has an answer citing its expected source")["passed"]
+
+
 def test_web_smoke_reads_the_exception_check():
     def post(url, json, timeout):
         assert url == "https://web.example/api/ask" and "general-purpose AI models" in json["question"]
@@ -194,3 +207,4 @@ def test_run_suite_runs_all_four_sets_and_restores_the_linking_limit(tmp_path):
 
 def _done(value):
     return int(value.split("/")[0])
+

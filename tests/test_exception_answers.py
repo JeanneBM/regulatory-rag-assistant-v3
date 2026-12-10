@@ -112,7 +112,7 @@ def test_answer_without_the_exception_is_flagged_with_the_exception_text():
     json.dumps(result)  # the API returns it as JSON
 
 
-def test_answer_that_states_the_exception_is_complete():
+def test_answer_citing_every_linked_exception_unit_has_complete_citation_coverage():
     result, _ = ask(with_exception=True)
     assert [c["unit_id"] for c in result["claims"]] == ["AI_ACT-art-53-par-1-pt-a", "AI_ACT-art-53-par-2"]
     assert result["exception_check"]["status"] == "complete"
@@ -161,6 +161,72 @@ def test_no_linked_exception_means_status_none():
     assert exception_coverage([{"unit_id": "AI_ACT-art-53-par-3"}], evidence, lookup)["status"] == "none"
 
 
+def high_risk_units():
+    lead = "3. By derogation from paragraph 2, an AI system shall not be considered to be high-risk where:"
+    units = [eu("AI_ACT-art-6-par-2", 6, "2", ordinal=1),
+             eu("AI_ACT-art-6-par-3-pt-a", 6, "3", "a", lead + "\n(a) narrow procedural task;", ordinal=2),
+             eu("AI_ACT-art-6-par-3-pt-b", 6, "3", "b", lead + "\n(b) improves a completed activity;", ordinal=3),
+             eu("AI_ACT-art-6-par-3-text-1", 6, "3", None, (
+                 "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be "
+                 "considered to be high-risk where the AI system performs profiling of natural persons."), ordinal=4)]
+    link_exceptions(units)
+    return units
+
+
+def test_missing_derogation_keeps_its_profiling_counter_exception_in_the_warning():
+    units = high_risk_units()
+    lookup = LocalRetriever(units).fetch
+    # Also exercise limits that keep the counter-exception out of generation.
+    for limit in (0, 1, 4):
+        evidence = with_linked_exceptions(lookup([units[0]["id"]]), lookup, limit=limit)
+        check = exception_coverage([{"unit_id": units[0]["id"]}], evidence, lookup)
+        [missing] = check["missing"]
+        assert check["status"] == "incomplete"
+        assert set(missing["unit_ids"]) == {u["id"] for u in units[1:]}
+        assert "profiling of natural persons" in missing["text"]
+        assert missing["uncited_unit_ids"] == missing["unit_ids"]
+
+
+def test_one_cited_entity_type_does_not_cover_the_other_seven_dora_exclusions():
+    units = dora_16()[:-1]  # isolate the eight entity types from the synthetic override
+    link_exceptions(units)
+    lookup = LocalRetriever(units).fetch
+    evidence = with_linked_exceptions(lookup(["DORA-art-6-par-1"]), lookup)
+    shown = [{"unit_id": "DORA-art-6-par-1"}, {"unit_id": "DORA-art-16-par-1-pt-a"}]
+    check = exception_coverage(shown, evidence, lookup)
+    assert check["status"] == "incomplete" and check["covered"] == []
+    [missing] = check["missing"]
+    assert missing["uncited_unit_ids"] == [f"DORA-art-16-par-1-pt-{p}" for p in "bcdefgh"]
+    assert all(f"entity type {p}" in missing["text"] for p in "abcdefgh")
+    shown += [{"unit_id": uid} for uid in missing["uncited_unit_ids"]]
+    assert exception_coverage(shown, evidence, lookup)["status"] == "complete"
+
+
+def test_missing_counter_exception_is_reported_when_the_derogation_was_cited():
+    units = high_risk_units()
+    check = exception_coverage([{"unit_id": u["id"]} for u in units[:-1]], units)
+    assert check["status"] == "incomplete"
+    assert check["missing"][0]["uncited_unit_ids"] == [units[-1]["id"]]
+    assert "profiling" in check["missing"][0]["text"]
+
+
+def test_link_cycles_terminate_and_unavailable_exceptions_remain_missing():
+    units = corpus()
+    units[0]["exceptions"] = [units[-2]["id"]]
+    units[-2]["exceptions"] = [units[0]["id"], "AI_ACT-art-99-par-1"]
+    calls = []
+    by_id = {u["id"]: u for u in units}
+
+    def fetch(ids):
+        calls.extend(ids)
+        return [by_id[uid] for uid in ids if uid in by_id]
+
+    check = exception_coverage([{"unit_id": units[0]["id"]}], units[:1], fetch)
+    assert check["status"] == "incomplete"
+    assert calls == [units[-2]["id"], "AI_ACT-art-99-par-1"]
+    assert any(m["unit_ids"] == ["AI_ACT-art-99-par-1"] and m["text"] is None for m in check["missing"])
+
+
 def test_azure_fetch_reads_documents_by_key_and_skips_missing_ones():
     from azure.core.exceptions import ResourceNotFoundError
     documents = {u["id"]: u for u in corpus()}
@@ -196,3 +262,4 @@ def test_counter_exception_in_the_same_paragraph_completes_the_added_provision()
     # A different provision still counts against the limit.
     evidence = with_linked_exceptions(lookup(["AI_ACT-art-6-par-2"]), lookup, limit=2)
     assert "AI_ACT-art-7-par-1" in [u["id"] for u in evidence]
+

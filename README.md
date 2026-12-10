@@ -41,19 +41,26 @@ scope page was retrieved and the exception was still left out.
 3. **Generate with the relation visible.** The model sees which excerpt is an exception to
    which, is told to state each one in a separate claim cited to the exception, and gets up
    to two extra claims for that. Each claim is still verified against its own quotation.
-4. **Check completeness.** After verification, every exception linked to a cited unit that no
-   shown claim cites is returned in `exception_check.missing` with its text, and the web UI
-   shows it under "Exceptions in the sources that this answer does not state". The check does
-   not decide whether an exception applies to the question; it makes sure the reader sees it.
+4. **Check exception citations.** After verification, follow the full chain of exceptions
+   linked to cited units, including counter-exceptions even when the answer omits their
+   parent exception. Every linked unit needs a citation: one point of DORA 16(1) cannot
+   cover the other seven. Partly cited provisions keep their full text in
+   `exception_check.missing`, with `uncited_unit_ids`, and the web UI shows them under
+   "Linked exceptions to review". `complete` means citation coverage only; relevance and
+   semantic completeness still need review.
 5. **Measure it.** Cases can list `expected_exceptions`. Reports count expected exceptions
    retrieved, cited in the answer, and cited or shown to the reader, and list per case the
    search results and the linked exceptions that were added, so a miss can be traced to
-   retrieval or to generation. [eval/exceptions.json](eval/exceptions.json) has eight such cases.
+   retrieval or to generation. Abstentions stay in the denominator; partial citations
+   only count as cited-or-shown when the remaining source text is displayed.
+   [eval/exceptions.json](eval/exceptions.json) has eight such cases.
 
 **Results on the real corpus** (live-ingest CI, retrieval only, no model calls): with linking
 off, none of the eight exception cases has its exception in the evidence; with linking on,
 all eight do. Details: [evidence/v3-exception-links-2026-12-09.md](evidence/v3-exception-links-2026-12-09.md).
 The model-backed run is prepared but not done: [Azure test runbook](docs/azure-v3-test-runbook.md).
+The [10 December coverage regression checks](evidence/v3-exception-coverage-2026-12-10.md)
+cover counter-exception warnings, partial citations and abstention-safe acceptance criteria.
 
 ## Web interface
 
@@ -231,7 +238,7 @@ action group.
 5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept, plus up to two for linked exceptions (v3); extras are dropped and counted rather than failing the answer.
 6. **Verify.** Each claim is checked against its quotation. Numeric and article-reference rules apply to all sources. EU paragraph/point units also have rules for legal force, exceptions, qualifiers and Annex scope. NIST claims have a guard against explicit mandatory wording. Whole PDF pages can contain unrelated measures and table rows, so their semantic scope and modality are checked by the model rather than page-wide exception keywords. The model receives the registered source type and edition and answers five checks (actor, modality, conditions, exceptions, additions), then labels the claim `supported`, `partial` or `unsupported`. A `supported` label with a failed check is downgraded to `partial`. Under the default `strict` policy only `supported` claims are shown. Rejected claims retain their reasons. If none remain, the answer is an abstention.
 
-7. **Check exceptions (v3).** Linked exceptions of the cited units that no shown claim cites are returned in `exception_check` (`complete`, `incomplete` or `none`) with their citation, link and text, and whether a claim about them was rejected by verification.
+7. **Check exception citations (v3).** Traverse linked exceptions and counter-exceptions from the cited units. Every linked unit needs its own citation for its provision to be covered. `exception_check` (`complete`, `incomplete` or `none`) reports citation coverage, not semantic completeness. Missing or partly cited provisions retain their full text, `uncited_unit_ids`, source link and whether a claim about them was rejected by verification. Missing source text remains a warning.
 
 Truncated, filtered or refused model replies, malformed output and verifier inconsistencies are errors, never abstentions. The verifier is itself a model, so it reduces partial-support errors without eliminating them. Manual review remains part of the evaluation.
 
@@ -359,7 +366,7 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 - Retrieval thresholds are provisional, and the two development sets are small (18 answerable questions, 4 controls). Calibrate on 30–50 expert-reviewed questions, including adversarial ones, before relying on abstention behaviour.
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
 - Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.
-- The completeness check reports linked exceptions the answer does not cite; it does not judge whether they apply to the question, and an exception stated without citing its unit counts as missing. Linking can add an exception that is irrelevant to the question (the eight points of DORA Article 16(1) for any question on Articles 5 to 15).
+- The citation-coverage check follows linked exceptions and counter-exceptions; it does not judge whether they apply to the question or whether their substance is stated correctly. An exception stated without citing its unit counts as missing. Every linked point must be cited, so broad lists such as DORA 16(1) can remain flagged under the bounded claim limit even if the answer addresses one relevant entity type. The panel retains the full source text for review.
 - Whether the model states linked exceptions, and how often the completeness check fires on real answers, has not been measured: v3 has not been run against Azure OpenAI.
 - Point units carry the text introducing their list, so a claim drawn from that introduction is cited as the point.
 - Rate limits and daily caps are per replica.
@@ -378,3 +385,4 @@ scripts/         azd postdeploy hooks, real-corpus structure and exception-link 
 tests/           offline tests with fakes for Cellar, Azure OpenAI and Azure AI Search
 evidence/        validation reports (added after each run)
 ```
+

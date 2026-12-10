@@ -229,6 +229,61 @@ def test_invalid_expected_exceptions_are_rejected(tmp_path):
             load_cases(path)
 
 
+def test_exception_metrics_keep_abstentions_in_the_denominator(tmp_path):
+    from test_exception_answers import FixedRetriever, corpus, rule_and_exception_reply
+    client = FakeOpenAI([rule_and_exception_reply(True)] + [
+        completion({"claims": [], "abstention_reason": "Insufficient evidence."}) for _ in range(7)])
+    bot = Assistant(FixedRetriever(corpus(), ["AI_ACT-art-53-par-1-pt-a"]), Generator(client, "chat"))
+    cases = [{**A04, "id": f"A04-{i}"} for i in range(8)]
+    report, code = run(bot, cases, False, tmp_path, log=lambda _: None)
+    assert code == 1
+    assert report["summary"]["checks"]["expected_answer_missing"] == 7
+    metrics = report["summary"]["exceptions"]
+    assert metrics["retrieved"] == "8/8"
+    assert metrics["cited_in_answer"] == metrics["cited_or_shown_to_reader"] == "1/8"
+
+
+def test_exception_metrics_require_all_points_but_allow_citations_plus_displayed_text():
+    from regrag.evaluation import _exception_rows
+    from regrag.exceptions import exception_coverage, link_exceptions
+    from test_exception_answers import dora_16
+    units = dora_16()[:-1]
+    link_exceptions(units)
+    case = {"expected_exceptions": [{"act": "DORA", "article": "16", "paragraph": "1"}]}
+    claims = [{"unit_id": "DORA-art-6-par-1"}, {"unit_id": "DORA-art-16-par-1-pt-a"}]
+    result = {"status": "answered", "claims": claims, "exception_check": {"missing": []}}
+    [row] = _exception_rows(case, units, result)
+    assert row["cited"] is False and row["shown_as_missing"] is False
+    result["exception_check"] = exception_coverage(claims, units)
+    [row] = _exception_rows(case, units, result)
+    assert row["cited"] is False and row["shown_as_missing"] is True
+    # A citation without loadable source text cannot count as showing the exception.
+    result["exception_check"]["missing"][0]["text"] = None
+    assert _exception_rows(case, units, result)[0]["shown_as_missing"] is False
+
+
+def test_explicit_exception_unit_list_requires_every_listed_unit():
+    from regrag.evaluation import _exception_rows
+    case = {"expected_exceptions": [{"act": "AI_ACT", "unit_ids": [
+        "AI_ACT-art-6-par-3-pt-a", "AI_ACT-art-6-par-3-text-1"]}]}
+    evidence = [{"id": "AI_ACT-art-6-par-3-pt-a", "act": "AI_ACT", "article": "6", "paragraph": "3"}]
+    result = {"status": "answered", "claims": [{"unit_id": evidence[0]["id"]}]}
+    [row] = _exception_rows(case, evidence, result)
+    assert row["retrieved"] is False and row["cited"] is False
+
+
+def test_retrieval_errors_keep_expected_exceptions_in_the_denominator(tmp_path):
+    class Broken(LocalRetriever):
+        def retrieve(self, question, act=None):
+            raise RuntimeError("search unavailable")
+
+    report, code = run(Assistant(Broken([unit()])), [A04], False, tmp_path, log=lambda _: None)
+    assert code == 1 and report["summary"]["checks"] == {"error": 1}
+    metrics = report["summary"]["exceptions"]
+    assert metrics["expected"] == 1
+    assert metrics["retrieved"] == metrics["cited_in_answer"] == metrics["cited_or_shown_to_reader"] == "0/1"
+
+
 def test_exception_case_file_is_valid_and_every_case_expects_an_exception():
     cases = load_cases(Path(__file__).resolve().parents[1] / "eval" / "exceptions.json")
     assert len(cases) >= 6 and all(case["expected_exceptions"] for case in cases)
@@ -242,3 +297,4 @@ def test_fail_on_exceptions_still_fails_on_technical_errors(tmp_path):
     case = {"id": "ERR", "question": "What does DORA say?", "expected": {"act": "DORA", "article": "6"}}
     _, code = run(Assistant(Broken([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
     assert code == 1
+

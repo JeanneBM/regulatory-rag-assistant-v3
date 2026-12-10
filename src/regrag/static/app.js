@@ -34,24 +34,29 @@ function claimCard(claim, rejected) {
 }
 
 function exceptionNotice(check) {
-  // An answer can quote a rule correctly and still leave out an exception that sits
-  // in another provision. Show every such exception with its text.
+  // Citation coverage is distinct from semantic completeness. Keep uncited
+  // exceptions and their counter-exceptions visible with the full source text.
   if (!check || check.status === "none") return [];
   if (check.status === "complete") {
-    return [el("p", "exceptions-ok", `Exceptions linked to the cited provisions are stated in the answer: ${check.covered.join("; ")}.`)];
+    return [el("p", "exceptions-ok", `All linked exception excerpts have citations: ${check.covered.join("; ")}. ` +
+      "Review the claims and source text for completeness and applicability.")];
   }
   const box = el("section", "exceptions");
-  box.append(el("h3", null, "Exceptions in the sources that this answer does not state"));
-  box.append(el("p", "note", "Each provision below is linked as an exception to a provision the answer cites. " +
-    "Check whether it applies to your case before relying on the answer."));
+  box.append(el("h3", null, "Linked exceptions to review"));
+  box.append(el("p", "note", "Some linked exception excerpts have no citation in the answer. " +
+    "Their full text and linked qualifications appear below. Check which apply to your question."));
   for (const item of check.missing) {
     const card = el("article", "exception");
     const meta = el("p", "meta");
     meta.append(link(item.url, item.citation));
     if (item.exception_to.length) meta.append(el("span", "score", `exception to ${item.exception_to.join("; ")}`));
     if (item.claim_rejected) meta.append(el("span", "badge partial", "claim rejected by verification"));
+    if (item.uncited_unit_ids && item.uncited_unit_ids.length < item.unit_ids.length) {
+      meta.append(el("span", "badge partial", "partly cited"));
+    }
     card.append(meta);
     if (item.text) card.append(el("blockquote", "quote", item.text));
+    else card.append(el("p", "note", "Source text could not be loaded; open the citation to review it."));
     box.append(card);
   }
   return [box];
@@ -133,3 +138,4 @@ document.addEventListener("DOMContentLoaded", () => {
   $("ask-form").addEventListener("submit", ask);
   loadInfo();
 });
+
