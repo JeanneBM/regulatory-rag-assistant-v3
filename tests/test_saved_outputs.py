@@ -52,14 +52,20 @@ def test_original_artifacts_match_their_frozen_checksums():
         assert hashlib.sha256(data).hexdigest() == item["sha256"]
 
 
-def test_saved_shown_claims_do_not_gain_new_keyword_rejections():
-    checked = 0
+def test_saved_shown_claims_change_only_for_the_recorded_member_state_omission():
+    checked, corrected = 0, 0
     for path in RUNS.rglob("eval-*.json"):
         for case in json.loads(path.read_text())["cases"]:
             for claim in case.get("claims", []):
-                assert rule_check(claim) is None, (path, case["id"], claim["citation"])
+                verdict = rule_check(claim)
+                if (path.parent.name == "completeness-134452" and case["id"] == "X07"
+                        and claim["unit_id"] == "DORA-art-16-par-1-pt-a"):
+                    assert verdict["support"] == "partial" and "Member State decision" in verdict["note"]
+                    corrected += 1
+                else:
+                    assert verdict is None, (path, case["id"], claim["citation"])
                 checked += 1
-    assert checked == 136
+    assert checked == 136 and corrected == 1
 
 
 def test_saturated_x07_replay_adds_exception_instead_of_spending_every_slot_on_rules():

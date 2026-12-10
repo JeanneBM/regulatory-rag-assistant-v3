@@ -91,6 +91,18 @@ DORA_SIMPLIFIED_FRAMEWORK_REF = "referred to in paragraph 1, second subparagraph
 DORA_SIMPLIFIED_FRAMEWORK_RE = re.compile(
     r"\b(?:simplified ICT risk management framework|uproszczon\w* ram\w* zarządzania ryzykiem (?:związanym z )?ICT)\b",
     re.IGNORECASE)
+# Recorded X07 regression: the shared DORA 16(1) lead-in qualifies one category,
+# not every entity listed there. Check this explicit reference only; other wording
+# and applicability still need semantic review. This is not a general legal parser.
+DORA_DIRECTIVE_INSTITUTIONS_RE = re.compile(r"\b2013\s*/\s*36\s*/\s*(?:EU|UE)\b", re.IGNORECASE)
+DORA_MEMBER_STATE_SOURCE_RE = re.compile(
+    r"\bin respect of which Member States have decided not to apply the option "
+    r"referred to in Article\s+2\s*\(\s*4\s*\)", re.IGNORECASE)
+DORA_MEMBER_STATE_CONDITION_RE = re.compile(
+    r"\bMember States?\s+(?:(?:have|has|had)\s+)?(?:decided|chosen|opted|decide|decides|choose|chooses)"
+    r"\s+not\s+to\s+(?:apply|exercise)\s+(?:the\s+)?(?:option\b|Article\s+2\s*\(\s*4\s*\))"
+    r"|\bpaństw\w*\s+członkowsk\w*\s+(?:zdecydowa\w*|postanow\w*)\s+(?:się\s+)?"
+    r"nie\s+stosowa\w*\s+opcj\w*\b", re.IGNORECASE)
 
 VERIFIER_PROMPT = """You are a strict verifier of claims about EU legislation,
 voluntary NIST frameworks and the voluntary GPAI Code of Practice.
@@ -221,6 +233,11 @@ def rule_check(claim: dict) -> dict | None:
         return _partial("Statement mentions an exception or exclusion that the cited text does not contain")
     if (TEXT_EXCEPTION_RE.search(quote) or NOT_HIGH_RISK_RE.search(quote)) and not says_exception:
         return _partial("Statement omits an exception or derogation stated in the cited text")
+    if (claim.get("act") == "DORA" and str(claim.get("article")) == "16"
+            and DORA_DIRECTIVE_INSTITUTIONS_RE.search(statement)
+            and DORA_MEMBER_STATE_SOURCE_RE.search(quote)
+            and not DORA_MEMBER_STATE_CONDITION_RE.search(statement)):
+        return _partial("Statement drops the Member State decision condition attached to Directive 2013/36/EU institutions")
     scope_text = normalize(governing)
     statement_refs = set(ARTICLE_REF_RE.findall(statement))
     for in_text, in_statement in QUALIFIERS:

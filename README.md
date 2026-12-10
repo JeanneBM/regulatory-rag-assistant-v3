@@ -14,7 +14,10 @@ Two subsequent four-case runs at PR #4's merge commit had no technical errors an
 The [X07/GEN01 follow-up](evidence/v3-completeness-result-2026-12-10.md) now records
 2/2 expected citations with no technical errors. GEN01 gives the definition and X07
 states the scope exception, but source comparison still finds an omitted condition
-in X07 despite its model `supported` label. Human fidelity review remains open.
+in X07 despite its model `supported` label. A subsequent
+[known-condition guard](evidence/v3-scope-guard-2026-12-10.md) now flags that captured
+claim as `partial` in offline replay, independently of the model label. It does not
+rewrite the historical output or establish general condition coverage. Human fidelity review remains open.
 Historical model-backed results
 further below are v2's unless explicitly labelled v3.
 The tool remains research support, not a production-readiness or compliance assessment.
@@ -395,7 +398,7 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
 - Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.
 - The citation-coverage check follows linked exceptions and counter-exceptions; it does not judge whether they apply to the question or whether their substance is stated correctly. An exception stated without citing its unit counts as missing. Every linked point must be cited, so broad lists such as DORA 16(1) can remain flagged under the bounded claim limit even if the answer addresses one relevant entity type. The panel retains the full source text for review.
-- The first v3 GPT-4.1 run used local retrieval, not Azure AI Search: expected exceptions were cited in 5/8 cases and cited or shown in 6/8, with two length errors. Two subsequent focused runs had 4/4 expected citations and zero technical errors. The next two-case run had 2/2 expected citations: GEN01 gives the definition and X07 states the scope exception, but its source condition concerning a Member State decision is omitted despite the verifier's `supported` label. The first full run remains failed acceptance. Generator and verifier use the same deployment, and no independent human fidelity result is claimed.
+- The first v3 GPT-4.1 run used local retrieval, not Azure AI Search: expected exceptions were cited in 5/8 cases and cited or shown in 6/8, with two length errors. Two subsequent focused runs had 4/4 expected citations and zero technical errors. The next two-case run had 2/2 expected citations: GEN01 gives the definition and X07 states the scope exception, but its source condition concerning a Member State decision is omitted despite the verifier's `supported` label. The subsequent deterministic guard catches that recorded omission; it recognises only the documented source/reference and decision forms and may reject other valid paraphrases. It is not a general semantic coverage check or an independent fidelity score. The first full run remains failed acceptance.
 - Point units carry the text introducing their list, so a claim drawn from that introduction is cited as the point.
 - Rate limits and daily caps are per replica.
 

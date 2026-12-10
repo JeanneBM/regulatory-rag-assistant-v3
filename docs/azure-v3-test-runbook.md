@@ -14,6 +14,17 @@ before paying to repeat either case. The commands below document the procedure f
 a new run when changed code or settings justify one; they are not a request to rerun
 the unchanged experiment.
 
+The subsequent known-condition guard can be checked on the retained X07 output
+without paying for another call:
+
+```bash
+python -m pytest tests/test_recorded_scope_condition.py tests/test_saved_outputs.py
+```
+
+It marks the recorded omission `partial` under the current rules. It does not mean
+that the historical model wrote a corrected answer. New generation quality still
+needs its own explicitly labelled measurement and human source review.
+
 The two saved four-case follow-ups below already ran, with no technical errors.
 Their original reports are [retained](../evidence/model-runs/README.md). After the
 exception-budget and definition-priority change, run only the changed X07/GEN01
