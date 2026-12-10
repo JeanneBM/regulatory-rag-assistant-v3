@@ -88,13 +88,31 @@ def test_azure_mode_uses_azd_backend_and_endpoints_instead_of_stale_local_enviro
     monkeypatch.setenv("REGRAG_BACKEND", "local")
     monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://previous.example/")
     monkeypatch.setenv("AZURE_CLIENT_ID", "current-login")
+    for key in ("WEB_URL", "INGEST_JOB_NAME", "AZURE_RESOURCE_GROUP"):
+        monkeypatch.setenv(key, "stale")
     values = ('REGRAG_BACKEND="azure"\nAZURE_OPENAI_ENDPOINT="https://deployed.example/"\n'
-              'AZURE_CLIENT_ID="workload-identity"\n')
+              'AZURE_CLIENT_ID="workload-identity"\nWEB_URL="https://current.example/"\n'
+              'INGEST_JOB_NAME="current-job"\nAZURE_RESOURCE_GROUP="current-group"\n')
     acceptance.load_azd_env(lambda *a, **k: SimpleNamespace(stdout=values), prefer_azd=True)
     import os
     assert os.environ["REGRAG_BACKEND"] == "azure"
     assert os.environ["AZURE_OPENAI_ENDPOINT"] == "https://deployed.example/"
     assert os.environ["AZURE_CLIENT_ID"] == "current-login"
+    assert os.environ["WEB_URL"] == "https://current.example/"
+    assert os.environ["INGEST_JOB_NAME"] == "current-job" and os.environ["AZURE_RESOURCE_GROUP"] == "current-group"
+
+
+def test_missing_links_skip_the_query_embedding_probe():
+    class BrokenLinks(LocalRetriever):
+        def retrieve(self, *args, **kwargs):
+            pytest.fail("Known missing links must stop before query embedding or search")
+
+    units = v3_corpus()
+    for item in units:
+        item["exceptions"], item["exception_to"] = [], []
+    checks = acceptance.preflight(Assistant(BrokenLinks(units)))
+    assert not all(row["passed"] for row in checks)
+    assert checks[-1]["detail"].startswith("skipped")
 
 
 def azure_settings():

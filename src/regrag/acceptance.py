@@ -51,7 +51,9 @@ def load_azd_env(run=subprocess.run, prefer_azd: bool = False) -> dict[str, str]
         parts = shlex.split(raw) if raw.strip() else [""]
         values[key.strip()] = parts[0] if parts else ""
     for key, value in values.items():
-        if prefer_azd and key.startswith(("REGRAG_", "AZURE_SEARCH_", "AZURE_OPENAI_", "AZURE_STORAGE_")):
+        deployed_setting = key.startswith(("REGRAG_", "AZURE_SEARCH_", "AZURE_OPENAI_", "AZURE_STORAGE_")) or key in {
+            "WEB_URL", "INGEST_JOB_NAME", "AZURE_RESOURCE_GROUP"}
+        if prefer_azd and deployed_setting:
             os.environ[key] = value
         else:
             os.environ.setdefault(key, value)
@@ -79,6 +81,10 @@ def preflight(assistant) -> list[dict]:
             passed = links is not None and all(r in links for r in required)
             checks.append({"name": name, "passed": passed,
                            "detail": "unit not found" if links is None else f"{field}: {links[:4]}"})
+    if not all(c["passed"] for c in checks):
+        checks.append({"name": "retrieval brings AI Act 53(2) for the 53(1) question", "passed": False,
+                       "detail": "skipped: exception-link checks failed; no query embedding requested"})
+        return checks
     evidence = assistant.retrieve(SMOKE_QUESTION)
     added = [u["id"] for u in evidence if u.get("retrieval") == "linked_exception"]
     retrieved = any(u["id"] == "AI_ACT-art-53-par-2" for u in evidence)

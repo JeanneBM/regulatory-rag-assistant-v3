@@ -40,7 +40,7 @@ node scripts/test-web-ui.cjs
 git diff --check
 ```
 
-377 tests passed, including 24 added tests. The new tests exercise recovery of a
+378 tests passed, including 25 added tests. The new tests exercise recovery of a
 definition outside the hybrid window, unchanged filters/thresholds, missing and
 duplicate case IDs, misleading smaller denominators, stale terminal settings,
 old/wrong web deployment metadata, running/failed imports, disabled model checking,
