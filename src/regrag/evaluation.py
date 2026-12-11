@@ -220,9 +220,9 @@ def _record_retrieval_after_error(assistant, case: dict, expected, row: dict) ->
 def _claim(claim: dict) -> dict:
     # act/article/label make each claim replayable through the verification rules later.
     return {key: claim.get(key) for key in
-            ("citation", "unit_id", "url", "source_type", "version", "act", "article", "label",
+            ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
-             "support_method", "failed_checks", "quote")}
+             "support_method", "failed_checks", "verification_recheck", "quote")}
 
 
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:

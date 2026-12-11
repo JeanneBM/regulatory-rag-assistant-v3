@@ -1,0 +1,140 @@
+{
+  "kind": "offline known-output rule replay, not new model evaluation",
+  "base_commit": "b1bcdd1e3279fcdc6c895e25ee29b7d95d5ebeed",
+  "verifier_source_sha256": "852d5fb50661f7e4cec839c57ebfaae7bf0dc687e21fb74540ff609f1938873a",
+  "total_shown_claims_replayed": 257,
+  "new_model_calls": 0,
+  "cohorts": {
+    "2026-12-10": {
+      "shown_claims_replayed": 136,
+      "rule_rejections": [
+        {
+          "report": "evidence/model-runs/2026-12-10/completeness-134452/eval-20261210T134515Z.json",
+          "case": "X07",
+          "claim_index": 4,
+          "unit_id": "DORA-art-6-par-4",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement transfers the first sentence's microenterprise exclusion to the segregation duty"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-10/completeness-134452/eval-20261210T134515Z.json",
+          "case": "X07",
+          "claim_index": 5,
+          "unit_id": "DORA-art-16-par-1-pt-a",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement drops the Member State decision condition attached to Directive 2013/36/EU institutions"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-10/retest/eval-20261210T105752Z.json",
+          "case": "X07",
+          "claim_index": 4,
+          "unit_id": "DORA-art-6-par-4",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement transfers the first sentence's microenterprise exclusion to the segregation duty"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-10/retest/eval-20261210T112129Z.json",
+          "case": "X07",
+          "claim_index": 4,
+          "unit_id": "DORA-art-6-par-4",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement transfers the first sentence's microenterprise exclusion to the segregation duty"
+          }
+        }
+      ],
+      "source_report_sha256": {
+        "evidence/model-runs/2026-12-10/acceptance/exceptions-linking-off/eval-20261210T100750Z.json": "db3ffadb07502874dd2e95e7f8c69730ee82670824521eb1267c73bf5f5397fe",
+        "evidence/model-runs/2026-12-10/acceptance/exceptions-linking-on/eval-20261210T100644Z.json": "7e618c09abb06b65a133a6d7a33429240745982903c06b12fabe3ff25de6640f",
+        "evidence/model-runs/2026-12-10/acceptance/guidance/eval-20261210T101317Z.json": "93b4749357549de2efba1a54da3e0b790056046816f7dd39db33b42bc9b25ec6",
+        "evidence/model-runs/2026-12-10/acceptance/pilot/eval-20261210T100944Z.json": "6ff25deeea2062c1d5bb5f703af7b00690ac73f6a8fef0f4d8046aebcd4d5778",
+        "evidence/model-runs/2026-12-10/completeness-134452/eval-20261210T134515Z.json": "dfc3f1998b1018838fde6195b5d5d4dafb355800a74d4e4bfe47f3b3c9282549",
+        "evidence/model-runs/2026-12-10/retest/eval-20261210T105752Z.json": "bbf35702a9d7e6b18f27a4eb3c8c4bdd530a1feb1af87d50080af45cd167f816",
+        "evidence/model-runs/2026-12-10/retest/eval-20261210T112129Z.json": "4f8858830065ab7ad57ac340c09b2f18858a710669bea133c2d030b4b304256e"
+      }
+    },
+    "2026-12-11": {
+      "shown_claims_replayed": 116,
+      "rule_rejections": [
+        {
+          "report": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-off/eval-20261211T154455Z.json",
+          "case": "X03",
+          "claim_index": 1,
+          "unit_id": "AI_ACT-art-6-par-1-pt-a",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement presents one condition without retaining the source's joint-condition requirement"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-off/eval-20261211T154455Z.json",
+          "case": "X03",
+          "claim_index": 2,
+          "unit_id": "AI_ACT-art-6-par-1-pt-b",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement presents one condition without retaining the source's joint-condition requirement"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-off/eval-20261211T154455Z.json",
+          "case": "X07",
+          "claim_index": 3,
+          "unit_id": "DORA-art-6-par-4",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement transfers the first sentence's microenterprise exclusion to the segregation duty"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+          "case": "X01",
+          "claim_index": 6,
+          "unit_id": "AI_ACT-art-54-par-6",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Article 54's representative exemption does not support a technical-documentation exemption"
+          }
+        },
+        {
+          "report": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/guidance/eval-20261211T154917Z.json",
+          "case": "GPAI01",
+          "claim_index": 3,
+          "unit_id": "GPAI_TRANSPARENCY-page-6-part-1",
+          "rule_verdict": {
+            "support": "partial",
+            "method": "rule",
+            "note": "Statement strengthens the source's encouraged practice into a mandatory commitment"
+          }
+        }
+      ],
+      "source_report_sha256": {
+        "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-off/eval-20261211T154455Z.json": "195d3feaaf565d7ca1eb863daa7793460c4ed7ed6016fb3005b48fa1f76ce100",
+        "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json": "d4d45b0dc9b6e7c21d82513529deed5f127ea0d053323674497f1059fd7a7f92",
+        "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/guidance/eval-20261211T154917Z.json": "5650fe498ff37c904b664a6e306bfa443acd8f2b0e227d1bb6489c25601213b7",
+        "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/pilot/eval-20261211T154627Z.json": "808f6a1ff54fcb6a5bb9be6f18e8e0e580b5c792173067fbc8bb90b6a76b10ac"
+      }
+    },
+    "2026-12-11-web": {
+      "shown_claims_replayed": 5,
+      "rule_rejections": [],
+      "source_report_sha256": {
+        "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/web-response.json": "b4b0afe8f3fd38c18297d1cbc1131618daf5a9b69da499e88f0ac51e63a4265d"
+      }
+    }
+  }
+}

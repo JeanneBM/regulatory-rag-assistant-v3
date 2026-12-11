@@ -1,0 +1,102 @@
+{
+  "purpose": "Frozen retained-source excerpts for manual review; not independent legal labels",
+  "case_file_sha256": "d833d5dee49ff9379bdce6059b21cbb2eec9cf525c085e7638a778c6b4d14f1e",
+  "excerpts": {
+    "AI_ACT-art-54-par-6": {
+      "act": "AI_ACT",
+      "article": "54",
+      "label": "Article 54(6)",
+      "quote": "6. The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available, unless the general-purpose AI models present systemic risks.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_54",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X01",
+      "quote_sha256": "50413a16a258d92bfc1232ec2559985ffd6194bfaa63e6ff4f1adbdf3426bda8"
+    },
+    "AI_ACT-art-6-par-1-pt-a": {
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(1), point (a)",
+      "quote": "1. Irrespective of whether an AI system is placed on the market or put into service independently of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk where both of the following conditions are fulfilled:\n(a) the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X03",
+      "quote_sha256": "9f70b593d4553055bd7a73fbd9b2b669566a121f63ebca7d2dbeb87be0f8b457"
+    },
+    "AI_ACT-art-6-par-1-pt-b": {
+      "act": "AI_ACT",
+      "article": "6",
+      "label": "Article 6(1), point (b)",
+      "quote": "1. Irrespective of whether an AI system is placed on the market or put into service independently of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk where both of the following conditions are fulfilled:\n(b) the product whose safety component pursuant to point (a) is the AI system, or the AI system itself as a product, is required to undergo a third-party conformity assessment, with a view to the placing on the market or the putting into service of that product pursuant to the Union harmonisation legislation listed in Annex I.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X03",
+      "quote_sha256": "e7a8ed8fa8479fb6499de954d52d64dc5dedf27f3304effb3a12743270b6edb8"
+    },
+    "GPAI_TRANSPARENCY-page-6-part-1": {
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "label": "PDF page 6, part 1",
+      "quote": " \n6 \nSignatories will provide to downstream providers the information contained in the most up -to-date \nModel Documentation that is intended for downstream providers, subject to the confidentiality \nsafeguards and conditions provided for under Articles 53(7) and 78 AI Act. Furthermore, without \nprejudice to the need to observe and protect intellectual property rights and confidential business \ninformation or trade secrets in accordance with Union and national law, Signatories will provide \nadditional information upon  a request from downstream providers insofar as such information is \nnecessary to enable them to have a good understanding of the capabilities and limitations of the \ngeneral-purpose AI model relevant for its integration into the downstream providers’ AI sys tem and \nto enable those downstream providers to comply with their obligations pursuant to the AI Act. \nSignatories will provide such information within a reasonable timeframe, and no later than 14 days of \nreceiving the request save for exceptional circumstances.  \nSignatories are encouraged to consider whether the documented information can be disclosed, in \nwhole or in part, to the public to promote public transparency. Some of this information may also be \nrequired in a summarised form as part of the training conten t summary that providers must make \npublicly available under Article 53(1), point (d), AI Act, according to a template to be provided by the \nAI Office.   \nMeasure 1.3 Ensuring quality, integrity, and security of information   \nSignatories will ensure that the documented information is controlled for quality and integrity, \nretained as evidence of compliance with obligations in the AI Act, and protected from unintended \nalterations. In the context of drawing -up, updating, and controlling the quality and security of the \ninformation and records, Signatories are encouraged to follow the established protocols and technical \nstandards. \n \nModel Documentation Form \nBelow is a static version of the Model Documentation Form. In this version, the input fields cannot be \nfilled in. A fillable version of this form is separately available. ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=6",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/guidance/eval-20261211T154917Z.json",
+      "case": "GPAI01",
+      "quote_sha256": "656992458b2e02a4e936cb72f3865508e2758bbc200b45ba1b25b3b8c99ec383"
+    },
+    "DORA-art-16-par-1-pt-a": {
+      "act": "DORA",
+      "article": "16",
+      "label": "Article 16(1), point (a)",
+      "quote": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/pilot/eval-20261211T154627Z.json",
+      "case": "D01",
+      "quote_sha256": "de3855a92d9280f69727f10a178e3685c4076a7280a696b0f312bfea467c9b07"
+    },
+    "DORA-art-6-par-4": {
+      "act": "DORA",
+      "article": "6",
+      "label": "Article 6(4)",
+      "quote": "4. Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X07",
+      "quote_sha256": "5e9084fb96a14c90e7780abb58fee6e08d339c65717a1503f384f875b3f6d668"
+    },
+    "AI_ACT-art-46-par-1": {
+      "act": "AI_ACT",
+      "article": "46",
+      "label": "Article 46(1)",
+      "quote": "1. By way of derogation from Article 43 and upon a duly justified request, any market surveillance authority may authorise the placing on the market or the putting into service of specific high-risk AI systems within the territory of the Member State concerned, for exceptional reasons of public security or the protection of life and health of persons, environmental protection or the protection of key industrial and infrastructural assets. That authorisation shall be for a limited period while the necessary conformity assessment procedures are being carried out, taking into account the exceptional reasons justifying the derogation. The completion of those procedures shall be undertaken without undue delay.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_46",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X04",
+      "quote_sha256": "a766f6eeee4778bb61c1fae0f55f7bd530adabee8ef3f62858ed69bcc1cd004c"
+    },
+    "DORA31(8)-warning": {
+      "act": "DORA",
+      "article": "31",
+      "label": "DORA Article 31(8)",
+      "quote": "8. The designation referred to in paragraph 1, point (a), shall not apply to the following:\n(i) financial entities providing ICT services to other financial entities;\n(ii) ICT third-party service providers that are subject to oversight frameworks established for the purposes of supporting the tasks referred to in Article 127(2) of the Treaty on the Functioning of the European Union;\n(iii) ICT intra-group service providers;\n(iv) ICT third-party service providers providing ICT services solely in one Member State to financial entities that are only active in that Member State.",
+      "unit_ids": [
+        "DORA-art-31-par-8-pt-i",
+        "DORA-art-31-par-8-pt-ii",
+        "DORA-art-31-par-8-pt-iii",
+        "DORA-art-31-par-8-pt-iv"
+      ],
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_31",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.json",
+      "case": "X06",
+      "quote_sha256": "a72d79e340b004520e6874fbe9a84c4702d09f8928582252ec709673dfb70caa"
+    },
+    "NIST_AI_RMF-page-7-part-1": {
+      "act": "NIST_AI_RMF",
+      "article": null,
+      "label": "PDF page 7, part 1",
+      "quote": "NIST AI 100-1 AI RMF 1.0\nSocial responsibility can refer to the organization’s responsibility “for the impacts\nof its decisions and activities on society and the environment through transparent\nand ethical behavior” ( ISO 26000:2010). Sustainability refers to the “state of the\nglobal system, including environmental, social, and economic aspects, in which the\nneeds of the present are met without compromising the ability of future generations\nto meet their own needs” ( ISO /IEC TR 24368:2022). Responsible AI is meant to\nresult in technology that is also equitable and accountable. The expectation is that\norganizational practices are carried out in accord with “professional responsibility,”\ndefined by ISO as an approach that “aims to ensure that professionals who design,\ndevelop, or deploy AI systems and applications or AI-based products or systems,\nrecognize their unique position to exert influence on people, society, and the future\nof AI” (ISO /IEC TR 24368:2022).\nAs directed by the National Artificial Intelligence Initiative Act of 2020 (P.L. 116-283),\nthe goal of the AI RMF is to offer a resource to the organizations designing, developing,\ndeploying, or using AI systems to help manage the many risks of AI and promote trustwor-\nthy and responsible development and use of AI systems. The Framework is intended to be\nvoluntary, rights-preserving, non-sector-specific, and use-case agnostic, providing flexibil-\nity to organizations of all sizes and in all sectors and throughout society to implement the\napproaches in the Framework.\nThe Framework is designed to equip organizations and individuals – referred to here as\nAI actors – with approaches that increase the trustworthiness of AI systems, and to help\nfoster the responsible design, development, deployment, and use of AI systems over time.\nAI actors are defined by the Organisation for Economic Co-operation and Development\n(OECD) as “those who play an active role in the AI system lifecycle, including organiza-\ntions and individuals that deploy or operate AI” [OECD (2019) Artificial Intelligence in\nSociety—OECD iLibrary] (See Appendix A).\nThe AI RMF is intended to be practical, to adapt to the AI landscape as AI technologies\ncontinue to develop, and to be operationalized by organizations in varying degrees and\ncapacities so society can benefit from AI while also being protected from its potential\nharms.\nThe Framework and supporting resources will be updated, expanded, and improved based\non evolving technology, the standards landscape around the world, and AI community ex-\nperience and feedback. NIST will continue to align the AI RMF and related guidance with\napplicable international standards, guidelines, and practices. As the AI RMF is put into\nuse, additional lessons will be learned to inform future updates and additional resources.\nThe Framework is divided into two parts. Part 1 discusses how organizations can frame\nthe risks related to AI and describes the intended audience. Next, AI risks and trustworthi-\nness are analyzed, outlining the characteristics of trustworthy AI systems, which include\nPage 2",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=7",
+      "provenance_file": "evidence/model-runs/2026-12-11/azure-acceptance-anonymized/guidance/eval-20261211T154917Z.json",
+      "case": "RMF02",
+      "quote_sha256": "c3e499cb0ae1a60513bb2625025335bf54ee5709f819c755b7208b5092f7bb70"
+    }
+  }
+}

@@ -52,7 +52,7 @@ def test_original_artifacts_match_their_frozen_checksums():
         assert hashlib.sha256(data).hexdigest() == item["sha256"]
 
 
-def test_saved_shown_claims_change_only_for_the_recorded_member_state_omission():
+def test_saved_shown_claims_change_only_for_reviewed_scope_errors():
     checked, corrected = 0, 0
     for path in RUNS.rglob("eval-*.json"):
         for case in json.loads(path.read_text())["cases"]:
@@ -62,10 +62,14 @@ def test_saved_shown_claims_change_only_for_the_recorded_member_state_omission()
                         and claim["unit_id"] == "DORA-art-16-par-1-pt-a"):
                     assert verdict["support"] == "partial" and "Member State decision" in verdict["note"]
                     corrected += 1
+                elif (case["id"] == "X07" and claim["unit_id"] == "DORA-art-6-par-4"
+                      and path.parent.name in {"retest", "completeness-134452"}):
+                    assert verdict["support"] == "partial" and "segregation duty" in verdict["note"]
+                    corrected += 1
                 else:
                     assert verdict is None, (path, case["id"], claim["citation"])
                 checked += 1
-    assert checked == 136 and corrected == 1
+    assert checked == 136 and corrected == 4
 
 
 def test_saturated_x07_replay_adds_exception_instead_of_spending_every_slot_on_rules():

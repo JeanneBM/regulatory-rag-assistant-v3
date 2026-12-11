@@ -80,3 +80,12 @@ coverage, so blocking answers cannot masquerade as better answer quality.
 Offline validation on 11 December 2026: **421 pytest tests passed** (33 new audit
 cases), Ruff passed, Node UI regressions passed, and `git diff --check` passed.
 Docker/Bicep checks are delegated to CI; no live Azure or model evaluation was run.
+
+## Known-error follow-up
+
+[Offline closure](../evidence/v3-offline-closure-2026-12-11.md) adds scoped output
+guards and eight new development question formulations. Separately from this
+audit's two-request budget, ordinary claim verification can make one consistency
+recheck when a claimed missing source fragment is explicitly present in the
+statement. It re-evaluates all five dimensions and never approves from overlap alone.
+Actual post-change model quality remains unmeasured.

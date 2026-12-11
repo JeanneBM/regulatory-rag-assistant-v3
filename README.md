@@ -49,6 +49,17 @@ Built with Python, FastAPI, Azure OpenAI and Azure AI Search, with Bicep deploym
 configuration. Continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).
 Research support; independent human fidelity review remains open.
 
+## Known-error follow-up (offline)
+
+The saved-output replay now blocks the captured scope, modality, joint-condition
+and sentence-qualification errors. The verifier also performs one fresh check when
+its supposedly missing source fragment is explicitly present in the statement;
+that is not automatic approval. Eight new development questions and their source
+excerpts are frozen for later evaluation.
+
+[What was fixed, replay results and what remains unmeasured](evidence/v3-offline-closure-2026-12-11.md).
+The Azure results above remain the historical measured run, before these changes.
+
 ## Additional exception review (new, awaiting model evaluation)
 
 An optional second check searches for exceptions independently of the linker. If

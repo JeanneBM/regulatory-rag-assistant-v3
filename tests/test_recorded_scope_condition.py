@@ -70,7 +70,8 @@ def test_model_supported_verdict_cannot_override_the_deterministic_scope_failure
 
     claims = [c for case in REPORT["cases"] for c in case["claims"]]
     accepted, rejected, usage = verify_claims(claims, SupportedVerifier(), "strict")
-    assert len(accepted) == len(seen) == 8
-    assert len(rejected) == 1 and rejected[0]["unit_id"] == CLAIM["unit_id"]
+    assert len(accepted) == len(seen) == 7
+    assert len(rejected) == 2
+    assert {c["unit_id"] for c in rejected} == {CLAIM["unit_id"], "DORA-art-6-par-4"}
     assert rejected[0]["support"] == "partial" and rejected[0]["support_method"] == "rule"
     assert usage == {}

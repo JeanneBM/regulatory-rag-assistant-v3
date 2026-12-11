@@ -67,6 +67,14 @@ Rules:
   obligation; never turn one into the other. Do not mention exceptions that the
   excerpt does not contain. Do not generalise beyond the excerpt and do not merge
   content from several excerpts.
+- Keep an obligation's subject and scope when an exemption refers to "this Article".
+  An exemption from appointing a representative is not an exemption from preparing
+  documentation. Use article_title as context, not as proof of a duty absent from
+  the excerpt. Preserve an explicit article reference when the scope is deictic.
+- When a source requires both conditions, do not state either condition as sufficient.
+  If the cited unit lacks another necessary condition, do not invent it from memory.
+- Separate mandatory commitments from encouraged practices in the same sentence.
+  "Encouraged to follow" must not become "must follow" or a mandatory trailing clause.
 - A PDF page can contain multiple measures or table rows. Apply conditions and
   exceptions that govern the action you describe, including its introductory scope;
   do not attach an unrelated action's exception to every sentence on that page.
@@ -391,7 +399,8 @@ def resolve(output: dict, excerpts: dict[str, dict], limit: int = MAX_CLAIMS) ->
             raise GenerationError("Quote does not match retrieved source")
         claims.append({
             "statement": statement.strip(), "unit_id": unit["id"], "act": unit["act"],
-            "article": unit["article"], "label": unit["label"], "citation": citation(unit),
+            "article": unit["article"], "article_title": unit.get("article_title", ""),
+            "label": unit["label"], "citation": citation(unit),
             "quote": quote, "url": unit.get("url"),
             "source_type": unit.get("source_type", "eu_regulation"),
             "version": unit.get("version", "original published act"),
