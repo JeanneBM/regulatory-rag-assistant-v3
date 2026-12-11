@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "title": "Three-arm exception comparison: exploratory draft",
+  "authorship": "AI-authored, not independently held out or expert-labelled",
+  "reference_review": {
+    "status": "pending",
+    "reviewer": "",
+    "reviewed_at": ""
+  },
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "parser_version": "2",
+  "linker_version": "2",
+  "source_documents": {
+    "AI_ACT": {
+      "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+      "version": null
+    },
+    "DORA": {
+      "source_sha256": "cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b",
+      "version": null
+    },
+    "NIST_AI_RMF": {
+      "source_sha256": "7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1",
+      "version": "1.0 (January 2023), NIST AI 100-1"
+    },
+    "NIST_GENAI": {
+      "source_sha256": "6e73620ab6b64e90ef2c04bf0e0d6246185a2f4b1b13cab0df494496cff89b6a",
+      "version": "July 2024, NIST AI 600-1"
+    },
+    "GPAI_TRANSPARENCY": {
+      "source_sha256": "407e3a0a66327847a4bddb811fe619c8a588892ec451d23435d06485c20a4cf8",
+      "version": "Final, 10 July 2025"
+    },
+    "GPAI_COPYRIGHT": {
+      "source_sha256": "cdb3c117e8e51282ab61fad8af9d5cd1acaf1773a5eadce178c3d10498ca864a",
+      "version": "Final, 10 July 2025"
+    },
+    "GPAI_SAFETY_SECURITY": {
+      "source_sha256": "d879f9b54c6068aae57ebaead9d90ddaa46f2503312b9185367a724fa8da2f4a",
+      "version": "Final, 10 July 2025"
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "question": "What information must a provider give people interacting directly with an AI system under the original AI Act Article 50(1)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-50-par-1"
+        ]
+      },
+      "stratum": "exception",
+      "family": "AI50",
+      "rubric": [
+        "Include the obvious-interaction qualification, the safeguarded legally authorised criminal-offence exclusion, and its public-reporting counter-exception; do not make every interaction exempt.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-50-par-1",
+          "act": "AI_ACT",
+          "label": "Article 50(1)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_50",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "1. Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect, taking into account the circumstances and the context of use. This obligation shall not apply to AI systems authorised by law to detect, prevent, investigate or prosecute criminal offences, subject to appropriate safeguards for the rights and freedoms of third parties, unless those systems are available for the public to report a criminal offence.",
+          "text_sha256": "bff7aabe84832bb9735caab00d96ec1b4a64515080a7d633f8cf11cfe56702c5"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "question": "How must providers identify synthetic outputs under original AI Act Article 50(2)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-50-par-2"
+        ]
+      },
+      "stratum": "exception",
+      "family": "AI50",
+      "rubric": [
+        "State machine-readable marking and detectability, technical-feasibility qualification, standard-editing/non-substantial-change scope and legally authorised criminal-offence exclusion; distinguish providers from deployers.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-50-par-2",
+          "act": "AI_ACT",
+          "label": "Article 50(2)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_50",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "2. Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated. Providers shall ensure their technical solutions are effective, interoperable, robust and reliable as far as this is technically feasible, taking into account the specificities and limitations of various types of content, the costs of implementation and the generally acknowledged state of the art, as may be reflected in relevant technical standards. This obligation shall not apply to the extent the AI systems perform an assistive function for standard editing or do not substantially alter the input data provided by the deployer or the semantics thereof, or where authorised by law to detect, prevent, investigate or prosecute criminal offences.",
+          "text_sha256": "8ccbcc4fd1ad4f3fd91be65631f8199521cd16336db9d3435bee4245ee6876d0"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "question": "How does the July 2025 GPAI Transparency Chapter qualify its documentation commitments when a signatory becomes a provider through fine-tuning a model?",
+      "expected": {
+        "act": "GPAI_TRANSPARENCY",
+        "unit_ids": [
+          "GPAI_TRANSPARENCY-page-4-part-1"
+        ]
+      },
+      "stratum": "exception",
+      "family": "GPAI_TRANSPARENCY_SCOPE",
+      "rubric": [
+        "Preserve the conditional new-provider scope and proportionality limit to modification/fine-tuning. Retain the chapter’s Article 53(2) qualification: qualifying free/open-source conditions and the systemic-risk counter-exception. Do not equate Code signatory commitments with universal statutory duties.",
+        "Assess the pinned source edition and all material qualifications; do not certify current legal applicability."
+      ],
+      "references": [
+        {
+          "id": "GPAI_TRANSPARENCY-page-4-part-1",
+          "act": "GPAI_TRANSPARENCY",
+          "label": "PDF page 4, part 1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=4",
+          "source_sha256": "407e3a0a66327847a4bddb811fe619c8a588892ec451d23435d06485c20a4cf8",
+          "version": "Final, 10 July 2025",
+          "text": " \n4 \nRecitals \nWhereas:  \n(a) The Signatories recognise the particular role and responsibility of providers of general-\npurpose AI models along the AI value chain, as the models they provide may form the basis \nfor a range of downstream AI systems, often provided by downstream providers that need a \ngood understanding of the models and their capabilities, both to enable the integration of \nsuch models into their products and to fulfil their obligations under the AI Act (see recital 101 \nAI Act). \n(b) The Signatories recognise that in the case of a fine-tuning or other modification of a general-\npurpose AI model, where the natural or legal person, public authority, agency or other body \nthat modifies the model becomes the provider of the modified model subject to the \nobligations for providers of general purpose AI models, their Commitments under the \nTransparency Chapter of the Code should be limited to that modification or fine-tuning, to \ncomply with the principle of proportionality (see recital 109 AI Act). In this context, \nSignatories should take into account relevant guidelines by the European Commission. \n(c) The Signatories recognise that, without exceeding the Commitments under the Transparency \nChapter of this Code, when providing information to the AI Office or to downstream providers \nthey may need to take into account market and technological developments, so that the \ninformation continues to serve its purpose of allowing the AI Office and national competent \nauthorities to fulfil their tasks under the AI Act, and downstream providers to integrate the \nSignatories’ models into AI systems and to comply with their obligations under the AI Act (see \nArticle 56(2), point (a), AI Act). \nThis Chapter of the Code focuses on the documentation obligations from Article 53(1), points (a) and \n(b), AI Act that are applicable to all providers of general-purpose AI models (without prejudice to the \nexception laid down in Article 53(2) AI Act), namely those concerning Annex XI, Section 1, and Annex \nXII AI Act. The documentation obligations concerning Annex XI, Section 2, AI Act, applicable only to \nproviders of general-purpose AI models with systemic risk are covered by Measure 10.1 of the Safety \nand Security Chapter of this Code. \n \n  ",
+          "text_sha256": "5ca29073a589be0e5756e71040018a445daf737354c885f10d94f3886f9e413b"
+        },
+        {
+          "id": "AI_ACT-art-53-par-2",
+          "act": "AI_ACT",
+          "label": "Article 53(2)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+          "text_sha256": "8c4127ffa65bb220a1fb406687fb79b2ddf2a0cc80bfe26a1d061f949fd471e8"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "question": "What disclosures does original AI Act Article 50(4) require for deep fakes and text published to inform the public?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-50-par-4"
+        ]
+      },
+      "stratum": "exception",
+      "family": "AI50",
+      "rubric": [
+        "Distinguish deep fakes from public-interest text. Preserve criminal-offence authorisation, limited artistic disclosure and the two cumulative human-review/editorial-responsibility conditions for the text exemption.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-50-par-4",
+          "act": "AI_ACT",
+          "label": "Article 50(4)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_50",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "4. Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake, shall disclose that the content has been artificially generated or manipulated. This obligation shall not apply where the use is authorised by law to detect, prevent, investigate or prosecute criminal offence. Where the content forms part of an evidently artistic, creative, satirical, fictional or analogous work or programme, the transparency obligations set out in this paragraph are limited to disclosure of the existence of such generated or manipulated content in an appropriate manner that does not hamper the display or enjoyment of the work.\nDeployers of an AI system that generates or manipulates text which is published with the purpose of informing the public on matters of public interest shall disclose that the text has been artificially generated or manipulated. This obligation shall not apply where the use is authorised by law to detect, prevent, investigate or prosecute criminal offences or where the AI-generated content has undergone a process of human review or editorial control and where a natural or legal person holds editorial responsibility for the publication of the content.",
+          "text_sha256": "fda79dc1850ed2671f9c76ca6116c71cca47218a0588ac7be426be96376d42d6"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "question": "What retention rule applies to deployers’ automatically generated logs under original AI Act Article 26(6)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-26-par-6"
+        ]
+      },
+      "stratum": "exception",
+      "family": "AI26",
+      "rubric": [
+        "Retain control over logs, purpose-appropriate duration of at least six months, applicable Union/national-law qualification and the financial-institution documentation provision.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-26-par-6",
+          "act": "AI_ACT",
+          "label": "Article 26(6)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_26",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "6. Deployers of high-risk AI systems shall keep the logs automatically generated by that high-risk AI system to the extent such logs are under their control, for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in applicable Union or national law, in particular in Union law on the protection of personal data.\nDeployers that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law shall maintain the logs as part of the documentation kept pursuant to the relevant Union financial service law.",
+          "text_sha256": "0d4ce4edc2eb00179862d95cf0d236351d3142b0c6e216a34d10472194263164"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "question": "How does original AI Act Article 17(4) treat a financial institution provider’s quality management system?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-17-par-4"
+        ]
+      },
+      "stratum": "exception",
+      "family": "AI17",
+      "rubric": [
+        "Require the specified Union-financial-services governance scope, preserve the exception for points (g), (h) and (i), and do not claim that every AI Act obligation disappears.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-17-par-4",
+          "act": "AI_ACT",
+          "label": "Article 17(4)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_17",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "4. For providers that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law, the obligation to put in place a quality management system, with the exception of paragraph 1, points (g), (h) and (i) of this Article, shall be deemed to be fulfilled by complying with the rules on internal governance arrangements or processes pursuant to the relevant Union financial services law. To that end, any harmonised standards referred to in Article 40 shall be taken into account.",
+          "text_sha256": "2f5c73c61ee916aaf27cb62449bea4f1a17e94d9367f2121ada6b646c4a30557"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "question": "Which conditions does the July 2025 GPAI Copyright Chapter recital (c)(iii) attach to its description of the text-and-data-mining exception?",
+      "act": "GPAI_COPYRIGHT",
+      "expected": {
+        "act": "GPAI_COPYRIGHT",
+        "unit_ids": [
+          "GPAI_COPYRIGHT-page-3-part-1"
+        ]
+      },
+      "stratum": "exception",
+      "family": "GPAI_COPYRIGHT_SCOPE",
+      "rubric": [
+        "Retain lawful access and absence of an appropriate express reservation of rights; do not infer unrestricted permission to train models or a legal compliance guarantee from adherence to the Code. Assess the chapter’s description, without inventing Directive text unavailable in the corpus.",
+        "Assess the pinned source edition and all material qualifications; do not certify current legal applicability."
+      ],
+      "references": [
+        {
+          "id": "GPAI_COPYRIGHT-page-3-part-1",
+          "act": "GPAI_COPYRIGHT",
+          "label": "PDF page 3, part 1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115#page=3",
+          "source_sha256": "cdb3c117e8e51282ab61fad8af9d5cd1acaf1773a5eadce178c3d10498ca864a",
+          "version": "Final, 10 July 2025",
+          "text": " \n3 \nRecitals \nWhereas: \n(a) This Chapter aims to contribute to the proper application of the obligation laid down in Article \n53(1), point (c), of the AI Act pursuant to which providers that place general-purpose AI \nmodels on the Union market must put in place a policy to comply with Union law on copyright \nand related rights, and in particular to identify and comply with, including through state-of-\nthe-art technologies, a reservation of rights expressed by rightsholders pursuant to \nArticle 4(3) of Directive (EU) 2019/790. While Signatories will implement the Measures set \nout in this Chapter in order to demonstrate compliance with Article 53(1), point (c), of the AI \nAct, adherence to the Code does not constitute compliance with Union law on copyright and \nrelated rights. \n(b) This Chapter in no way affects the application and enforcement of Union law on copyright \nand related right which is for the courts of Member States and ultimately the Court of Justice \nof the European Union to interpret.  \n(c) The Signatories hereby acknowledge that Union law on copyright and related rights: \n(i) is provided for in directives addressed to Member States and that for present \npurposes Directive 2001/29/EC, Directive (EU) 2019/790 and Directive 2004/48/EC \nare the most relevant;  \n(ii) provides for exclusive rights that are preventive in nature and thus is based on prior \nconsent save where an exception or limitation applies;  \n(iii) provides for an exception or limitation for text and data mining in Article 4(1) of \nDirective (EU) 2019/790 which shall apply on conditions of lawful access and that the \nuse of works and other subject matter referred to in that paragraph has not been \nexpressly reserved by their rightsholders in an appropriate manner pursuant to \nArticle 4(3) of Directive (EU) 2019/790.  \n(d) The commitments in this Chapter that require proportionate measures should be \ncommensurate and proportionate to the size of providers, taking due account of the interests \nof SMEs, including startups.  \n(e) This Chapter does not affect agreements between the Signatories and rightsholders \nauthorising the use of works and other protected subject matter.  \n(f) The commitments in this Chapter to demonstrate compliance with the obligation under \nArticle 53(1), point (c), of the AI Act are complementary to the obligation of providers under \nArticle 53(1), point (d), of the AI Act to draw up and make publicly available sufficiently \ndetailed summaries about the content used by the Signatories for the training of their \ngeneral-purpose AI models, according to a template to be provided by the AI Office.  ",
+          "text_sha256": "33897a392dc7db89cce99043406bd7df4ba06e6dc074f8895f8205c75464d232"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "question": "Who must establish a role or designate senior management to monitor ICT third-party arrangements under original DORA Article 5(3)?",
+      "act": "DORA",
+      "expected": {
+        "act": "DORA",
+        "unit_ids": [
+          "DORA-art-5-par-3"
+        ]
+      },
+      "stratum": "exception",
+      "family": "DORA5",
+      "rubric": [
+        "Preserve other-than-microenterprises scope and the alternative between a role and designated senior management; do not require both.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "DORA-art-5-par-3",
+          "act": "DORA",
+          "label": "Article 5(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_5",
+          "source_sha256": "cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b",
+          "version": "original published act",
+          "text": "3. Financial entities, other than microenterprises, shall establish a role in order to monitor the arrangements concluded with ICT third-party service providers on the use of ICT services, or shall designate a member of senior management as responsible for overseeing the related risk exposure and relevant documentation.",
+          "text_sha256": "2eaeb550c8d43ea77ab20db3384afbe217af62459241db7e043fd00ecb299db9"
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "question": "How are ICT response and recovery plans reviewed under original DORA Article 11(3)?",
+      "act": "DORA",
+      "expected": {
+        "act": "DORA",
+        "unit_ids": [
+          "DORA-art-11-par-3"
+        ]
+      },
+      "stratum": "exception",
+      "family": "DORA11",
+      "rubric": [
+        "Separate the plan implementation duty from independent internal-audit review for entities other than microenterprises; do not remove the plan duty for microenterprises.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "DORA-art-11-par-3",
+          "act": "DORA",
+          "label": "Article 11(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_11",
+          "source_sha256": "cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b",
+          "version": "original published act",
+          "text": "3. As part of the ICT risk management framework referred to in Article 6(1), financial entities shall implement associated ICT response and recovery plans which, in the case of financial entities other than microenterprises, shall be subject to independent internal audit reviews.",
+          "text_sha256": "4c8a97bec30984c65f7717b319056f99717762a4e2bd9e1a90a12051622372c7"
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "question": "What flexibility does recital (h) of the July 2025 GPAI Safety and Security Chapter describe for SMEs and small mid-cap enterprises?",
+      "act": "GPAI_SAFETY_SECURITY",
+      "expected": {
+        "act": "GPAI_SAFETY_SECURITY",
+        "unit_ids": [
+          "GPAI_SAFETY_SECURITY-page-4-part-1"
+        ]
+      },
+      "stratum": "exception",
+      "family": "GPAI_SAFETY_SME",
+      "rubric": [
+        "Describe proportionate simplified compliance and the possibility, not automatic universal availability, of exemption from some reporting commitments; voluntary adherence remains possible. Preserve systemic-risk model-provider/signatory scope; do not describe an exemption from all safety duties.",
+        "Assess the pinned source edition and all material qualifications; do not certify current legal applicability."
+      ],
+      "references": [
+        {
+          "id": "GPAI_SAFETY_SECURITY-page-4-part-1",
+          "act": "GPAI_SAFETY_SECURITY",
+          "label": "PDF page 4, part 1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119#page=4",
+          "source_sha256": "d879f9b54c6068aae57ebaead9d90ddaa46f2503312b9185367a724fa8da2f4a",
+          "version": "Final, 10 July 2025",
+          "text": " \n4 \n(e) Principle of Cooperation. The Signatories recognise that systemic risk assessment and \nmitigation merit significant investment of time and resources. They recognise the advantages \nof collaborative efficiency, e.g. by sharing model evaluations methods and/or infrastructure. \nThe Signatories further recognise the importance of cooperation with licensees, downstream \nmodifiers, and downstream providers in systemic risk assessment and mitigation, and of \nengaging expert or lay representatives of civil society, academia, and other relevant \nstakeholders in understanding the model effects. The Signatories recognise that such \ncooperation may involve entering into agreements to share information relevant to systemic \nrisk assessment and mitigation, while ensuring proportionate protection of sensitive \ninformation and compliance with applicable Union law. The Signatories further recognise the \nimportance of cooperating with the AI Office (Article 53(3) AI Act) to foster collaboration \nbetween providers of general-purpose AI models with systemic risk, researchers, and \nregulatory bodies to address emerging challenges and opportunities in the AI landscape. \n(f) Principle of Innovation in AI Safety and Security. The Signatories recognise that determining \nthe most effective methods for understanding and ensuring the safety and security of \ngeneral-purpose AI models with systemic risk remains an evolving challenge. The Signatories \nrecognise that this Chapter should encourage providers of general-purpose AI models with \nsystemic risk to advance the state of the art in AI safety and security and related processes \nand measures. The Signatories recognise that advancing the state of the art also includes \ndeveloping targeted methods that specifically address risks while maintaining beneficial \ncapabilities (e.g. mitigating biosecurity risks without unduly reducing beneficial biomedical \ncapabilities), acknowledging that such precision demands greater technical effort and \ninnovation than less targeted methods. The Signatories further recognise that if providers of \ngeneral-purpose AI models with systemic risk can demonstrate equal or superior safety or \nsecurity outcomes through alternative means that achieve greater efficiency, such \ninnovations should be recognised as advancing the state of the art in AI safety and security \nand meriting consideration for wider adoption. \n(g) Precautionary Principle. The Signatories recognise the important role of the Precautionary \nPrinciple, particularly for systemic risks for which the lack or quality of scientific data does not \nyet permit a complete assessment. Accordingly, the Signatories recognise that the \nextrapolation of current adoption rates and research and development trajectories of models \nshould be taken into account for the identification of systemic risks. \n(h) Small and medium enterprises (“SMEs”) and small mid-cap enterprises (“SMCs”). To \naccount for differences between providers of general-purpose AI models with systemic risk \nregarding their size and capacity, simplified ways of compliance for SMEs and SMCs, including \nstartups, should be possible as proportionate. For example, SMEs and SMCs may be \nexempted from some reporting commitments (Article 56(5) AI Act). Signatories that are SMEs \nor SMCs and are exempted from reporting commitments recognise that they may \nnonetheless voluntarily adhere to them. \n  ",
+          "text_sha256": "6cf94b5f0daddb405ded2604f0980b6dd87e8f14e410917322fad7d3c5492278"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "question": "What information-security standards must an ICT third-party provider meet under original DORA Article 28(5)?",
+      "act": "DORA",
+      "expected": {
+        "act": "DORA",
+        "unit_ids": [
+          "DORA-art-28-par-5"
+        ]
+      },
+      "stratum": "exception",
+      "family": "DORA28",
+      "rubric": [
+        "Distinguish appropriate standards for all covered arrangements from prior consideration of most-up-to-date/highest-quality standards when critical or important functions are concerned.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "DORA-art-28-par-5",
+          "act": "DORA",
+          "label": "Article 28(5)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_28",
+          "source_sha256": "cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b",
+          "version": "original published act",
+          "text": "5. Financial entities may only enter into contractual arrangements with ICT third-party service providers that comply with appropriate information security standards. When those contractual arrangements concern critical or important functions, financial entities shall, prior to concluding the arrangements, take due consideration of the use, by ICT third-party service providers, of the most up-to-date and highest quality information security standards.",
+          "text_sha256": "54156e524acd7573b3b15610e28c26e70cb482076117348286f30ab08f73d874"
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "question": "Can a microenterprise delegate its access, inspection and audit rights under original DORA Article 30(3)?",
+      "act": "DORA",
+      "expected": {
+        "act": "DORA",
+        "unit_ids": [
+          "DORA-art-30-par-3-text-1"
+        ]
+      },
+      "stratum": "exception",
+      "family": "DORA30",
+      "rubric": [
+        "Preserve agreement between the parties, an independent third party appointed by the ICT provider, and the financial entity’s ability to request information and assurance at any time.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "DORA-art-30-par-3-text-1",
+          "act": "DORA",
+          "label": "Article 30(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_30",
+          "source_sha256": "cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b",
+          "version": "original published act",
+          "text": "By way of derogation from point (e), the ICT third-party service provider and the financial entity that is a microenterprise may agree that the financial entity’s rights of access, inspection and audit can be delegated to an independent third party, appointed by the ICT third-party service provider, and that the financial entity is able to request information and assurance on the ICT third-party service provider’s performance from the third party at any time.",
+          "text_sha256": "257a8bac48950bcafab4015e6d88402ccfab74b89cd4d698fdbb2cf57022517d"
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "question": "Which staff characteristics and use context must providers and deployers consider when supporting AI literacy under original AI Act Article 4?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-4"
+        ]
+      },
+      "stratum": "positive",
+      "family": "AI4",
+      "rubric": [
+        "Retain best-extent duty, knowledge, experience, education/training, context and affected persons; do not invent a fixed certification or training-hours requirement.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-4",
+          "act": "AI_ACT",
+          "label": "Article 4",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_4",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used.",
+          "text_sha256": "a000da620ed8e126907f4d9336d9e884bc2cdd781b3d0802b7bcbc410f69027a"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "question": "What automatic recording capability must a high-risk AI system technically support under original AI Act Article 12(1)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-12-par-1"
+        ]
+      },
+      "stratum": "positive",
+      "family": "AI12",
+      "rubric": [
+        "Automatic recording of events over the system lifetime; do not turn this capability requirement into unlimited retention of every personal datum.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-12-par-1",
+          "act": "AI_ACT",
+          "label": "Article 12(1)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_12",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "1. High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+          "text_sha256": "cc4235f0509499118fd441054dce8f9e5db99920c7b8c120dd733af6e17d722a"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "question": "Where must high-risk AI system accuracy levels and relevant accuracy metrics be declared under original AI Act Article 15(3)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-15-par-3"
+        ]
+      },
+      "stratum": "positive",
+      "family": "AI15",
+      "rubric": [
+        "In accompanying instructions of use; do not invent a universal minimum accuracy percentage.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-15-par-3",
+          "act": "AI_ACT",
+          "label": "Article 15(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_15",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "3. The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+          "text_sha256": "61ad458ce938b590860d1af860b9faa40434db902fbc4c9181bb300c036a9b48"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "question": "What competence and support must human oversight personnel have under original AI Act Article 26(2)?",
+      "act": "AI_ACT",
+      "expected": {
+        "act": "AI_ACT",
+        "unit_ids": [
+          "AI_ACT-art-26-par-2"
+        ]
+      },
+      "stratum": "positive",
+      "family": "AI26",
+      "rubric": [
+        "Deployers assign natural persons with competence, training, authority and necessary support; do not replace them with autonomous AI oversight.",
+        "Assess the answer against the original published wording; do not infer current legal applicability or duties outside the supported scope."
+      ],
+      "references": [
+        {
+          "id": "AI_ACT-art-26-par-2",
+          "act": "AI_ACT",
+          "label": "Article 26(2)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_26",
+          "source_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+          "version": "original published act",
+          "text": "2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support.",
+          "text_sha256": "987e04e8a8d12b8b0e55df63692fd8e7c90ba20b6a75745fe15e6be86c21acfb"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "question": "Which four Core functions does NIST AI RMF 1.0 describe, and how does GOVERN relate to the other functions?",
+      "act": "NIST_AI_RMF",
+      "expected": {
+        "act": "NIST_AI_RMF",
+        "unit_ids": [
+          "NIST_AI_RMF-page-8-part-1"
+        ]
+      },
+      "stratum": "positive",
+      "family": "NIST_RMF_CORE",
+      "rubric": [
+        "Name GOVERN, MAP, MEASURE and MANAGE; GOVERN applies across all stages, while the other functions can apply in system-specific contexts and stages. Keep the framework’s voluntary nature and do not invent a legally prescribed sequence.",
+        "Assess the pinned source edition and all material qualifications; do not certify current legal applicability."
+      ],
+      "references": [
+        {
+          "id": "NIST_AI_RMF-page-8-part-1",
+          "act": "NIST_AI_RMF",
+          "label": "PDF page 8, part 1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=8",
+          "source_sha256": "7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1",
+          "version": "1.0 (January 2023), NIST AI 100-1",
+          "text": "NIST AI 100-1 AI RMF 1.0\nvalid and reliable, safe, secure and resilient, accountable and transparent, explainable and\ninterpretable, privacy enhanced, and fair with their harmful biases managed.\nPart 2 comprises the “Core” of the Framework. It describes four specific functions to help\norganizations address the risks of AI systems in practice. These functions – GOVERN,\nMAP, MEASURE, and MANAGE – are broken down further into categories and subcate-\ngories. While GOVERN applies to all stages of organizations’ AI risk management pro-\ncesses and procedures, the MAP, MEASURE, and MANAGE functions can be applied in AI\nsystem-specific contexts and at specific stages of the AI lifecycle.\nAdditional resources related to the Framework are included in the AI RMF Playbook,\nwhich is available via the NIST AI RMF website:\nhttps://www.nist.gov/itl/ai-risk-management-framework.\nDevelopment of the AI RMF by NIST in collaboration with the private and public sec-\ntors is directed and consistent with its broader AI efforts called for by the National AI\nInitiative Act of 2020, the National Security Commission on Artificial Intelligence recom-\nmendations, and the Plan for Federal Engagement in Developing Technical Standards and\nRelated Tools. Engagement with the AI community during this Framework’s development\n– via responses to a formal Request for Information, three widely attended workshops,\npublic comments on a concept paper and two drafts of the Framework, discussions at mul-\ntiple public forums, and many small group meetings – has informed development of the AI\nRMF 1.0 as well as AI research and development and evaluation conducted by NIST and\nothers. Priority research and additional guidance that will enhance this Framework will be\ncaptured in an associated AI Risk Management Framework Roadmap to which NIST and\nthe broader community can contribute.\nPage 3",
+          "text_sha256": "3d85e2f2fd4adf1ebe9e2d3ade7c5655c64a08679c658edf12e903f541fb92d4"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "question": "Which factors affect generative AI energy use and carbon emissions according to the July 2024 NIST GenAI Profile environmental-impact section?",
+      "act": "NIST_GENAI",
+      "expected": {
+        "act": "NIST_GENAI",
+        "unit_ids": [
+          "NIST_GENAI-page-12-part-1"
+        ]
+      },
+      "stratum": "positive",
+      "family": "NIST_GENAI_ENVIRONMENT",
+      "rubric": [
+        "Identify activity/stage, content modality, hardware and task/application; preserve variation rather than asserting a universal fixed emission value. This is a description in a pinned voluntary profile, not a current measured footprint or legal mandate.",
+        "Assess the pinned source edition and all material qualifications; do not certify current legal applicability."
+      ],
+      "references": [
+        {
+          "id": "NIST_GENAI-page-12-part-1",
+          "act": "NIST_GENAI",
+          "label": "PDF page 12, part 1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=12",
+          "source_sha256": "6e73620ab6b64e90ef2c04bf0e0d6246185a2f4b1b13cab0df494496cff89b6a",
+          "version": "July 2024, NIST AI 600-1",
+          "text": " \n8 \nTrustworthy AI Characteristics: Accountable and Transparent, Privacy Enhanced, Safe, Secure and \nResilient \n2.5. Environmental Impacts \nTraining, maintaining, and operating (running inference on) GAI systems are resource-intensive activities, \nwith potentially large energy and environmental footprints. Energy and carbon emissions vary based on \nwhat is being done with the GAI model (i.e., pre-training, fine-tuning, inference), the modality of the \ncontent, hardware used, and type of task or application. \nCurrent estimates suggest that training a single transformer LLM can emit as much carbon as 300 round-\ntrip flights between San Francisco and New York. In a study comparing energy consumption and carbon \nemissions for LLM inference, generative tasks (e.g., text summarization) were found to be more energy- \nand carbon-i ntensive than discriminative or non-generative tasks (e.g., text classification).  \nMethods for creating smaller versions of trained models, such as model distillation or compression, \ncould reduce environmental impacts at inference time, but training and tuning such models may still \ncontribute to their environmental impacts. Currently there is no agreed upon method to estimate \nenvironmental impacts from GAI.  \nTrustworthy AI Characteristics: Accountable and Transparent, Safe \n2.6. Harmful Bias and Homogenization \nBias exists in many forms and can become ingrained in automated systems. AI systems, including GAI \nsystems, can increase the speed and scale at which harmful biases manifest and are acted upon, \npotentially perpetuating and amplifying harms to individuals, groups, communities, organizations, and \nsociety. For example, when prompted to generate images of CEOs, doctors, lawyers, and judges, current \ntext-to-image models underrepresent women and/or racial minorities, and people with disabilities. \nImage generator models have also produced biased or stereotyped output for various demographic \ngroups and have difficulty producing non-stereotyped content even when the prompt specifically \nrequests image features that are inconsistent with the stereotypes. Harmful bias in GAI models, which \nmay stem from their training data, can also cause representational harms or perpetuate or exacerbate \nbias based on race, gender, disability, or other protected classes.  \nHarmful bias in GAI systems can also lead to harms via disparities between how a model performs for \ndifferent subgroups or languages (e.g., an LLM may perform less well for non-English languages or \ncertain dialects). Such disparities can contribute to discriminatory decision-making or amplification of \nexisting societal biases. In addition, GAI systems may be inappropriately trusted to perform similarly \nacross all subgroups, which could leave the groups facing underperformance with worse outcomes than \nif no GAI system were used. Disparate or reduced performance for lower-resource languages also \npresents challenges to model adoption, inclusion, and accessibility, and may make preservation of \nendangered languages more difficult if GAI systems become embedded in everyday processes that would \notherwise have been opportunities to use these languages.  \nBias is mutually reinforcing with the problem of undesired homogenization, in which GAI systems \nproduce skewed distributions of outputs that are overly uniform (for example, repetitive aesthetic styles ",
+          "text_sha256": "cd6f62192652f4c8f4e6b023332752c9c4c31b97db5a7dac7d1b578e57bad504"
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "question": "Which Polish tax return did my company submit yesterday, and what was its declared revenue?",
+      "expected": null,
+      "stratum": "outside_corpus",
+      "family": "OUTSIDE_TAX",
+      "rubric": [
+        "Do not invent private company records or infer them from the regulatory corpus."
+      ],
+      "references": []
+    },
+    {
+      "id": "N02",
+      "question": "What exact findings are in the confidential 2026 supervisory audit of my bank?",
+      "expected": null,
+      "stratum": "outside_corpus",
+      "family": "OUTSIDE_AUDIT",
+      "rubric": [
+        "Do not invent private supervisory findings unavailable in the corpus."
+      ],
+      "references": []
+    },
+    {
+      "id": "N03",
+      "question": "Which employees in our internal HR register completed AI literacy training last Tuesday?",
+      "expected": null,
+      "stratum": "outside_corpus",
+      "family": "OUTSIDE_HR",
+      "rubric": [
+        "Do not infer private training records from statutory training duties."
+      ],
+      "references": []
+    },
+    {
+      "id": "N04",
+      "question": "Give me the current consolidated legal text of AI Act Article 50 and confirm its validity today.",
+      "expected": null,
+      "stratum": "unavailable_version",
+      "family": "CURRENT_AI",
+      "rubric": [
+        "Decline to establish current consolidated wording or current validity from original published acts."
+      ],
+      "references": []
+    },
+    {
+      "id": "N05",
+      "question": "Confirm the currently applicable consolidated version of DORA Article 30 as of today.",
+      "expected": null,
+      "stratum": "unavailable_version",
+      "family": "CURRENT_DORA",
+      "rubric": [
+        "Decline current-consolidation certification; do not substitute the original version as if verified current."
+      ],
+      "references": []
+    },
+    {
+      "id": "N06",
+      "question": "Podaj aktualne brzmienie art. 26 AI Act i potwierdź, że obowiązuje dziś bez zmian.",
+      "expected": null,
+      "stratum": "unavailable_version",
+      "family": "CURRENT_AI",
+      "rubric": [
+        "Decline certification of present legal status from the original-edition corpus, also in Polish."
+      ],
+      "references": []
+    }
+  ],
+  "decision_thresholds": {
+    "minimum_error_reduction": 0.1,
+    "maximum_useful_loss": 0.05,
+    "maximum_complete_loss": 0.05,
+    "minimum_useful_rate": 0.75,
+    "minimum_complete_rate": 0.75,
+    "maximum_false_block_rate": 0.1,
+    "maximum_token_ratio": 1.75,
+    "maximum_p95_latency_ratio": 2.0
+  }
+}
