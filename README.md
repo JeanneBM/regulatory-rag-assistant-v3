@@ -1,30 +1,58 @@
 # Regulatory RAG Assistant v3
 
-**v3 continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2) and targets one failure:
-an answer that cites the right source and still leaves out the exception.**
-The code base is v2's, imported unchanged in the first commit; v3 adds exception links,
-retrieval of linked exceptions, an exception-aware answer step and a completeness check.
-**Full Azure v3 acceptance passed on 11 December 2026** at commit `3fb3f66`:
-38 CLI cases plus deployed-web smoke, zero technical errors and four correct control
-abstentions. With exception linking on, expected exceptions were retrieved in 8/8,
-cited in the answer in 4/8, and cited or displayed with source text in 8/8.
-**This is technical/citation acceptance, not independent semantic fidelity validation.**
-A targeted source comparison still finds scope and modality concerns.
-[Result and limitations](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
-[Derived metrics and original-file checksums](evidence/model-runs/2026-12-11/azure-acceptance-summary.json).
-[Full anonymized answers, quotations and rejections](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/).
+A research assistant that answers questions about the EU AI Act, DORA, NIST AI
+frameworks and the GPAI Code, with each statement shown next to its source quotation.
+v3 adds exceptions from other provisions and shows the reader when an answer leaves one out.
 
-Earlier local GPT-4.1 runs on 10 December failed full acceptance and then improved on
-focused development cases. Their original outputs and analyses remain retained;
-they are not pooled with the Azure GPT-4.1-mini result. The narrow recorded-condition
-guard does not establish general condition coverage. Human fidelity review remains open.
-Historical model-backed results
-further below are v2's unless explicitly labelled v3.
-The tool remains research support, not a production-readiness or compliance assessment.
+## What happened in the Azure test
 
-Imports the EU AI Act, DORA, NIST AI RMF 1.0, the NIST Generative AI Profile and the three chapters of the EU GPAI Code of Practice from official sources. Generates cited answers with Azure OpenAI. The repository includes a CLI and a FastAPI web UI. The Azure deployment configuration uses Container Apps for the API, UI and weekly import job, and Azure AI Search for hybrid retrieval.
+**The full Azure test passed on 11 December 2026: 38 test cases and a web API check,
+with no technical errors. Answers still need source review.**
 
-## What v3 adds: exceptions in other provisions
+| What we checked | Observed result |
+| --- | --- |
+| Did the pilot and guidance answers cite the expected source? | **18/18** |
+| Did the assistant refuse the four control questions? | **4/4** |
+| Did exception linking bring the expected exception into the model's evidence? | **8/8**, compared with **2/8** when linking was off |
+| Did the generated answer itself cite the expected exception? | **4/8**, compared with **1/8** when linking was off |
+| Could the reader see the exception, either in the answer or in the source-text panel? | **8/8** in both arms |
+| Did the deployed web app return an answer with citations and the exception check? | **Yes** |
+
+The 38 cases include the same eight exception questions tested with linking on
+and off, plus 10 pilot and 12 guidance cases. The warning panel remains active in
+both arms.
+
+**What worked:** linking put all eight expected exceptions in front of the model.
+The app also exposed uncited exceptions to the reader instead of silently hiding them.
+
+**What still needs work:** four of those eight answers did not cite the expected
+exception themselves. Some shown statements still have scope or wording concerns,
+and the verifier sometimes rejects statements for questionable reasons.
+Passing this test does not mean every answer is complete or correct.
+
+### Example from the saved run
+
+**Question:** What technical documentation must providers of general-purpose AI
+models prepare for the AI Office and downstream providers?
+
+**Observed answer, summarized:** the assistant cited the documentation duties in
+AI Act Article 53(1)(a) and (b), then included the Article 53(2) exception for
+qualifying free and open-source models and kept the counter-exception for models
+with systemic risks. The same answer also contained a separate Article 54(6)
+statement whose scope needs review.
+
+[Read the saved answers and source quotations](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.md) ·
+[Result analysis and remaining issues](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
+[All anonymized test outputs](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/)
+
+Built with Python, FastAPI, Azure OpenAI and Azure AI Search, with Bicep deployment
+configuration. Continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).
+Research support; independent human fidelity review remains open.
+
+<details>
+<summary>How exception linking works and earlier development results</summary>
+
+### What v3 adds: exceptions in other provisions
 
 **The problem.** v2 checks each statement against its own quotation. A statement can be
 fully supported and the answer still mislead, because the exception sits in another
@@ -75,10 +103,12 @@ all eight do. Details: [evidence/v3-exception-links-2026-12-09.md](evidence/v3-e
 The first model-backed run is recorded in the [10 December analysis](evidence/v3-model-run-2026-12-10.md).
 It failed acceptance. The [retained focused runs](evidence/model-runs/README.md) confirm
 that the length errors and recorded keyword rejections no longer occur on those four
-cases. They do not replace the full acceptance result.
+cases. These historical focused runs are separate from the full Azure acceptance reported above.
 The [Azure test runbook](docs/azure-v3-test-runbook.md) covers the full suite.
 The [10 December coverage regression checks](evidence/v3-exception-coverage-2026-12-10.md)
 cover counter-exception warnings, partial citations and abstention-safe acceptance criteria.
+
+</details>
 
 ## Web interface
 
@@ -112,23 +142,11 @@ Without model configuration, the local application returns excerpts only.
 
 ## Project status
 
-**v3** (11 December 2026): full Azure acceptance passed on the clean deployed
-commit `3fb3f66`, with Azure AI Search and the operator-configured GPT-4.1-mini.
-Pilot citations were 8/8 with 2/2 abstentions; guidance citations 10/10 with 2/2
-abstentions. Linking-on retrieved all eight expected exceptions; four were cited
-in the answer and all eight were cited or displayed with source text. The web
-smoke also passed. The [derived run summary and original-file hashes](evidence/model-runs/2026-12-11/azure-acceptance-summary.json)
-are retained here; the original ZIP is preserved separately and its checksum verification passed.
-See [full results, usage and semantic concerns](evidence/v3-azure-acceptance-result-2026-12-11.md).
+The latest v3 result is shown above. The dedicated Azure lab was removed after
+the test. Saved outputs can be reviewed without redeploying or making model calls.
 
-The dedicated lab was removed according to the operator's cleanup transcript;
-final billed cost remains unverified. Independent human fidelity review remains
-open. Citation coverage and visible warning text do not prove complete answers.
-Earlier failed local runs and focused follow-ups remain historical evidence.
-
-For a new deployment or changed application revision, follow the
-[Azure test runbook](docs/azure-v3-test-runbook.md). Reuse retained results for
-offline review before spending tokens on another run.
+<details>
+<summary>Earlier v2 results and historical validation</summary>
 
 **v2 results (inherited; not re-run with v3):**
 
@@ -147,6 +165,8 @@ offline review before spending tokens on another run.
 The [final pilot review](evidence/eval-20261113T130444Z-review.md) records two important outcomes: verification rejected an unsupported exception in A02 and accepted an overgeneralised claim about DORA's simplified framework in D02. Claim support still requires manual review.
 
 The official-source import covered 113/113 AI Act and 64/64 DORA articles across 1,478 citable units, as recorded in the [pre-deployment report](evidence/azure-stack-validation-2026-11-12.md). V2 builds on the [v1 pilot](https://github.com/JeanneBM/regulatory-rag-assistant/blob/main/evidence/regulatory-rag-validation-2026-11-09.md) with point-level quotations and claim-support verification. The tool supports research. It does not give legal advice or assess compliance.
+
+</details>
 
 ## Retrieval quality gate and prompt-injection guard
 
