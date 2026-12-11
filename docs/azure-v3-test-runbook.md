@@ -31,8 +31,10 @@ citation and abstention criteria, not a semantic fidelity score.
 
 ## Full Azure path
 
-Requirements: Python 3.11+, Azure CLI, Azure Developer CLI, an authenticated account
-with deployment/RBAC rights and access to the data plane. Use a **dedicated lab azd
+Requirements: Python 3.11+, Azure CLI, Azure Developer CLI **1.24.3 or newer**
+(`azd version`; older versions silently drop build arguments for remote builds, so
+the image would not carry the commit and preflight would stop), an authenticated
+account with deployment/RBAC rights and access to the data plane. Use a **dedicated lab azd
 environment and resource group**. The template creates its own OpenAI, Search,
 Storage, Registry and Container Apps resources; it does not reuse the shared
 `rg-ai-rag-joanna` or `rg-foundry-story-coder` resources.
@@ -91,8 +93,11 @@ the command writes its own provenance. Use `--output <new-empty-directory>` only
 when a specific path is needed. Existing evidence and ZIPs are never overwritten.
 
 `--azure-live` requires `--azd-env` and the web smoke. It prefers azd's application
-settings over old terminal exports such as `REGRAG_BACKEND=local`. Before the paid
-suite, it checks:
+settings over old terminal exports such as `REGRAG_BACKEND=local`. Application
+settings that azd does not provide (for example `AZURE_OPENAI_API_KEY` or
+`REGRAG_TOP_K` left over from a local run) are removed from the test process and
+their names printed; the lab accepts Entra ID only, so a leftover key would fail
+every model call. `REGRAG_LOCAL_DIR` is kept. Before the paid suite, it checks:
 
 1. Azure Search, strict model verification and a clean source checkout.
 2. The latest import execution succeeds; an older successful execution cannot

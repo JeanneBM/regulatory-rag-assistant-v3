@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 local = ["scikit-learn>=1.5,<2"]
-dev = ["scikit-learn>=1.5,<2", "pytest>=9.2,<10", "httpx>=0.27,<1", "ruff>=0.8,<1", "pip-audit>=2.7,<3"]
+dev = ["scikit-learn>=1.5,<2", "pytest>=9.2,<10", "httpx>=0.27,<1", "ruff>=0.8,<1", "pip-audit>=2.7,<3", "pyyaml>=6,<7"]
 
 [project.scripts]
 regrag = "regrag.cli:main"

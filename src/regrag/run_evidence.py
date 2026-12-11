@@ -2,9 +2,19 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+
+
+def executable(name: str) -> str:
+    """Full path of a command-line tool, honouring Windows PATHEXT.
+
+    On Windows the Azure CLI is `az.cmd`; `subprocess.run(["az", ...])` only looks
+    for `az.exe` and fails. `shutil.which` finds the `.cmd` wrapper.
+    """
+    return shutil.which(name) or name
 
 
 def write_json(path: Path, value) -> None:

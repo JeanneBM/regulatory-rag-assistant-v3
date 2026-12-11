@@ -151,6 +151,9 @@ module rbac 'modules/rbac.bicep' = {
   }
 }
 
+// Shared by the app settings and the azd output, so the acceptance CLI uses the same API version.
+var openAiApiVersion = '2024-10-21'
+
 module existingImages 'modules/existing-images.bicep' = {
   scope: rg
   name: 'existing-images'
@@ -181,7 +184,7 @@ module apps 'modules/apps.bicep' = {
     settings: {
       REGRAG_BACKEND: 'azure'
       AZURE_OPENAI_ENDPOINT: openAi.outputs.endpoint
-      AZURE_OPENAI_API_VERSION: '2024-10-21'
+      AZURE_OPENAI_API_VERSION: openAiApiVersion
       AZURE_OPENAI_CHAT_DEPLOYMENT: 'chat'
       AZURE_OPENAI_VERIFIER_DEPLOYMENT: 'chat'
       AZURE_OPENAI_EMBEDDING_DEPLOYMENT: 'embedding'
@@ -212,6 +215,7 @@ output AZURE_TENANT_ID string = tenant().tenantId
 output AZURE_RESOURCE_GROUP string = rg.name
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = registry.outputs.loginServer
 output AZURE_OPENAI_ENDPOINT string = openAi.outputs.endpoint
+output AZURE_OPENAI_API_VERSION string = openAiApiVersion
 output AZURE_OPENAI_CHAT_DEPLOYMENT string = 'chat'
 output AZURE_OPENAI_VERIFIER_DEPLOYMENT string = 'chat'
 output REGRAG_VERIFY_CLAIMS string = 'true'

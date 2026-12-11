@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "acceptance" and args.azd_env:
             from regrag.acceptance import load_azd_env
-            load_azd_env(prefer_azd=args.azure_live)
+            load_azd_env(prefer_azd=args.azure_live, log=lambda m: print(m, file=sys.stderr, flush=True))
         if args.command == "acceptance":
             if args.azure_live and (not args.azd_env or args.no_web):
                 raise ValueError("--azure-live requires --azd-env and the web smoke (omit --no-web)")

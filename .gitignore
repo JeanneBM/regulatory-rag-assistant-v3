@@ -1,5 +1,9 @@
 .venv/
 .env
+# Exports such as `azd env get-values > .env.azure` (see README) must not make the
+# checkout dirty: `regrag acceptance --azure-live` refuses a dirty checkout.
+.env.*
+!.env.example
 .azure/
 __pycache__/
 .pytest_cache/
