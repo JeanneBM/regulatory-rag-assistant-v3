@@ -1,0 +1,81 @@
+{
+  "application_commit": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e",
+  "backend": "azure-ai-search-hybrid",
+  "models": {
+    "chat": "chat",
+    "verifier": "chat"
+  },
+  "runtime": {
+    "search_endpoint": "https://search.example.invalid",
+    "search_alias": "regrag",
+    "openai_endpoint": "https://model.example.invalid/",
+    "embedding": "embedding",
+    "embedding_dimensions": 1536,
+    "top_k": 8,
+    "semantic_ranker": true,
+    "min_reranker_score": 1.2
+  },
+  "generation": true,
+  "verification": "model",
+  "claim_policy": "strict",
+  "max_linked_exceptions": 4,
+  "acts": {
+    "AI_ACT": {
+      "celex": "32024R1689",
+      "title": "Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689",
+      "source_type": "eu_regulation",
+      "version": "original published act"
+    },
+    "DORA": {
+      "celex": "32022R2554",
+      "title": "Regulation (EU) 2022/2554 on digital operational resilience for the financial sector",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554",
+      "source_type": "eu_regulation",
+      "version": "original published act"
+    },
+    "NIST_AI_RMF": {
+      "celex": "",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "source_type": "voluntary_framework",
+      "version": "1.0 (January 2023), NIST AI 100-1"
+    },
+    "NIST_GENAI": {
+      "celex": "",
+      "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+      "source_type": "voluntary_framework",
+      "version": "July 2024, NIST AI 600-1"
+    },
+    "GPAI_TRANSPARENCY": {
+      "celex": "",
+      "title": "General-Purpose AI Code of Practice: Transparency",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120",
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025"
+    },
+    "GPAI_COPYRIGHT": {
+      "celex": "",
+      "title": "General-Purpose AI Code of Practice: Copyright",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115",
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025"
+    },
+    "GPAI_SAFETY_SECURITY": {
+      "celex": "",
+      "title": "General-Purpose AI Code of Practice: Safety and Security",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118119",
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025"
+    }
+  },
+  "corpus": {
+    "corpus_sha256": "732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87",
+    "fetched_at": "2026-12-11T15:35:39.615399+00:00",
+    "units": 1645,
+    "parser_version": "2",
+    "linker_version": "2"
+  },
+  "disclaimer": "Research support only. Answers quote the original published acts, not consolidated versions. NIST AI RMF is voluntary guidance, not EU law. Answers are not legal advice or a compliance assessment."
+}

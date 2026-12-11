@@ -1,0 +1,455 @@
+{
+  "info": {
+    "utc": "2026-12-11T15:34:58.499836+00:00",
+    "backend": "azure-ai-search-hybrid",
+    "chat": "chat",
+    "verifier": "chat",
+    "max_linked_exceptions": 4,
+    "corpus": "732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87",
+    "source": {
+      "commit": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e",
+      "dirty": false
+    },
+    "azure_live": true,
+    "settings": {
+      "search_endpoint": "https://search.example.invalid",
+      "search_alias": "regrag",
+      "openai_endpoint": "https://model.example.invalid/",
+      "embedding": "embedding",
+      "embedding_dimensions": 1536,
+      "top_k": 8,
+      "semantic_ranker": true,
+      "min_reranker_score": 1.2,
+      "min_lexical_score": 0.05,
+      "claim_policy": "strict",
+      "verify_claims": true
+    },
+    "case_files": {
+      "exceptions.json": "1f365dc2a9a841cf5e7d736fbdffedcaa191e9718c13aa30e676996b818889fb",
+      "pilot.json": "67bf8faac794b3932e826563d7c8042f706f56f0ca3cbe63a7b741a26c1b5768",
+      "ai-guidance.json": "f9ce2dda919a078dfc8186c0e65a8c89bd190d12ea34e0a806164f3a7fc970fa"
+    },
+    "state": "passed"
+  },
+  "criteria": [
+    {
+      "criterion": "Preflight: Strict model verification enabled",
+      "required": true,
+      "passed": true,
+      "detail": "strict"
+    },
+    {
+      "criterion": "Preflight: Azure backend selected",
+      "required": true,
+      "passed": true,
+      "detail": "azure"
+    },
+    {
+      "criterion": "Preflight: Model verification with strict policy",
+      "required": true,
+      "passed": true,
+      "detail": "verify=True, policy=strict"
+    },
+    {
+      "criterion": "Preflight: Clean source checkout with recorded commit",
+      "required": true,
+      "passed": true,
+      "detail": {
+        "commit": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e",
+        "dirty": false
+      }
+    },
+    {
+      "criterion": "Preflight: Deployed web endpoint configured",
+      "required": true,
+      "passed": true,
+      "detail": "https://web.example.invalid"
+    },
+    {
+      "criterion": "Preflight: Deployed image matches CLI commit",
+      "required": true,
+      "passed": true,
+      "detail": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e"
+    },
+    {
+      "criterion": "Preflight: Web uses Azure Search, model verification and strict policy",
+      "required": true,
+      "passed": true,
+      "detail": "azure-ai-search-hybrid"
+    },
+    {
+      "criterion": "Preflight: Web and CLI model deployments match",
+      "required": true,
+      "passed": true,
+      "detail": {
+        "chat": "chat",
+        "verifier": "chat"
+      }
+    },
+    {
+      "criterion": "Preflight: Web and CLI retrieval settings match",
+      "required": true,
+      "passed": true,
+      "detail": {
+        "search_endpoint": "https://search.example.invalid",
+        "search_alias": "regrag",
+        "openai_endpoint": "https://model.example.invalid/",
+        "embedding": "embedding",
+        "embedding_dimensions": 1536,
+        "top_k": 8,
+        "semantic_ranker": true,
+        "min_reranker_score": 1.2
+      }
+    },
+    {
+      "criterion": "Preflight: Web and CLI exception limits match",
+      "required": true,
+      "passed": true,
+      "detail": 4
+    },
+    {
+      "criterion": "Preflight: CLI retriever is Azure Search",
+      "required": true,
+      "passed": true,
+      "detail": "azure-ai-search-hybrid"
+    },
+    {
+      "criterion": "Preflight: Web and CLI corpus snapshots match",
+      "required": true,
+      "passed": true,
+      "detail": "732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87"
+    },
+    {
+      "criterion": "Preflight: AI Act 53(2) linked to 53(1)(a), (b)",
+      "required": true,
+      "passed": true,
+      "detail": "exception_to: ['AI_ACT-art-53-par-1-pt-a', 'AI_ACT-art-53-par-1-pt-b', 'GPAI_TRANSPARENCY-page-1-part-1', 'GPAI_TRANSPARENCY-page-2-part-1']"
+    },
+    {
+      "criterion": "Preflight: GPAI Transparency linked to AI Act 53(2)",
+      "required": true,
+      "passed": true,
+      "detail": "exceptions: ['AI_ACT-art-53-par-2']"
+    },
+    {
+      "criterion": "Preflight: retrieval brings AI Act 53(2) for the 53(1) question",
+      "required": true,
+      "passed": true,
+      "detail": "search 8, linked ['AI_ACT-art-53-par-2', 'AI_ACT-art-54-par-6']"
+    },
+    {
+      "criterion": "No technical errors in any run",
+      "required": true,
+      "passed": true,
+      "detail": "{'exceptions-linking-on': 0, 'exceptions-linking-off': 0, 'pilot': 0, 'guidance': 0}"
+    },
+    {
+      "criterion": "exceptions-linking-on: complete case cohort",
+      "required": true,
+      "passed": true,
+      "detail": "8/8 cases"
+    },
+    {
+      "criterion": "exceptions-linking-off: complete case cohort",
+      "required": true,
+      "passed": true,
+      "detail": "8/8 cases"
+    },
+    {
+      "criterion": "pilot: complete case cohort",
+      "required": true,
+      "passed": true,
+      "detail": "10/10 cases"
+    },
+    {
+      "criterion": "guidance: complete case cohort",
+      "required": true,
+      "passed": true,
+      "detail": "12/12 cases"
+    },
+    {
+      "criterion": "Linking on: every expected exception reaches the model",
+      "required": true,
+      "passed": true,
+      "detail": "8/8"
+    },
+    {
+      "criterion": "Linking on: every expected exception is cited or shown to the reader",
+      "required": true,
+      "passed": true,
+      "detail": "8/8 (cited in the answer: 4/8)"
+    },
+    {
+      "criterion": "Linking on: every answerable exception case has an answer citing its expected source",
+      "required": true,
+      "passed": true,
+      "detail": "8/8"
+    },
+    {
+      "criterion": "Comparison: linking off (v3 ablation) on the same questions",
+      "required": false,
+      "passed": null,
+      "detail": "retrieved 2/8, cited 1/8, cited or shown 8/8"
+    },
+    {
+      "criterion": "pilot: citations and abstentions no worse than v2",
+      "required": true,
+      "passed": true,
+      "detail": "cited 8/8 (v2 8/8), abstained 2/2 (v2 2/2)"
+    },
+    {
+      "criterion": "guidance: citations and abstentions no worse than v2",
+      "required": true,
+      "passed": true,
+      "detail": "cited 10/10 (v2 10/10), abstained 2/2 (v2 2/2)"
+    },
+    {
+      "criterion": "Web API answers and returns exception_check",
+      "required": true,
+      "passed": true,
+      "detail": "{\"status_code\": 200, \"status\": \"answered\", \"exception_check\": \"complete\", \"missing\": [], \"linked_in_evidence\": [\"AI_ACT-art-53-par-2\", \"AI_ACT-art-54-par-6\"]}"
+    }
+  ],
+  "runs": {
+    "exceptions-linking-on": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "7/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 26,
+          "partial": 8,
+          "unsupported": 2
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "8/8",
+          "cited_in_answer": "4/8",
+          "cited_or_shown_to_reader": "8/8",
+          "answers_with_unstated_linked_exceptions": 4
+        },
+        "verification": {
+          "claims_generated": 36,
+          "claims_shown": 26,
+          "claims_dropped_over_limit": 4,
+          "rejected_by_rules": 5,
+          "rejected_by_model": 5,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 40454,
+          "completion_tokens": 3756,
+          "total_tokens": 44210
+        },
+        "latency_ms": {
+          "p50": 5929.5,
+          "max": 8096
+        }
+      },
+      "files": [
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-on\\eval-20261211T154420Z.json",
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-on\\eval-20261211T154420Z.md"
+      ],
+      "case_ids": [
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X05",
+        "X06",
+        "X07",
+        "X08"
+      ]
+    },
+    "exceptions-linking-off": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "7/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 25,
+          "partial": 3
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "2/8",
+          "cited_in_answer": "1/8",
+          "cited_or_shown_to_reader": "8/8",
+          "answers_with_unstated_linked_exceptions": 7
+        },
+        "verification": {
+          "claims_generated": 28,
+          "claims_shown": 25,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 1,
+          "rejected_by_model": 2,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 29874,
+          "completion_tokens": 2699,
+          "total_tokens": 32573
+        },
+        "latency_ms": {
+          "p50": 4507.5,
+          "max": 5685
+        }
+      },
+      "files": [
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-off\\eval-20261211T154455Z.json",
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-off\\eval-20261211T154455Z.md"
+      ],
+      "case_ids": [
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X05",
+        "X06",
+        "X07",
+        "X08"
+      ]
+    },
+    "pilot": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "8/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "1/2",
+        "claim_support_labels": {
+          "supported": 28,
+          "partial": 5
+        },
+        "exceptions": {
+          "expected": 2,
+          "retrieved": "2/2",
+          "cited_in_answer": "1/2",
+          "cited_or_shown_to_reader": "2/2",
+          "answers_with_unstated_linked_exceptions": 3
+        },
+        "verification": {
+          "claims_generated": 33,
+          "claims_shown": 28,
+          "claims_dropped_over_limit": 7,
+          "rejected_by_rules": 4,
+          "rejected_by_model": 1,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 49378,
+          "completion_tokens": 3480,
+          "total_tokens": 52858
+        },
+        "latency_ms": {
+          "p50": 7222.5,
+          "max": 17055
+        }
+      },
+      "files": [
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\pilot\\eval-20261211T154627Z.json",
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\pilot\\eval-20261211T154627Z.md"
+      ],
+      "case_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "N01",
+        "N02"
+      ]
+    },
+    "guidance": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 10,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "10/10",
+        "expected_article_ranked_first": "10/10",
+        "expected_article_cited": "10/10",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "2/2",
+        "claim_support_labels": {
+          "supported": 37,
+          "unsupported": 2
+        },
+        "exceptions": {
+          "expected": 1,
+          "retrieved": "1/1",
+          "cited_in_answer": "0/1",
+          "cited_or_shown_to_reader": "1/1",
+          "answers_with_unstated_linked_exceptions": 1
+        },
+        "verification": {
+          "claims_generated": 39,
+          "claims_shown": 37,
+          "claims_dropped_over_limit": 1,
+          "rejected_by_rules": 2,
+          "rejected_by_model": 0,
+          "expected_article_cited_before": "10/10",
+          "expected_article_cited_after": "10/10"
+        },
+        "tokens": {
+          "prompt_tokens": 82653,
+          "completion_tokens": 3829,
+          "total_tokens": 86482
+        },
+        "latency_ms": {
+          "p50": 15967.0,
+          "max": 19777
+        }
+      },
+      "files": [
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\guidance\\eval-20261211T154917Z.json",
+        "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\guidance\\eval-20261211T154917Z.md"
+      ],
+      "case_ids": [
+        "RMF01",
+        "RMF02",
+        "RMF03",
+        "RMF04",
+        "GEN01",
+        "GEN02",
+        "GPAI01",
+        "GPAI02",
+        "GPAI03",
+        "GPAI04",
+        "CTRL01",
+        "CTRL02"
+      ]
+    }
+  },
+  "web": {
+    "passed": true,
+    "status_code": 200,
+    "status": "answered",
+    "exception_check": "complete",
+    "missing": [],
+    "linked_in_evidence": [
+      "AI_ACT-art-53-par-2",
+      "AI_ACT-art-54-par-6"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "algorithm": "sha256",
+  "scope": "anonymized files in this directory, excluding this manifest",
+  "files": {
+    "README.md": "8d684dc96ab83ed75b65b9a9559c76293584be47e854b540a67915af65f67778",
+    "acceptance-summary.json": "aa93fdd4e522c8b72b47331afa7b99e06a32827937b9975b32f7eede983bb841",
+    "acceptance-summary.md": "e6a248e107d90c5dcd162cfdf9dd917b01ea55b9c80594c4cf61407b1967c37a",
+    "anonymization-manifest.json": "2d613fb15971d549cf3c45534e3268e3fbbf07706a95dc4cfbfecd6b8395bc6d",
+    "application-commit.txt": "4d34097c39a2f5346d3d67578d297bf740e2bc419f485d099b89f0d8e13180c9",
+    "deployed-info.json": "fbb5f141f025d597d5b848eab8011440a5b9c2195e566e5396fc46d4007d2023",
+    "exceptions-linking-off/cases-20261211T154420269670Z.jsonl": "77cc02a9e8f215ca39ec598aa6e8eb9717caf20047975070dee2dca1ea27fd1f",
+    "exceptions-linking-off/eval-20261211T154455Z.json": "195d3feaaf565d7ca1eb863daa7793460c4ed7ed6016fb3005b48fa1f76ce100",
+    "exceptions-linking-off/eval-20261211T154455Z.md": "deeafc64778911a6cc7b9bdc8b891d129bf151329a5ca4357fccdb00f5e9b421",
+    "exceptions-linking-on/cases-20261211T154334296534Z.jsonl": "4b2bbfb8257c83fe161a140d9933be7b6bf090c50e9e1b6c3fed886ef6ae7a12",
+    "exceptions-linking-on/eval-20261211T154420Z.json": "d4d45b0dc9b6e7c21d82513529deed5f127ea0d053323674497f1059fd7a7f92",
+    "exceptions-linking-on/eval-20261211T154420Z.md": "7f6bea83ab661d1785ec011abd413215cbb20f5d8cd8ad15dfdf9da3533174e9",
+    "guidance/cases-20261211T154627829140Z.jsonl": "9262e936afc24f97e498b43dda22f8336f337d7cd4514b69b9722a882cacfd07",
+    "guidance/eval-20261211T154917Z.json": "5650fe498ff37c904b664a6e306bfa443acd8f2b0e227d1bb6489c25601213b7",
+    "guidance/eval-20261211T154917Z.md": "48f37b03a55927a82b9d1bd31816e4912246003adcd774cbf9de81f6bad4a1f4",
+    "ingest-execution.json": "03b7a16d5139de584cd9654934969f5f7bc9fcffa391d062b38272605c22f582",
+    "original-checksums.json": "01c6bfcf0fb4c24f9852c9ad97ee20c0708fe38239fffa41ed1d415a2a64fa8f",
+    "pilot/cases-20261211T154455243952Z.jsonl": "dfdae235c69542bd02ac5f2fa4a5774ee3e62f940bc199741371589f083b0242",
+    "pilot/eval-20261211T154627Z.json": "808f6a1ff54fcb6a5bb9be6f18e8e0e580b5c792173067fbc8bb90b6a76b10ac",
+    "pilot/eval-20261211T154627Z.md": "0a3f687acdcb77a55bb1c2b43fa5cbf59bd0850daab22b63a33fd072807cf7a8",
+    "run-metadata.json": "21f7a0fd1cc41a90c56d21977726910bd909dbf03b8c21abfba65e86229daf5d",
+    "suite-progress.json": "1d5f38306376aebc933091406253f42824523a8b1e6bd51b7b45bffb70792043",
+    "web-response.json": "b4b0afe8f3fd38c18297d1cbc1131618daf5a9b69da499e88f0ac51e63a4265d"
+  }
+}

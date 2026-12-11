@@ -10,7 +10,7 @@
 - Corpus SHA-256: `732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87`.
 - Run started 15:34:58 UTC, including ingest wait; final cohort report timestamp 15:49:17 UTC. Import succeeded at the deployment used by the run.
 - Uploaded archive: `acceptance-20261211T153458499836Z.zip`, SHA-256 `5feb1b5fde11f55e739850ea47c17fd3d31bb99c418f12378edf65c988e47a3a`.
-- The original uploaded ZIP is retained separately and unchanged. All 20 hashes in its supplied checksum manifest were independently checked and matched; ZIP CRC checks passed. The manifest itself is the twenty-first file. A [derived summary and all 21 file hashes](model-runs/2026-12-11/azure-acceptance-summary.json) are published here; raw cloud endpoints, identities, resource names and local paths are omitted. Raw provider outputs have not been published in this update.
+- The original uploaded ZIP is retained separately and unchanged. All 20 hashes in its supplied checksum manifest were independently checked and matched; ZIP CRC checks passed. The manifest itself is the twenty-first file. A [derived summary and all 21 file hashes](model-runs/2026-12-11/azure-acceptance-summary.json) are published here; raw cloud endpoints, identities, resource names and local paths are omitted. [Full anonymized outputs](model-runs/2026-12-11/azure-acceptance-anonymized/) now retain all answers, quotations and rejections. These are derived copies with separate hashes; original files remain unchanged.
 - No new model calls were made to analyse this archive.
 
 ## Measured result

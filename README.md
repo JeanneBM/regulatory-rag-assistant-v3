@@ -12,6 +12,7 @@ cited in the answer in 4/8, and cited or displayed with source text in 8/8.
 A targeted source comparison still finds scope and modality concerns.
 [Result and limitations](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
 [Derived metrics and original-file checksums](evidence/model-runs/2026-12-11/azure-acceptance-summary.json).
+[Full anonymized answers, quotations and rejections](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/).
 
 Earlier local GPT-4.1 runs on 10 December failed full acceptance and then improved on
 focused development cases. Their original outputs and analyses remain retained;
