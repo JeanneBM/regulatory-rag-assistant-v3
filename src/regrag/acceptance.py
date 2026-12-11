@@ -144,7 +144,7 @@ def run_suite(assistant, output: Path, log=print) -> dict:
     return runs
 
 
-def web_smoke(url: str, post=None, output: Path | None = None) -> dict:
+def web_smoke(url: str, post=None, output: Path | None = None, require_audit: bool = False) -> dict:
     import requests
     post = post or requests.post
     try:
@@ -157,7 +157,8 @@ def web_smoke(url: str, post=None, output: Path | None = None) -> dict:
     check = body.get("exception_check") or {}
     has_exception = any(e.get("id") == "AI_ACT-art-53-par-2" and e.get("text") for e in body.get("evidence", []))
     passed = (response.status_code == 200 and body.get("status") == "answered" and bool(body.get("claims"))
-              and has_exception and check.get("status") in {"complete", "incomplete"})
+              and has_exception and check.get("status") in {"complete", "incomplete"}
+              and (not require_audit or (body.get("exception_audit") or {}).get("status") == "no_omission_found"))
     return {"passed": passed, "status_code": response.status_code, "status": body.get("status"),
             "exception_check": check.get("status"),
             "missing": [m.get("citation") for m in check.get("missing", [])],
@@ -260,7 +261,7 @@ def main(settings, output: Path | None = None, web_url: str | None = None, log=p
                          "embedding_dimensions": settings.embedding_dimensions, "top_k": settings.top_k,
                          "semantic_ranker": settings.semantic_ranker, "min_reranker_score": settings.min_reranker_score,
                          "min_lexical_score": settings.min_lexical_score, "claim_policy": settings.claim_policy,
-                         "verify_claims": settings.verify_claims},
+                         "verify_claims": settings.verify_claims, "exception_audit": settings.exception_audit},
             "case_files": {name: hashlib.sha256((EVAL_DIR / name).read_bytes()).hexdigest()
                            for name in ("exceptions.json", "pilot.json", "ai-guidance.json")},
             "state": "started"}
@@ -293,7 +294,7 @@ def main(settings, output: Path | None = None, web_url: str | None = None, log=p
             return 1
         log(f"Backend {info['backend']}, chat {info['chat']}, verifier {info['verifier']}; writing to {output}")
         runs = run_suite(assistant, output, log)
-        web = web_smoke(web_url, output=output) if web_url else None
+        web = web_smoke(web_url, output=output, require_audit=settings.exception_audit) if web_url else None
         rows = criteria(checks, runs, web)
         failed = [r["criterion"] for r in rows if r["required"] and not r["passed"]]
         info["state"] = "failed" if failed else "passed"

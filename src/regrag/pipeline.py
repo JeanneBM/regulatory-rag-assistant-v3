@@ -56,11 +56,12 @@ class Assistant:
     def __init__(self, retriever, generator: Generator | None = None,
                  verifier: ModelVerifier | None = None, policy: str = "strict",
                  manifest: dict | None = None, log_questions: bool = False,
-                 max_linked_exceptions: int = MAX_LINKED_EXCEPTIONS):
+                 max_linked_exceptions: int = MAX_LINKED_EXCEPTIONS, exception_auditor=None):
         self.retriever = retriever
         self.max_linked_exceptions = max_linked_exceptions
         self.generator = generator
         self.verifier = verifier
+        self.exception_auditor = exception_auditor
         self.policy = policy
         self.manifest = manifest
         self.log_questions = log_questions
@@ -76,6 +77,7 @@ class Assistant:
             "generation": self.generator is not None,
             "verification": "model" if self.verifier else "rules",
             "claim_policy": self.policy,
+            "exception_audit_enabled": self.exception_auditor is not None,
             "max_linked_exceptions": self.max_linked_exceptions,
             "acts": {key: {"celex": act.celex, "title": act.title, "url": source_url(act),
                            "source_type": act.source_type, "version": act.version}
@@ -117,6 +119,7 @@ class Assistant:
                              for unit in evidence],
                 "claims": [], "rejected_claims": [], "abstention_reason": "", "exception_check": None,
                 "quarantined_evidence": quarantined,
+                "exception_audit": {"status": "not_run" if self.exception_auditor else "disabled"},
                 "usage": usage, "timings_ms": timings, "disclaimer": DISCLAIMER,
                 "corpus_sha256": (self.manifest or {}).get("corpus_sha256"),
             }
@@ -159,6 +162,22 @@ class Assistant:
                     else:
                         result.update(status="insufficient_evidence", abstention_reason=(
                             "No generated claim passed support verification."))
+            if result["status"] == "answered" and self.exception_auditor is not None:
+                start = perf_counter()
+                with telemetry.span("regrag.exception_audit"):
+                    audit = self.exception_auditor.review(question, result["claims"], evidence, self.retriever, act)
+                timings["exception_audit_ms"] = round((perf_counter() - start) * 1000)
+                _add_usage(usage, audit["usage"])
+                result["exception_audit"] = audit
+                root.set_attribute("regrag.exception_audit", audit["status"])
+                if audit["status"] != "no_omission_found":
+                    # Withholding a draft is not the same as rejecting its individual claims.
+                    result["withheld_claims"] = result["claims"]
+                    result["withheld_exception_check"] = result["exception_check"]
+                    result.update(status="review_required", claims=[], exception_check=None,
+                                  abstention_reason=(
+                                      "The additional review found a possible missing exception or could not "
+                                      "establish its scope. The draft answer has been withheld for review."))
             timings["total_ms"] = sum(timings.values())
             root.set_attribute("regrag.status", result["status"])
             root.set_attribute("regrag.claims_accepted", len(result["claims"]))
@@ -199,8 +218,12 @@ def build_assistant(settings: Settings, log=print) -> Assistant:
         generator = Generator(client, settings.chat_deployment)
         if settings.verify_claims:
             verifier = ModelVerifier(client, settings.verifier_deployment or settings.chat_deployment)
+    auditor = None
+    if settings.exception_audit and settings.generation_enabled:
+        from regrag.exception_audit import ExceptionAuditor
+        auditor = ExceptionAuditor(client, settings.verifier_deployment or settings.chat_deployment)
     assistant = Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
-                          settings.log_questions, settings.max_linked_exceptions)
+                          settings.log_questions, settings.max_linked_exceptions, auditor)
     assistant.runtime_info = {"search_endpoint": settings.search_endpoint, "search_alias": settings.search_alias,
                               "openai_endpoint": settings.openai_endpoint,
                               "embedding": settings.embedding_deployment,

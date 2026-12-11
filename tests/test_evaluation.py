@@ -63,7 +63,8 @@ def test_full_run_separates_citation_abstention_support_and_verification_effect(
     assert summary["expected_article_cited"] == "1/1" and summary["correct_abstentions"] == "1/1"
     assert summary["claim_support_labels"] == {"supported": 1, "partial": 1}
     assert summary["verification"] == {
-        "claims_generated": 2, "claims_shown": 1, "claims_dropped_over_limit": 0, "rejected_by_rules": 0,
+        "claims_generated": 2, "claims_shown": 1, "claims_withheld_by_exception_audit": 0,
+        "claims_dropped_over_limit": 0, "rejected_by_rules": 0,
         "rejected_by_model": 1, "expected_article_cited_before": "1/1", "expected_article_cited_after": "1/1"}
     assert summary["tokens"]["total_tokens"] == 240
     rejected = report["cases"][0]["rejected_claims"][0]

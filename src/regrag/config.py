@@ -47,6 +47,7 @@ class Settings:
 
     top_k: int = 8
     max_linked_exceptions: int = 4              # exceptions added to the evidence; 0 disables
+    exception_audit: bool = False              # opt-in: additional model calls + backend searches
     verify_claims: bool = True
     claim_policy: str = "strict"                # strict: supported only | lenient: + partial
     max_question_chars: int = 1000
@@ -83,6 +84,7 @@ class Settings:
             top_k=int(_number("REGRAG_TOP_K", 8)),
             max_linked_exceptions=int(_number("REGRAG_MAX_LINKED_EXCEPTIONS", 4)),
             verify_claims=_flag("REGRAG_VERIFY_CLAIMS", True),
+            exception_audit=_flag("REGRAG_EXCEPTION_AUDIT", False),
             claim_policy=os.getenv("REGRAG_CLAIM_POLICY", "strict").strip().lower(),
             max_question_chars=int(_number("REGRAG_MAX_QUESTION_CHARS", 1000)),
             rate_limit_per_minute=int(_number("REGRAG_RATE_LIMIT_PER_MINUTE", 20)),
@@ -102,6 +104,8 @@ class Settings:
             raise ValueError("REGRAG_TOP_K must be between 1 and 20")
         if not 0 <= self.max_linked_exceptions <= 8:
             raise ValueError("REGRAG_MAX_LINKED_EXCEPTIONS must be between 0 and 8")
+        if self.exception_audit and (not self.generation_enabled or not self.verify_claims or self.claim_policy != "strict"):
+            raise ValueError("Exception audit needs model generation and strict model verification")
         if self.backend == "azure":
             missing = [name for name, value in {
                 "AZURE_SEARCH_ENDPOINT": self.search_endpoint,

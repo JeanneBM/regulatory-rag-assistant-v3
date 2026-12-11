@@ -12,6 +12,7 @@
     "chatDeploymentSku": { "value": "${AZURE_OPENAI_CHAT_SKU=DataZoneStandard}" },
     "embeddingDeploymentSku": { "value": "${AZURE_OPENAI_EMBEDDING_SKU=DataZoneStandard}" },
     "searchSku": { "value": "${AZURE_SEARCH_SKU=basic}" },
+    "exceptionAudit": { "value": "${REGRAG_EXCEPTION_AUDIT=false}" },
     "semanticRanker": { "value": "${AZURE_SEARCH_SEMANTIC_PLAN=free}" },
     "allowedIpRanges": { "value": "${REGRAG_ALLOWED_IP_RANGES=}" },
     "budgetAmount": { "value": "${AZURE_BUDGET_AMOUNT=0}" },

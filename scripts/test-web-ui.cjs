@@ -78,6 +78,28 @@ context.testResult.exception_check = null;
 vm.runInContext('render(testResult)', context);
 assert.equal(ids.exceptions.children.length, 0);
 
+// An independent review may withhold a supported-looking draft. Never display it.
+context.testResult.status = 'review_required';
+context.testResult.claims = [];
+context.testResult.withheld_claims = [{statement: 'Withheld draft text'}];
+context.testResult.exception_audit = {status: 'omission_found', findings: [{
+  citation: 'DORA Article 99', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554',
+  note: 'An exception was omitted.', quote: 'An alternative regime applies.'}]};
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.status).join(' '), /Answer withheld for review/);
+assert.equal(ids.claims.children.length, 0);
+assert.match(texts(ids.exceptions).join(' '), /An alternative regime applies/);
+assert.doesNotMatch(texts(ids.exceptions).join(' '), /Withheld draft text/);
+context.testResult.exception_audit = {status: 'unavailable', findings: []};
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /review could not be completed/);
+context.testResult.exception_audit = {status: 'no_omission_found', findings: []};
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /Other exceptions may exist/);
+context.testResult.exception_audit = {status: 'disabled'};
+vm.runInContext('render(testResult)', context);
+assert.equal(ids.exceptions.children.length, 0);
+
 (async () => {
   ids.question.value = 'What does DORA say?';
   for (const id of ['claims', 'exceptions', 'evidence', 'rejected']) ids[id].append('previous response');

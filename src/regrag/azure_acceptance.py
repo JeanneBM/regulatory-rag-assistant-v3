@@ -70,6 +70,9 @@ def deployment_checks(settings, url, revision, output, wait_seconds=0, get=None)
     check("Web uses Azure Search, model verification and strict policy",
           info.get("backend") == "azure-ai-search-hybrid" and info.get("verification") == "model"
           and info.get("claim_policy") == "strict" and info.get("generation") is True, info.get("backend"))
+    check("Web and CLI exception audit settings match",
+          info.get("exception_audit_enabled", False) == settings.exception_audit,
+          info.get("exception_audit_enabled", False))
     models = info.get("models", {})
     check("Web and CLI model deployments match", models.get("chat") == settings.chat_deployment
           and models.get("verifier") == (settings.verifier_deployment or settings.chat_deployment), models)
