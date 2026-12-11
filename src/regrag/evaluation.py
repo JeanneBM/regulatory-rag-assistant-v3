@@ -175,13 +175,17 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
         abstention_reason=result.get("abstention_reason", ""),
         scope_rejection=result.get("scope_rejection"),
         exception_check=result.get("exception_check"),
+        exception_audit=result.get("exception_audit"),
+        withheld_claims=[_claim(c) for c in result.get("withheld_claims", [])],
+        withheld_exception_check=result.get("withheld_exception_check"),
         expected_exceptions=_exception_rows(case, result["evidence"], None if retrieval_only else result),
         usage=result.get("usage", {}),
     )
     if expected and not retrieval_only:
         def cites(claims):
             return any(_matches(c, expected) for c in claims)
-        row["cited_before_verification"] = cites(result["claims"] + result["rejected_claims"])
+        row["cited_before_verification"] = cites(
+            result["claims"] + result["rejected_claims"] + result.get("withheld_claims", []))
         row["cited_after_verification"] = cites(result["claims"])
     if retrieval_only:
         if expected:
@@ -224,7 +228,8 @@ def _claim(claim: dict) -> dict:
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
     answerable = [r for r in rows if r["expected"]]
     controls = [r for r in rows if not r["expected"]]
-    support = Counter(c["support"] for r in rows for c in r.get("claims", []) + r.get("rejected_claims", []))
+    support = Counter(c["support"] for r in rows for c in
+                      r.get("claims", []) + r.get("rejected_claims", []) + r.get("withheld_claims", []))
     latencies = sorted(r["elapsed_ms"] for r in rows)
     tokens = Counter()
     for r in rows:
@@ -248,6 +253,7 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
     }
     return {
         "checks": dict(Counter(r["check"] for r in rows)),
+        "exception_audit": dict(Counter((r.get("exception_audit") or {}).get("status", "not_recorded") for r in rows)),
         "expected_article_retrieved": f"{sum(bool(r.get('expected_retrieved')) for r in answerable)}/{len(answerable)}",
         "expected_article_ranked_first": f"{sum(r.get('expected_rank') == 1 for r in answerable)}/{len(answerable)}",
         # Citation and abstention need generation; retrieval-only runs cannot measure them.
@@ -259,7 +265,9 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
         "exceptions": exception_summary,
         # Same retrieved fragments, same generation: the effect of verification alone.
         "verification": "n/a" if retrieval_only else {
-            "claims_generated": sum(len(r.get("claims", [])) + len(r.get("rejected_claims", [])) for r in rows),
+            "claims_generated": sum(len(r.get("claims", [])) + len(r.get("rejected_claims", []))
+                                    + len(r.get("withheld_claims", [])) for r in rows),
+            "claims_withheld_by_exception_audit": sum(len(r.get("withheld_claims", [])) for r in rows),
             "claims_shown": sum(len(r.get("claims", [])) for r in rows),
             "claims_dropped_over_limit": sum(r.get("claims_dropped", 0) for r in rows),
             "rejected_by_rules": sum(c["support_method"] == "rule" for r in rows for c in r.get("rejected_claims", [])),
@@ -294,6 +302,7 @@ def markdown(report: dict) -> str:
         f"{s['exceptions']['answers_with_unstated_linked_exceptions']} |",
         f"| Verifier labels | {s['claim_support_labels']} |",
         f"| Verification effect | {s['verification']} |",
+        f"| Additional exception review | {s.get('exception_audit', 'not recorded')} |",
         f"| Tokens | {s['tokens']} |", "",
         "JSON expected_article_* keys are retained for compatibility; for PDF cases they measure expected unit IDs.", "",
         "Verifier labels are model judgements. Fill in the manual column for every row: is the "
@@ -303,7 +312,8 @@ def markdown(report: dict) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for row in report["cases"]:
-        claims = [(c, "yes") for c in row.get("claims", [])] + [(c, "no") for c in row.get("rejected_claims", [])]
+        claims = [(c, "yes") for c in row.get("claims", [])] + [(c, "no") for c in row.get("rejected_claims", [])] + [
+            (c, "withheld") for c in row.get("withheld_claims", [])]
         if not claims:
             detail = f"error: {row.get('error', '')}" if row["check"] == "error" else row["check"]
             lines.append(f"| {row['id']} | - | {detail.replace('|', chr(92) + '|')} | - | - | |")

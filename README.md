@@ -49,6 +49,17 @@ Built with Python, FastAPI, Azure OpenAI and Azure AI Search, with Bicep deploym
 configuration. Continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).
 Research support; independent human fidelity review remains open.
 
+## Additional exception review (new, awaiting model evaluation)
+
+An optional second check searches for exceptions independently of the linker. If
+it finds a missing qualification, is uncertain, or cannot complete the review,
+the draft answer is withheld. A result finding no omission applies only to the
+searched evidence; other exceptions may exist.
+
+This mode is off by default because it adds model/search calls. It has been tested
+offline; the Azure results above predate this change.
+[Behavior, configuration and limitations](docs/additional-exception-review.md).
+
 <details>
 <summary>How exception linking works and earlier development results</summary>
 

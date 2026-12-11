@@ -62,9 +62,27 @@ function exceptionNotice(check) {
   return [box];
 }
 
+function auditNotice(audit) {
+  if (!audit || ["disabled", "not_run"].includes(audit.status)) return [];
+  const box = el("section", "exceptions");
+  box.append(el("h3", null, "Additional exception review"));
+  box.append(el("p", "note", audit.status === "no_omission_found"
+    ? "No omission was identified in the searched evidence. Other exceptions may exist."
+    : "The answer has been withheld: an exception may be missing, or the review could not be completed."));
+  for (const finding of audit.findings || []) {
+    const item = el("article", "exception");
+    item.append(link(finding.url, finding.citation));
+    item.append(el("p", "note", finding.note));
+    item.append(el("blockquote", "quote", finding.quote));
+    box.append(item);
+  }
+  return [box];
+}
+
 function render(result) {
   const labels = {
     answered: "Answer",
+    review_required: "Answer withheld for review",
     insufficient_evidence: "Not enough evidence to answer",
     retrieval_only: "Evidence only (generation is not configured)",
   };
@@ -72,7 +90,7 @@ function render(result) {
   if (result.abstention_reason) $("status").append(el("p", "reason", result.abstention_reason));
 
   $("claims").replaceChildren(...result.claims.map((c) => claimCard(c, false)));
-  $("exceptions").replaceChildren(...exceptionNotice(result.exception_check));
+  $("exceptions").replaceChildren(...exceptionNotice(result.exception_check), ...auditNotice(result.exception_audit));
 
   $("rejected-box").hidden = result.rejected_claims.length === 0;
   $("rejected").replaceChildren(...result.rejected_claims.map((c) => claimCard(c, true)));
