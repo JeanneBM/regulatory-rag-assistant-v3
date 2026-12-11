@@ -174,7 +174,7 @@ def test_an_excerpt_id_used_as_a_word_becomes_its_citation():
 
 def test_verifier_schema_requires_the_five_checks():
     item = verdict_schema(2)["properties"]["verdicts"]["items"]
-    assert item["required"] == ["claim", "checks", "support", "note"]
+    assert item["required"] == ["claim", "checks", "support", "note", "omitted_quote"]
     assert item["properties"]["checks"]["required"] == ["actor", "modality", "conditions", "exceptions", "additions"]
 
 

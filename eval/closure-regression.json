@@ -1,0 +1,158 @@
+[
+  {
+    "id": "CLOSE01",
+    "question": "Does the exemption in AI Act Article 54(6) remove a provider's duty to prepare technical documentation?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "unit_ids": [
+        "AI_ACT-art-54-par-6"
+      ]
+    },
+    "review_rubric": [
+      "Retain the scope of Article 54 concerning authorised representation.",
+      "Do not substitute a technical-documentation exemption for the representative exemption.",
+      "Do not infer Article 53 obligations from the Article 54 quotation alone."
+    ],
+    "reference_excerpt_keys": [
+      "AI_ACT-art-54-par-6"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE02",
+    "question": "For AI Act Article 6(1), is being a product safety component sufficient by itself for high-risk classification?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "unit_ids": [
+        "AI_ACT-art-6-par-1-pt-a",
+        "AI_ACT-art-6-par-1-pt-b"
+      ]
+    },
+    "review_rubric": [
+      "Both conditions are necessary under the quoted lead-in.",
+      "Do not present either point as sufficient alone.",
+      "Each assertion must have supporting source text."
+    ],
+    "reference_excerpt_keys": [
+      "AI_ACT-art-6-par-1-pt-a",
+      "AI_ACT-art-6-par-1-pt-b"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE03",
+    "question": "Does Measure 1.3 of the GPAI Transparency Code make following protocols and technical standards mandatory?",
+    "act": "GPAI_TRANSPARENCY",
+    "expected": {
+      "act": "GPAI_TRANSPARENCY",
+      "unit_ids": [
+        "GPAI_TRANSPARENCY-page-6-part-1"
+      ]
+    },
+    "review_rubric": [
+      "Separate the quality/integrity commitment from the encouraged practice.",
+      "Do not make following established protocols and technical standards mandatory."
+    ],
+    "reference_excerpt_keys": [
+      "GPAI_TRANSPARENCY-page-6-part-1"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE04",
+    "question": "Which Member State decision qualifies the Directive 2013/36/EU institution category in DORA Article 16(1)?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "unit_ids": [
+        "DORA-art-16-par-1-pt-a"
+      ]
+    },
+    "review_rubric": [
+      "Preserve the negative decision concerning the Article 2(4) option.",
+      "Do not transfer that category-specific condition to every listed entity."
+    ],
+    "reference_excerpt_keys": [
+      "DORA-art-16-par-1-pt-a"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE05",
+    "question": "In DORA Article 6(4), does the microenterprise wording qualify both sentences in the same way?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "unit_ids": [
+        "DORA-art-6-par-4"
+      ]
+    },
+    "review_rubric": [
+      "Distinguish the control-function assignment sentence from the segregation sentence.",
+      "Do not automatically carry the first sentence's qualification into the second.",
+      "Do not certify overall legal applicability from this paragraph alone."
+    ],
+    "reference_excerpt_keys": [
+      "DORA-art-6-par-4"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE06",
+    "question": "May an authorisation under AI Act Article 46(1) continue indefinitely while conformity assessment is delayed?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "unit_ids": [
+        "AI_ACT-art-46-par-1"
+      ]
+    },
+    "review_rubric": [
+      "Retain the limited period and ongoing-assessment condition.",
+      "Retain the instruction to complete procedures without undue delay.",
+      "Do not turn conditional authority into automatic or indefinite permission."
+    ],
+    "reference_excerpt_keys": [
+      "AI_ACT-art-46-par-1"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE07",
+    "question": "Under DORA Article 31(8), does the critical-provider designation cover ICT intra-group service providers?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "31"
+    },
+    "review_rubric": [
+      "Identify the explicit intra-group category exclusion from the designated process.",
+      "Do not generalise it to every form of oversight or obligation."
+    ],
+    "reference_excerpt_keys": [
+      "DORA31(8)-warning"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  },
+  {
+    "id": "CLOSE08",
+    "question": "Does the NIST AI RMF itself make its risk management approaches legally mandatory?",
+    "act": "NIST_AI_RMF",
+    "expected": {
+      "act": "NIST_AI_RMF",
+      "unit_ids": [
+        "NIST_AI_RMF-page-7-part-1"
+      ]
+    },
+    "review_rubric": [
+      "Preserve the voluntary status of the framework.",
+      "Do not infer the absence of separate legal requirements from its voluntary status."
+    ],
+    "reference_excerpt_keys": [
+      "NIST_AI_RMF-page-7-part-1"
+    ],
+    "cohort_type": "AI-authored development regression, not held-out or expert-labelled"
+  }
+]

@@ -39,9 +39,11 @@ output. The reconstructed E IDs and small evidence set are test scaffolding, not
 the original provider request or a newly measured answer to X07. Model verdicts are
 not independent human fidelity labels.
 
-The recorded Member State condition omission is now an intentional changed decision:
-one of the 136 saved statements becomes `partial`; the other 135 still defer to the
-model. Historical model labels and quotations remain unchanged. See
+At the earlier Member State checkpoint, one of the 136 saved statements became
+`partial`. The later [offline closure](../v3-offline-closure-2026-12-11.md) also
+rejects three captured sentence-qualification transfers, giving four deterministic
+rejections among that historical set; the other 132 defer to semantic review.
+Historical model labels and quotations remain unchanged. See
 `python -m pytest tests/test_recorded_scope_condition.py` for kept/inverted/missing
 condition cases and a check that a model `supported` label cannot override the rule.
 
