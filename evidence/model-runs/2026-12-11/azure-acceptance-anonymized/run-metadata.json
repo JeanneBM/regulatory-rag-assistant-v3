@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-11T15:34:58.499836+00:00",
+  "backend": "azure-ai-search-hybrid",
+  "chat": "chat",
+  "verifier": "chat",
+  "max_linked_exceptions": 4,
+  "corpus": "732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87",
+  "source": {
+    "commit": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e",
+    "dirty": false
+  },
+  "azure_live": true,
+  "settings": {
+    "search_endpoint": "https://search.example.invalid",
+    "search_alias": "regrag",
+    "openai_endpoint": "https://model.example.invalid/",
+    "embedding": "embedding",
+    "embedding_dimensions": 1536,
+    "top_k": 8,
+    "semantic_ranker": true,
+    "min_reranker_score": 1.2,
+    "min_lexical_score": 0.05,
+    "claim_policy": "strict",
+    "verify_claims": true
+  },
+  "case_files": {
+    "exceptions.json": "1f365dc2a9a841cf5e7d736fbdffedcaa191e9718c13aa30e676996b818889fb",
+    "pilot.json": "67bf8faac794b3932e826563d7c8042f706f56f0ca3cbe63a7b741a26c1b5768",
+    "ai-guidance.json": "f9ce2dda919a078dfc8186c0e65a8c89bd190d12ea34e0a806164f3a7fc970fa"
+  },
+  "state": "passed"
+}

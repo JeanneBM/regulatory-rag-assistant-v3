@@ -1,0 +1,25 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "acceptance-summary.json": "b2796745b0bd29eee58aff20b20d49812f7ae4aa9e0a30c02113364db67c8040",
+    "acceptance-summary.md": "eb579e8a3a8f69893a24cdba90a2c68d22f051989312c93abdcd71ca4127951c",
+    "application-commit.txt": "dac3c980e99ae089123f5cfa12c19750fabd989332817752103a034833549081",
+    "deployed-info.json": "146b39769f36cfe18009e0d82c221d44d6f91cbeeb369eadcc84b1a5f00c94e0",
+    "exceptions-linking-off/cases-20261211T154420269670Z.jsonl": "527d45968c524687201ae7dd39da6d0ac29c284390e074e0d0e8497eaed7c109",
+    "exceptions-linking-off/eval-20261211T154455Z.json": "0c8eb8396673892acb71c396336cd243ba9907f66126d4652b0d326648ab1116",
+    "exceptions-linking-off/eval-20261211T154455Z.md": "5e64d1ae67c5621475bb50a636b7c5c37140bd263cb4b36c06ee57f113280987",
+    "exceptions-linking-on/cases-20261211T154334296534Z.jsonl": "c763a026496f1648a36c17796c90422646cdb2ac63a5a2cc0d12340628461b09",
+    "exceptions-linking-on/eval-20261211T154420Z.json": "1ff831403d46507b7fc6e3d697800e4002cbaa1ac8a44a26e9fd8fe7e56b24d8",
+    "exceptions-linking-on/eval-20261211T154420Z.md": "7ae664128547fe6cb4bededa12c1b018e083bc658740b3ad1994cecffcc1bf5b",
+    "guidance/cases-20261211T154627829140Z.jsonl": "c105f70d71f65210e6d2946f8c0e83387067788b3ec8a3dac9ba0d010df7d55f",
+    "guidance/eval-20261211T154917Z.json": "48764cc3b2c13cfd8d586f3114a7ffd241490f648a0c9ee7958e69df7b04acaa",
+    "guidance/eval-20261211T154917Z.md": "c9ae3335e10c9572a67145cd856d4747efd7be96eae42eaa809e41aedbe312be",
+    "ingest-execution.json": "486a31141553dfb14435e2a6568aa6b51079fa2263459d5a316342fd4e3f27b8",
+    "pilot/cases-20261211T154455243952Z.jsonl": "647e23aaaf3cfa5aca4a368cf0d7fc1ceb50331531a6299f13d4c19420e72664",
+    "pilot/eval-20261211T154627Z.json": "b30a8dca0050dac9d2931ef81c7cae55f10d99f7564830bb4d3a48d219f18c9e",
+    "pilot/eval-20261211T154627Z.md": "4d5e46a09d96a6f948c548c3797c4651de47484aec6568f62d00b9d7f3700836",
+    "run-metadata.json": "beee6d1ccd7c1281e411165d1827f6d7d529fe02757bdfc2c72b9410647dce2b",
+    "suite-progress.json": "b30c2d5d8dde3626e726afdaeb5d956812154939345c3c5fce1b8e20b3ed9ee0",
+    "web-response.json": "f0c62be8551e66381509860f0d51ad6eec2fb68309d1c7b03b5412cd3fa0d5be"
+  }
+}

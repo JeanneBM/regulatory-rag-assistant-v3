@@ -1,0 +1,231 @@
+{
+  "exceptions-linking-on": {
+    "summary": {
+      "checks": {
+        "citation_hit_needs_review": 8
+      },
+      "expected_article_retrieved": "8/8",
+      "expected_article_ranked_first": "7/8",
+      "expected_article_cited": "8/8",
+      "correct_abstentions": "0/0",
+      "controls_without_evidence": "0/0",
+      "claim_support_labels": {
+        "supported": 26,
+        "partial": 8,
+        "unsupported": 2
+      },
+      "exceptions": {
+        "expected": 8,
+        "retrieved": "8/8",
+        "cited_in_answer": "4/8",
+        "cited_or_shown_to_reader": "8/8",
+        "answers_with_unstated_linked_exceptions": 4
+      },
+      "verification": {
+        "claims_generated": 36,
+        "claims_shown": 26,
+        "claims_dropped_over_limit": 4,
+        "rejected_by_rules": 5,
+        "rejected_by_model": 5,
+        "expected_article_cited_before": "8/8",
+        "expected_article_cited_after": "8/8"
+      },
+      "tokens": {
+        "prompt_tokens": 40454,
+        "completion_tokens": 3756,
+        "total_tokens": 44210
+      },
+      "latency_ms": {
+        "p50": 5929.5,
+        "max": 8096
+      }
+    },
+    "files": [
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-on\\eval-20261211T154420Z.json",
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-on\\eval-20261211T154420Z.md"
+    ],
+    "case_ids": [
+      "X01",
+      "X02",
+      "X03",
+      "X04",
+      "X05",
+      "X06",
+      "X07",
+      "X08"
+    ]
+  },
+  "exceptions-linking-off": {
+    "summary": {
+      "checks": {
+        "citation_hit_needs_review": 8
+      },
+      "expected_article_retrieved": "8/8",
+      "expected_article_ranked_first": "7/8",
+      "expected_article_cited": "8/8",
+      "correct_abstentions": "0/0",
+      "controls_without_evidence": "0/0",
+      "claim_support_labels": {
+        "supported": 25,
+        "partial": 3
+      },
+      "exceptions": {
+        "expected": 8,
+        "retrieved": "2/8",
+        "cited_in_answer": "1/8",
+        "cited_or_shown_to_reader": "8/8",
+        "answers_with_unstated_linked_exceptions": 7
+      },
+      "verification": {
+        "claims_generated": 28,
+        "claims_shown": 25,
+        "claims_dropped_over_limit": 0,
+        "rejected_by_rules": 1,
+        "rejected_by_model": 2,
+        "expected_article_cited_before": "8/8",
+        "expected_article_cited_after": "8/8"
+      },
+      "tokens": {
+        "prompt_tokens": 29874,
+        "completion_tokens": 2699,
+        "total_tokens": 32573
+      },
+      "latency_ms": {
+        "p50": 4507.5,
+        "max": 5685
+      }
+    },
+    "files": [
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-off\\eval-20261211T154455Z.json",
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\exceptions-linking-off\\eval-20261211T154455Z.md"
+    ],
+    "case_ids": [
+      "X01",
+      "X02",
+      "X03",
+      "X04",
+      "X05",
+      "X06",
+      "X07",
+      "X08"
+    ]
+  },
+  "pilot": {
+    "summary": {
+      "checks": {
+        "citation_hit_needs_review": 8,
+        "abstained": 2
+      },
+      "expected_article_retrieved": "8/8",
+      "expected_article_ranked_first": "8/8",
+      "expected_article_cited": "8/8",
+      "correct_abstentions": "2/2",
+      "controls_without_evidence": "1/2",
+      "claim_support_labels": {
+        "supported": 28,
+        "partial": 5
+      },
+      "exceptions": {
+        "expected": 2,
+        "retrieved": "2/2",
+        "cited_in_answer": "1/2",
+        "cited_or_shown_to_reader": "2/2",
+        "answers_with_unstated_linked_exceptions": 3
+      },
+      "verification": {
+        "claims_generated": 33,
+        "claims_shown": 28,
+        "claims_dropped_over_limit": 7,
+        "rejected_by_rules": 4,
+        "rejected_by_model": 1,
+        "expected_article_cited_before": "8/8",
+        "expected_article_cited_after": "8/8"
+      },
+      "tokens": {
+        "prompt_tokens": 49378,
+        "completion_tokens": 3480,
+        "total_tokens": 52858
+      },
+      "latency_ms": {
+        "p50": 7222.5,
+        "max": 17055
+      }
+    },
+    "files": [
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\pilot\\eval-20261211T154627Z.json",
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\pilot\\eval-20261211T154627Z.md"
+    ],
+    "case_ids": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "N01",
+      "N02"
+    ]
+  },
+  "guidance": {
+    "summary": {
+      "checks": {
+        "citation_hit_needs_review": 10,
+        "abstained": 2
+      },
+      "expected_article_retrieved": "10/10",
+      "expected_article_ranked_first": "10/10",
+      "expected_article_cited": "10/10",
+      "correct_abstentions": "2/2",
+      "controls_without_evidence": "2/2",
+      "claim_support_labels": {
+        "supported": 37,
+        "unsupported": 2
+      },
+      "exceptions": {
+        "expected": 1,
+        "retrieved": "1/1",
+        "cited_in_answer": "0/1",
+        "cited_or_shown_to_reader": "1/1",
+        "answers_with_unstated_linked_exceptions": 1
+      },
+      "verification": {
+        "claims_generated": 39,
+        "claims_shown": 37,
+        "claims_dropped_over_limit": 1,
+        "rejected_by_rules": 2,
+        "rejected_by_model": 0,
+        "expected_article_cited_before": "10/10",
+        "expected_article_cited_after": "10/10"
+      },
+      "tokens": {
+        "prompt_tokens": 82653,
+        "completion_tokens": 3829,
+        "total_tokens": 86482
+      },
+      "latency_ms": {
+        "p50": 15967.0,
+        "max": 19777
+      }
+    },
+    "files": [
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\guidance\\eval-20261211T154917Z.json",
+      "<LOCAL_PROJECT>\\.local\\acceptance-20261211T153458499836Z\\guidance\\eval-20261211T154917Z.md"
+    ],
+    "case_ids": [
+      "RMF01",
+      "RMF02",
+      "RMF03",
+      "RMF04",
+      "GEN01",
+      "GEN02",
+      "GPAI01",
+      "GPAI02",
+      "GPAI03",
+      "GPAI04",
+      "CTRL01",
+      "CTRL02"
+    ]
+  }
+}

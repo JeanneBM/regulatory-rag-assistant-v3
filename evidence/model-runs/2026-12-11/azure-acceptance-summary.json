@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "application_commit": "3fb3f6654dc6adecdcd1d1fb246e0efe91eec29e",
+  "original_archive_sha256": "5feb1b5fde11f55e739850ea47c17fd3d31bb99c418f12378edf65c988e47a3a",
+  "original_manifest_hashes_verified": 20,
+  "original_files": {
+    "acceptance-summary.json": {
+      "sha256": "b2796745b0bd29eee58aff20b20d49812f7ae4aa9e0a30c02113364db67c8040",
+      "bytes": 14187
+    },
+    "acceptance-summary.md": {
+      "sha256": "eb579e8a3a8f69893a24cdba90a2c68d22f051989312c93abdcd71ca4127951c",
+      "bytes": 4480
+    },
+    "application-commit.txt": {
+      "sha256": "dac3c980e99ae089123f5cfa12c19750fabd989332817752103a034833549081",
+      "bytes": 42
+    },
+    "checksums.json": {
+      "sha256": "b6a393396f484cd005aa2a7ab1b0d281323ad13e681b151cae43ac323ccf11bf",
+      "bytes": 2264
+    },
+    "deployed-info.json": {
+      "sha256": "146b39769f36cfe18009e0d82c221d44d6f91cbeeb369eadcc84b1a5f00c94e0",
+      "bytes": 3261
+    },
+    "exceptions-linking-off/cases-20261211T154420269670Z.jsonl": {
+      "sha256": "527d45968c524687201ae7dd39da6d0ac29c284390e074e0d0e8497eaed7c109",
+      "bytes": 59567
+    },
+    "exceptions-linking-off/eval-20261211T154455Z.json": {
+      "sha256": "0c8eb8396673892acb71c396336cd243ba9907f66126d4652b0d326648ab1116",
+      "bytes": 72111
+    },
+    "exceptions-linking-off/eval-20261211T154455Z.md": {
+      "sha256": "5e64d1ae67c5621475bb50a636b7c5c37140bd263cb4b36c06ee57f113280987",
+      "bytes": 12772
+    },
+    "exceptions-linking-on/cases-20261211T154334296534Z.jsonl": {
+      "sha256": "c763a026496f1648a36c17796c90422646cdb2ac63a5a2cc0d12340628461b09",
+      "bytes": 68409
+    },
+    "exceptions-linking-on/eval-20261211T154420Z.json": {
+      "sha256": "1ff831403d46507b7fc6e3d697800e4002cbaa1ac8a44a26e9fd8fe7e56b24d8",
+      "bytes": 81863
+    },
+    "exceptions-linking-on/eval-20261211T154420Z.md": {
+      "sha256": "7ae664128547fe6cb4bededa12c1b018e083bc658740b3ad1994cecffcc1bf5b",
+      "bytes": 17121
+    },
+    "guidance/cases-20261211T154627829140Z.jsonl": {
+      "sha256": "c105f70d71f65210e6d2946f8c0e83387067788b3ec8a3dac9ba0d010df7d55f",
+      "bytes": 138230
+    },
+    "guidance/eval-20261211T154917Z.json": {
+      "sha256": "48764cc3b2c13cfd8d586f3114a7ffd241490f648a0c9ee7958e69df7b04acaa",
+      "bytes": 151296
+    },
+    "guidance/eval-20261211T154917Z.md": {
+      "sha256": "c9ae3335e10c9572a67145cd856d4747efd7be96eae42eaa809e41aedbe312be",
+      "bytes": 18666
+    },
+    "ingest-execution.json": {
+      "sha256": "486a31141553dfb14435e2a6568aa6b51079fa2263459d5a316342fd4e3f27b8",
+      "bytes": 331
+    },
+    "pilot/cases-20261211T154455243952Z.jsonl": {
+      "sha256": "647e23aaaf3cfa5aca4a368cf0d7fc1ceb50331531a6299f13d4c19420e72664",
+      "bytes": 64200
+    },
+    "pilot/eval-20261211T154627Z.json": {
+      "sha256": "b30a8dca0050dac9d2931ef81c7cae55f10d99f7564830bb4d3a48d219f18c9e",
+      "bytes": 76941
+    },
+    "pilot/eval-20261211T154627Z.md": {
+      "sha256": "4d5e46a09d96a6f948c548c3797c4651de47484aec6568f62d00b9d7f3700836",
+      "bytes": 16249
+    },
+    "run-metadata.json": {
+      "sha256": "beee6d1ccd7c1281e411165d1827f6d7d529fe02757bdfc2c72b9410647dce2b",
+      "bytes": 1130
+    },
+    "suite-progress.json": {
+      "sha256": "b30c2d5d8dde3626e726afdaeb5d956812154939345c3c5fce1b8e20b3ed9ee0",
+      "bytes": 6554
+    },
+    "web-response.json": {
+      "sha256": "f0c62be8551e66381509860f0d51ad6eec2fb68309d1c7b03b5412cd3fa0d5be",
+      "bytes": 34098
+    }
+  },
+  "acceptance_state": "passed",
+  "required_criteria_count": 26,
+  "required_criteria_passed": 26,
+  "suites": {
+    "exceptions-linking-off": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "7/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 25,
+          "partial": 3
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "2/8",
+          "cited_in_answer": "1/8",
+          "cited_or_shown_to_reader": "8/8",
+          "answers_with_unstated_linked_exceptions": 7
+        },
+        "verification": {
+          "claims_generated": 28,
+          "claims_shown": 25,
+          "claims_dropped_over_limit": 0,
+          "rejected_by_rules": 1,
+          "rejected_by_model": 2,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 29874,
+          "completion_tokens": 2699,
+          "total_tokens": 32573
+        },
+        "latency_ms": {
+          "p50": 4507.5,
+          "max": 5685
+        }
+      },
+      "cases": [
+        {
+          "id": "X01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 1,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 2,
+          "claims_rejected": 2,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X05",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 0,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "X06",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 1,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X07",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X08",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        }
+      ]
+    },
+    "exceptions-linking-on": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "7/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "0/0",
+        "controls_without_evidence": "0/0",
+        "claim_support_labels": {
+          "supported": 26,
+          "partial": 8,
+          "unsupported": 2
+        },
+        "exceptions": {
+          "expected": 8,
+          "retrieved": "8/8",
+          "cited_in_answer": "4/8",
+          "cited_or_shown_to_reader": "8/8",
+          "answers_with_unstated_linked_exceptions": 4
+        },
+        "verification": {
+          "claims_generated": 36,
+          "claims_shown": 26,
+          "claims_dropped_over_limit": 4,
+          "rejected_by_rules": 5,
+          "rejected_by_model": 5,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 40454,
+          "completion_tokens": 3756,
+          "total_tokens": 44210
+        },
+        "latency_ms": {
+          "p50": 5929.5,
+          "max": 8096
+        }
+      },
+      "cases": [
+        {
+          "id": "X01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 6,
+          "claims_rejected": 0,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "X02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 5,
+          "claims_rejected": 0,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "X03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 1,
+          "claims_rejected": 5,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 1,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "X05",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 0,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "X06",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 1,
+          "claims_rejected": 0,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X07",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 2,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "X08",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 2,
+          "exception_check_status": "incomplete"
+        }
+      ]
+    },
+    "guidance": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 10,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "10/10",
+        "expected_article_ranked_first": "10/10",
+        "expected_article_cited": "10/10",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "2/2",
+        "claim_support_labels": {
+          "supported": 37,
+          "unsupported": 2
+        },
+        "exceptions": {
+          "expected": 1,
+          "retrieved": "1/1",
+          "cited_in_answer": "0/1",
+          "cited_or_shown_to_reader": "1/1",
+          "answers_with_unstated_linked_exceptions": 1
+        },
+        "verification": {
+          "claims_generated": 39,
+          "claims_shown": 37,
+          "claims_dropped_over_limit": 1,
+          "rejected_by_rules": 2,
+          "rejected_by_model": 0,
+          "expected_article_cited_before": "10/10",
+          "expected_article_cited_after": "10/10"
+        },
+        "tokens": {
+          "prompt_tokens": 82653,
+          "completion_tokens": 3829,
+          "total_tokens": 86482
+        },
+        "latency_ms": {
+          "p50": 15967,
+          "max": 19777
+        }
+      },
+      "cases": [
+        {
+          "id": "RMF01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "RMF02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "RMF03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "RMF04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "GEN01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "GEN02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 1,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "GPAI01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 2,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "GPAI02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 5,
+          "claims_rejected": 0,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "GPAI03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "GPAI04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "CTRL01",
+          "check": "abstained",
+          "claims_shown": 0,
+          "claims_rejected": 0,
+          "exception_check_status": null
+        },
+        {
+          "id": "CTRL02",
+          "check": "abstained",
+          "claims_shown": 0,
+          "claims_rejected": 0,
+          "exception_check_status": null
+        }
+      ]
+    },
+    "pilot": {
+      "summary": {
+        "checks": {
+          "citation_hit_needs_review": 8,
+          "abstained": 2
+        },
+        "expected_article_retrieved": "8/8",
+        "expected_article_ranked_first": "8/8",
+        "expected_article_cited": "8/8",
+        "correct_abstentions": "2/2",
+        "controls_without_evidence": "1/2",
+        "claim_support_labels": {
+          "supported": 28,
+          "partial": 5
+        },
+        "exceptions": {
+          "expected": 2,
+          "retrieved": "2/2",
+          "cited_in_answer": "1/2",
+          "cited_or_shown_to_reader": "2/2",
+          "answers_with_unstated_linked_exceptions": 3
+        },
+        "verification": {
+          "claims_generated": 33,
+          "claims_shown": 28,
+          "claims_dropped_over_limit": 7,
+          "rejected_by_rules": 4,
+          "rejected_by_model": 1,
+          "expected_article_cited_before": "8/8",
+          "expected_article_cited_after": "8/8"
+        },
+        "tokens": {
+          "prompt_tokens": 49378,
+          "completion_tokens": 3480,
+          "total_tokens": 52858
+        },
+        "latency_ms": {
+          "p50": 7222.5,
+          "max": 17055
+        }
+      },
+      "cases": [
+        {
+          "id": "D01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 1,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "D02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 1,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "D03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 1,
+          "exception_check_status": "incomplete"
+        },
+        {
+          "id": "D04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 4,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "A01",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 1,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "A02",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 1,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "A03",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 3,
+          "claims_rejected": 0,
+          "exception_check_status": "none"
+        },
+        {
+          "id": "A04",
+          "check": "citation_hit_needs_review",
+          "claims_shown": 5,
+          "claims_rejected": 1,
+          "exception_check_status": "complete"
+        },
+        {
+          "id": "N01",
+          "check": "abstained",
+          "claims_shown": 0,
+          "claims_rejected": 0,
+          "exception_check_status": null
+        },
+        {
+          "id": "N02",
+          "check": "abstained",
+          "claims_shown": 0,
+          "claims_rejected": 0,
+          "exception_check_status": null
+        }
+      ]
+    }
+  },
+  "web": {
+    "status": "answered",
+    "exception_check_status": "complete",
+    "claims_shown": 5,
+    "usage": {
+      "prompt_tokens": 8685,
+      "completion_tokens": 675,
+      "total_tokens": 9360
+    }
+  },
+  "scope": "Derived aggregate evidence only. Original ZIP retained separately; cloud endpoints, identities, resource names and local paths are not included. No independent human fidelity review."
+}

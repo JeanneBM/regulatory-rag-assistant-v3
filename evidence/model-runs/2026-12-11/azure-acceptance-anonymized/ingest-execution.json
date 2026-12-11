@@ -1,0 +1,10 @@
+{
+  "resource_group": "rg-redacted-lab",
+  "job": "ingest-redacted",
+  "execution": "ingest-redacted-execution",
+  "status": "Succeeded",
+  "start_time": "2026-12-11T15:34:20+00:00",
+  "images": [
+    "registry.example.invalid/project/app:REDACTED"
+  ]
+}

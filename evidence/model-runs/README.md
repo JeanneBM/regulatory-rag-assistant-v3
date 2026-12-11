@@ -13,6 +13,8 @@ reports here contain the reusable model outputs and quotations.
 
 | Directory | Contents | Status |
 | --- | --- | --- |
+| `2026-12-11/azure-acceptance-anonymized/` | Full anonymized reports, JSONL checkpoints, web response and metadata; original and derived checksums clearly separated | Same measured run; answer/source text and metrics preserved; infrastructure metadata anonymized |
+| `2026-12-11/azure-acceptance-summary.json` | Derived metrics and original-file hashes for 38-case Azure hybrid run plus web smoke at commit `3fb3f66`; original ZIP retained separately | Technical/citation acceptance passed; exceptions retrieved 8/8, cited 4/8, cited or displayed 8/8; human fidelity review open |
 | `2026-12-10/acceptance` | First 38-case GPT-4.1 run, four suites and acceptance summary | Failed full acceptance; two length errors |
 | `2026-12-10/retest` | Two executions of X01/X03/X07/D03 plus application commit | Both have 4/4 expected citations, zero technical errors; X07 still states its exception only in the warning |
 | `2026-12-10/completeness-134452` | X07/GEN01 run at commit `50f61f3`, original JSON/Markdown and commit companion | 2/2 expected citations, zero technical errors; X07 states the exception but a source condition is still omitted |
@@ -46,3 +48,8 @@ condition cases and a check that a model `supported` label cannot override the r
 For new paid runs, create a unique output directory and record its application
 commit beside its reports. Retry changed cases first; retain full acceptance runs
 separately. Never pool cases from different code versions into a new full-run score.
+
+The separately retained 11 December archive and its independently checked checksums are described in
+[Azure results](../v3-azure-acceptance-result-2026-12-11.md). It uses a different
+backend, corpus digest and operator-configured model from the earlier local runs;
+results are not pooled. All 20 manifest hashes match the original bytes.

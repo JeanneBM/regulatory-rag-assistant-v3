@@ -1,0 +1,328 @@
+{
+  "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+  "act_filter": null,
+  "backend": "azure-ai-search-hybrid",
+  "evidence": [
+    {
+      "id": "GPAI_TRANSPARENCY-page-6-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "article_title": "General-Purpose AI Code of Practice: Transparency",
+      "paragraph": null,
+      "point": null,
+      "label": "PDF page 6, part 1",
+      "text": " \n6 \nSignatories will provide to downstream providers the information contained in the most up -to-date \nModel Documentation that is intended for downstream providers, subject to the confidentiality \nsafeguards and conditions provided for under Articles 53(7) and 78 AI Act. Furthermore, without \nprejudice to the need to observe and protect intellectual property rights and confidential business \ninformation or trade secrets in accordance with Union and national law, Signatories will provide \nadditional information upon  a request from downstream providers insofar as such information is \nnecessary to enable them to have a good understanding of the capabilities and limitations of the \ngeneral-purpose AI model relevant for its integration into the downstream providers’ AI sys tem and \nto enable those downstream providers to comply with their obligations pursuant to the AI Act. \nSignatories will provide such information within a reasonable timeframe, and no later than 14 days of \nreceiving the request save for exceptional circumstances.  \nSignatories are encouraged to consider whether the documented information can be disclosed, in \nwhole or in part, to the public to promote public transparency. Some of this information may also be \nrequired in a summarised form as part of the training conten t summary that providers must make \npublicly available under Article 53(1), point (d), AI Act, according to a template to be provided by the \nAI Office.   \nMeasure 1.3 Ensuring quality, integrity, and security of information   \nSignatories will ensure that the documented information is controlled for quality and integrity, \nretained as evidence of compliance with obligations in the AI Act, and protected from unintended \nalterations. In the context of drawing -up, updating, and controlling the quality and security of the \ninformation and records, Signatories are encouraged to follow the established protocols and technical \nstandards. \n \nModel Documentation Form \nBelow is a static version of the Model Documentation Form. In this version, the input fields cannot be \nfilled in. A fillable version of this form is separately available. ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=6",
+      "score": 0.029857397079467773,
+      "reranker_score": 3.0556092262268066,
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "GPAI Code: Transparency PDF page 6, part 1"
+    },
+    {
+      "id": "GPAI_TRANSPARENCY-page-5-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "article_title": "General-Purpose AI Code of Practice: Transparency",
+      "paragraph": null,
+      "point": null,
+      "label": "PDF page 5, part 1",
+      "text": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b) , AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authori ties upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high -risk AI system built on a general -purpose AI model where the provider of the \nsystem is different from the provider of the model 1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open -source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 yea rs after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general -purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up -to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+      "score": 0.03102453239262104,
+      "reranker_score": 3.0279605388641357,
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "GPAI Code: Transparency PDF page 5, part 1"
+    },
+    {
+      "id": "AI_ACT-art-53-par-1-pt-a",
+      "act": "AI_ACT",
+      "article": "53",
+      "article_title": "Obligations for providers of general-purpose AI models",
+      "paragraph": "1",
+      "point": "a",
+      "label": "Article 53(1), point (a)",
+      "text": "1. Providers of general-purpose AI models shall:\n(a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "score": 0.03279569745063782,
+      "reranker_score": 2.963447093963623,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "AI Act Article 53(1), point (a)"
+    },
+    {
+      "id": "GPAI_TRANSPARENCY-page-4-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "article_title": "General-Purpose AI Code of Practice: Transparency",
+      "paragraph": null,
+      "point": null,
+      "label": "PDF page 4, part 1",
+      "text": " \n4 \nRecitals \nWhereas:  \n(a) The Signatories recognise the particular role and responsibility of providers of general -\npurpose AI models along the AI value chain, as the models they provide may form the basis \nfor a range of downstream AI systems, often provided by downstream providers that need a \ngood understanding of the models and their capabilities, both to enable the i ntegration of \nsuch models into their products and to fulfil their obligations under the AI Act (see recital 101 \nAI Act). \n(b) The Signatories recognise that in the case of a fine-tuning or other modification of a general-\npurpose AI model, where the natural or legal person, public authority, agency or other body \nthat modifies the model becomes the provider of the modified model su bject to the \nobligations for providers of general purpose AI models, their Commitments under the \nTransparency Chapter of the Code should be limited to that modification or fine -tuning, to \ncomply with the principle of proportionality (see recital 109 AI Act). In this context, \nSignatories should take into account relevant guidelines by the European Commission. \n(c) The Signatories recognise that, without exceeding the Commitments under the Transparency \nChapter of this Code, when providing information to the AI Office or to downstream providers \nthey may need to take into account market and technological developments, so that the \ninformation continues to serve its purpose of allowing the AI Office and national competent \nauthorities to fulfil their tasks under the AI Act, and downstream providers to integrate the \nSignatories’ models into AI systems and to comply with their obligations under the AI Act (see \nArticle 56(2), point (a), AI Act). \nThis Chapter of the Code focuses on the documentation obligations from Article 53(1), points (a) and \n(b), AI Act that are applicable to all providers of general-purpose AI models (without prejudice to the \nexception laid down in Article 53(2) AI Act), namely those concerning Annex XI, Section 1, and Annex \nXII AI Act. The documentation obligations concerning Annex XI, Section 2, AI Act, applicable only to \nproviders of general-purpose AI models with systemic risk are covered by Measure 10.1 of the Safety \nand Security Chapter of this Code. \n \n  ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=4",
+      "score": 0.03205128386616707,
+      "reranker_score": 2.955648899078369,
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "GPAI Code: Transparency PDF page 4, part 1"
+    },
+    {
+      "id": "GPAI_TRANSPARENCY-page-2-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "article_title": "General-Purpose AI Code of Practice: Transparency",
+      "paragraph": null,
+      "point": null,
+      "label": "PDF page 2, part 1",
+      "text": " \n2 \nIntroductory note by the Chair and \nVice-Chair of the Transparency Chapter. \nThe Transparency Chapter of the Code of Practice describes three Measures which Signatories commit \nto implementing to comply with their transparency obligations under Article 53(1), points (a) and (b), \nand the corresponding Annexes XI and XII of the AI Act.  \nTo facilitate compliance and fulfilment of the commitments contained in Measure 1.1, we include \na user-friendly Model Documentation Form which allows Signatories to easily compile the information \nrequired by the aforementioned provisions of the AI Act in a single place.  \nThe Model Documentation Form indicates for each item whether the information is intended for \ndownstream providers, the AI Office or national competent authorities. Information intended for the \nAI Office or national competent authorities is only to be made available following a request from the \nAI Office, either ex officio or based on a request to the AI Office from national competent authorities. \nSuch requests will state the legal basis and purpose of the request and will concern only items from \nthe Form that are strictly necessary for the AI Office to fulfil its tasks under the AI Act at the time of \nthe request, or for national competent authorities to exercise their supervisory tasks under the AI Act \nat the time of the request, in particular to assess compliance of providers high-risk AI systems built on \ngeneral-purpose AI models where the provider of the system is different from the provider of the \nmodel.  \nIn accordance with Article 78 AI Act, the recipients of any of the information contained in the Model \nDocumentation Form are obliged to respect the confidentiality of the information obtained,  \nin particular intellectual property rights and confidential business information or trade secrets, and  \nto put in place adequate and effective cybersecurity measures to protect the security and \nconfidentiality of the information obtained.  \n  ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=2",
+      "score": 0.024099882692098618,
+      "reranker_score": 2.8840460777282715,
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "GPAI Code: Transparency PDF page 2, part 1"
+    },
+    {
+      "id": "AI_ACT-art-53-par-1-pt-b",
+      "act": "AI_ACT",
+      "article": "53",
+      "article_title": "Obligations for providers of general-purpose AI models",
+      "paragraph": "1",
+      "point": "b",
+      "label": "Article 53(1), point (b)",
+      "text": "1. Providers of general-purpose AI models shall:\n(b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii) contain, at a minimum, the elements set out in Annex XII;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "score": 0.032522473484277725,
+      "reranker_score": 2.772742748260498,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "modifies": [],
+      "citation": "AI Act Article 53(1), point (b)"
+    },
+    {
+      "id": "AI_ACT-art-91-par-1",
+      "act": "AI_ACT",
+      "article": "91",
+      "article_title": "Power to request documentation and information",
+      "paragraph": "1",
+      "point": null,
+      "label": "Article 91(1)",
+      "text": "1. The Commission may request the provider of the general-purpose AI model concerned to provide the documentation drawn up by the provider in accordance with Articles 53 and 55, or any additional information that is necessary for the purpose of assessing compliance of the provider with this Regulation.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_91",
+      "score": 0.022208739072084427,
+      "reranker_score": 2.6862523555755615,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "search",
+      "linked_exceptions": [],
+      "modifies": [],
+      "citation": "AI Act Article 91(1)"
+    },
+    {
+      "id": "AI_ACT-art-54-par-3-pt-b",
+      "act": "AI_ACT",
+      "article": "54",
+      "article_title": "Authorised representatives of providers of general-purpose AI models",
+      "paragraph": "3",
+      "point": "b",
+      "label": "Article 54(3), point (b)",
+      "text": "3. The authorised representative shall perform the tasks specified in the mandate received from the provider. It shall provide a copy of the mandate to the AI Office upon request, in one of the official languages of the institutions of the Union. For the purposes of this Regulation, the mandate shall empower the authorised representative to carry out the following tasks:\n(b) keep a copy of the technical documentation specified in Annex XI at the disposal of the AI Office and national competent authorities, for a period of 10 years after the general-purpose AI model has been placed on the market, and the contact details of the provider that appointed the authorised representative;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_54",
+      "score": 0.02941812574863434,
+      "reranker_score": 2.589836597442627,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "search",
+      "linked_exceptions": [
+        "AI_ACT-art-54-par-6"
+      ],
+      "modifies": [],
+      "citation": "AI Act Article 54(3), point (b)"
+    },
+    {
+      "id": "AI_ACT-art-53-par-2",
+      "act": "AI_ACT",
+      "article": "53",
+      "article_title": "Obligations for providers of general-purpose AI models",
+      "paragraph": "2",
+      "point": null,
+      "label": "Article 53(2)",
+      "text": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "score": null,
+      "reranker_score": null,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "linked_exception",
+      "linked_exceptions": [],
+      "modifies": [
+        "AI_ACT-art-53-par-1-pt-a",
+        "AI_ACT-art-53-par-1-pt-b",
+        "GPAI_TRANSPARENCY-page-2-part-1",
+        "GPAI_TRANSPARENCY-page-4-part-1",
+        "GPAI_TRANSPARENCY-page-5-part-1",
+        "GPAI_TRANSPARENCY-page-6-part-1"
+      ],
+      "citation": "AI Act Article 53(2)"
+    },
+    {
+      "id": "AI_ACT-art-54-par-6",
+      "act": "AI_ACT",
+      "article": "54",
+      "article_title": "Authorised representatives of providers of general-purpose AI models",
+      "paragraph": "6",
+      "point": null,
+      "label": "Article 54(6)",
+      "text": "6. The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available, unless the general-purpose AI models present systemic risks.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_54",
+      "score": null,
+      "reranker_score": null,
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "retrieval": "linked_exception",
+      "linked_exceptions": [],
+      "modifies": [
+        "AI_ACT-art-54-par-3-pt-b"
+      ],
+      "citation": "AI Act Article 54(6)"
+    }
+  ],
+  "claims": [
+    {
+      "statement": "Providers of general-purpose AI models shall draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, containing at least the information set out in Annex XI, for providing it upon request to the AI Office and national competent authorities.",
+      "unit_id": "AI_ACT-art-53-par-1-pt-a",
+      "act": "AI_ACT",
+      "article": "53",
+      "label": "Article 53(1), point (a)",
+      "citation": "AI Act Article 53(1), point (a)",
+      "quote": "1. Providers of general-purpose AI models shall:\n(a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "support": "supported",
+      "support_note": "",
+      "support_method": "model"
+    },
+    {
+      "statement": "Providers of general-purpose AI models shall draw up, keep up-to-date and make available information and documentation to providers of AI systems intending to integrate the general-purpose AI model, enabling them to understand the model's capabilities and limitations and comply with their obligations, containing at least the elements set out in Annex XII.",
+      "unit_id": "AI_ACT-art-53-par-1-pt-b",
+      "act": "AI_ACT",
+      "article": "53",
+      "label": "Article 53(1), point (b)",
+      "citation": "AI Act Article 53(1), point (b)",
+      "quote": "1. Providers of general-purpose AI models shall:\n(b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii) contain, at a minimum, the elements set out in Annex XII;",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "support": "supported",
+      "support_note": "",
+      "support_method": "model"
+    },
+    {
+      "statement": "Signatories commit to drawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing relevant information to downstream providers and the AI Office upon request, and ensuring quality, security, and integrity of the documented information in accordance with Measure 1.3.",
+      "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "label": "PDF page 5, part 1",
+      "citation": "GPAI Code: Transparency PDF page 5, part 1",
+      "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b) , AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authori ties upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high -risk AI system built on a general -purpose AI model where the provider of the \nsystem is different from the provider of the model 1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open -source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 yea rs after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general -purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up -to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "support": "supported",
+      "support_note": "",
+      "support_method": "model"
+    },
+    {
+      "statement": "Signatories, when placing a general-purpose AI model on the market, will have documented at least all the information referred to in the Model Documentation Form and update it to reflect relevant changes, keeping previous versions for 10 years after the model has been placed on the market.",
+      "unit_id": "GPAI_TRANSPARENCY-page-5-part-1",
+      "act": "GPAI_TRANSPARENCY",
+      "article": null,
+      "label": "PDF page 5, part 1",
+      "citation": "GPAI Code: Transparency PDF page 5, part 1",
+      "quote": " \n5 \nCommitment 1 Documentation  \n \nLEGAL TEXT: Articles 53(1)(a), 53(1)(b), 53(2), 53(7), and Annexes XI and XII AI Act \nIn order to fulfil the obligations in Article 53(1), points (a) and (b) , AI Act, Signatories commit to \ndrawing up and keeping up-to-date model documentation in accordance with Measure 1.1, providing \nrelevant information to providers of AI systems who intend to integrate the general-purpose AI model \ninto their AI systems (‘downstream providers’ hereafter), and to the AI Office upon request (possibly \non behalf of national competent authori ties upon request to the AI Office when this is strictly \nnecessary for the exercise of their supervisory tasks under the AI Act, in particular to assess the \ncompliance of a high -risk AI system built on a general -purpose AI model where the provider of the \nsystem is different from the provider of the model 1), in accordance with Measure 1.2, and ensuring \nquality, security, and integrity of the documented information in accordance with Measure 1.3. In \naccordance with Article 53(2) AI Act, these Measures do not apply to providers of general-purpose AI \nmodels released under a free and open -source license that satisfy the conditions specified in that \nprovision, unless the model is a general-purpose AI model with systemic risk. \nMeasure 1.1 Drawing up and keeping up-to-date model documentation    \nSignatories, when placing a general-purpose AI model on the market, will have documented at least \nall the information referred to in the Model Documentation Form below (hereafter this information \nis referred to as the ‘Model Documentation’). Signatories may choose to complete the Model \nDocumentation Form provided in the Appendix to comply with this commitment. \nSignatories will update the Model Documentation to reflect relevant changes in the information \ncontained in the Model Documentation, including in relation to updated versions of the same model, \nwhile keeping previous versions of the Model Documentation for a period ending 10 yea rs after the \nmodel has been placed on the market.  \nMeasure 1.2 Providing relevant information  \nSignatories, when placing a general -purpose AI model on the market, will publicly disclose via their \nwebsite, or via other appropriate means if they do not have a website, contact information for the AI \nOffice and downstream providers to request access to the relevant information contained in the \nModel Documentation, or other necessary information.  \nSignatories will provide, upon a request from the AI Office pursuant to Articles 91 or 75(3) AI Act for \none or more elements of the Model Documentation, or any additional information, that are necessary \nfor the AI Office to fulfil its tasks under the AI Act or for national competent authorities to exercise \ntheir supervisory tasks under the AI Act, in particular to assess compliance of high-risk AI systems built \non general-purpose AI models where the provider of the system is different from the provider of the \nmodel,2 the requested information in its most up -to-date form, within the period specified in the AI \nOffice’s request in accordance with Article 91(4) AI Act.  \n \n1 See Article 75(1) and (3) AI Act and Article 88(2) AI Act.   \n2 See Article 75(1) and (3) and Article 88(2) AI Act  ",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118120#page=5",
+      "source_type": "voluntary_code",
+      "version": "Final, 10 July 2025",
+      "support": "supported",
+      "support_note": "",
+      "support_method": "model"
+    },
+    {
+      "statement": "The obligations to prepare and provide technical documentation and information to the AI Office and downstream providers do not apply to providers of AI models released under a free and open-source licence that allows access, usage, modification, and distribution, and whose parameters and model information are publicly available, except this exception does not apply to general-purpose AI models with systemic risks.",
+      "unit_id": "AI_ACT-art-53-par-2",
+      "act": "AI_ACT",
+      "article": "53",
+      "label": "Article 53(2)",
+      "citation": "AI Act Article 53(2)",
+      "quote": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+      "source_type": "eu_regulation",
+      "version": "original published act",
+      "support": "supported",
+      "support_note": "",
+      "support_method": "model"
+    }
+  ],
+  "rejected_claims": [],
+  "abstention_reason": "",
+  "exception_check": {
+    "status": "complete",
+    "linked": 1,
+    "covered": [
+      "AI Act Article 53(2)"
+    ],
+    "missing": []
+  },
+  "quarantined_evidence": [],
+  "usage": {
+    "prompt_tokens": 8685,
+    "completion_tokens": 675,
+    "total_tokens": 9360
+  },
+  "timings_ms": {
+    "retrieve_ms": 1361,
+    "generate_ms": 4450,
+    "verify_ms": 2006,
+    "total_ms": 7817
+  },
+  "disclaimer": "Research support only. Answers quote the original published acts, not consolidated versions. NIST AI RMF is voluntary guidance, not EU law. Answers are not legal advice or a compliance assessment.",
+  "corpus_sha256": "732c169b1a18592aa611827b3b4282d091a546387bff0d75eadca14139f86f87",
+  "claims_dropped": 2,
+  "generation_stats": {
+    "statement_repairs": 0,
+    "exception_completion_calls": 1,
+    "claims_replaced_for_exceptions": 2
+  },
+  "status": "answered"
+}

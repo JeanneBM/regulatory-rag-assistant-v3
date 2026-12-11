@@ -1,9 +1,13 @@
 # v3 on Azure: acceptance runbook
 
-**Status: no full Azure v3 acceptance result yet.** The first full, 38-case model
-run used local TF-IDF and failed. Focused follow-ups and offline replay do not
-replace a full run on the current code. Retained raw results and checksums are
-indexed in [model-runs](../evidence/model-runs/README.md).
+**Status: full Azure v3 technical/citation acceptance passed on 11 December 2026**
+at application commit `3fb3f66`: 38 cases plus web smoke, zero technical errors.
+Linking-on retrieved 8/8 expected exceptions, cited 4/8 and cited or displayed 8/8.
+This is not independent semantic fidelity validation; source-comparison concerns
+and human review remain open. See [results](../evidence/v3-azure-acceptance-result-2026-12-11.md)
+and [derived metrics and original-file checksums](../evidence/model-runs/2026-12-11/azure-acceptance-summary.json).
+Earlier local failed runs remain unchanged. The instructions below are for a new
+deployment; do not rerun paid cases just to inspect retained outputs.
 
 ## What is ready
 
@@ -12,7 +16,8 @@ literal-term search can recover a defining page outside the hybrid top eight.
 Only explicit defining text is promoted; source filters and semantic score floors
 still apply. This is general query logic, not a GEN01-to-page mapping. It adds one
 Search request for definition intent and no additional embedding or chat call.
-Its Azure service behaviour still needs the live test below.
+The retained Azure run includes GEN01 and passed its expected-source citation check.
+This observed development result does not guarantee all future definition queries.
 
 The full test runs these cohorts separately:
 
