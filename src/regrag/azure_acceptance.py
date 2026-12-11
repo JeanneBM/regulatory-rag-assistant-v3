@@ -6,7 +6,10 @@ import time
 
 import requests
 
-from regrag.run_evidence import write_json
+from regrag.run_evidence import executable, write_json
+
+# Container Apps job execution states that will not turn into Succeeded.
+FAILED_STATES = {"Failed", "Stopped", "Canceled", "Cancelled", "Degraded"}
 
 
 def wait_for_ingest(seconds: int, output, run=subprocess.run, clock=time.monotonic, sleep=time.sleep) -> dict:
@@ -15,7 +18,7 @@ def wait_for_ingest(seconds: int, output, run=subprocess.run, clock=time.monoton
         raise ValueError("Waiting for ingest needs AZURE_RESOURCE_GROUP and INGEST_JOB_NAME from azd")
     deadline, selected = clock() + seconds, None
     while True:
-        response = run(["az", "containerapp", "job", "execution", "list", "--name", job,
+        response = run([executable("az"), "containerapp", "job", "execution", "list", "--name", job,
                         "--resource-group", group, "--output", "json", "--only-show-errors"],
                        check=True, capture_output=True, text=True, timeout=60)
         executions = json.loads(response.stdout)
@@ -32,7 +35,7 @@ def wait_for_ingest(seconds: int, output, run=subprocess.run, clock=time.monoton
         write_json(output / "ingest-execution.json", snapshot)
         if state == "Succeeded":
             return snapshot
-        if state in {"Failed", "Stopped", "Canceled", "Cancelled"}:
+        if state in FAILED_STATES:
             raise RuntimeError(f"Ingest {selected} ended with {state}; no chat calls made")
         remaining = deadline - clock()
         if remaining <= 0:

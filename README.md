@@ -325,7 +325,7 @@ Historical replay is never presented as a fresh model score.
 
 The [deployment and test manual](evidence/web-validation-manual.md) documents the commands, pass criteria and captured evidence for the local browser test and the Azure API smoke test.
 
-Requirements: [Azure Developer CLI](https://aka.ms/azd), Azure CLI, and Owner (or Contributor plus Role Based Access Control Administrator) rights on the subscription, because the template assigns roles. No local Docker is needed because the image is built in Azure Container Registry.
+Requirements: [Azure Developer CLI](https://aka.ms/azd) 1.24.3 or newer, Azure CLI, and Owner (or Contributor plus Role Based Access Control Administrator) rights on the subscription, because the template assigns roles. No local Docker is needed because the image is built in Azure Container Registry.
 
 ```bash
 azd auth login && az login

@@ -159,7 +159,7 @@ def test_live_mode_rejects_local_settings_before_any_network_call(tmp_path):
     assert not all(r["passed"] for r in rows)
 
 
-@pytest.mark.parametrize("final", ["Succeeded", "Failed"])
+@pytest.mark.parametrize("final", ["Succeeded", "Failed", "Degraded"])
 def test_wait_follows_latest_execution_and_never_uses_an_older_success(monkeypatch, tmp_path, final):
     monkeypatch.setenv("AZURE_RESOURCE_GROUP", "rg-lab")
     monkeypatch.setenv("INGEST_JOB_NAME", "ingest-lab")
@@ -170,8 +170,8 @@ def test_wait_follows_latest_execution_and_never_uses_an_older_success(monkeypat
         return SimpleNamespace(stdout=json.dumps([
             {"name": "old", "properties": {"startTime": "2026-12-09", "status": "Succeeded"}},
             {"name": "new", "properties": {"startTime": "2026-12-10", "status": next(states)}}]))
-    if final == "Failed":
-        with pytest.raises(RuntimeError, match="Failed"):
+    if final != "Succeeded":
+        with pytest.raises(RuntimeError, match=final):
             azure_acceptance.wait_for_ingest(60, tmp_path, run=run, sleep=lambda _: None)
     else:
         assert azure_acceptance.wait_for_ingest(60, tmp_path, run=run, sleep=lambda _: None)["execution"] == "new"

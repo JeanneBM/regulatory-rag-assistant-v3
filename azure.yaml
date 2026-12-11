@@ -14,8 +14,11 @@ services:
       path: Dockerfile
       # Built in Azure Container Registry: no local Docker needed.
       remoteBuild: true
+      # One NAME=VALUE item per argument: azd adds `--build-arg` itself and, for
+      # remote ACR builds (azd 1.24.3+), splits each item at "=". Older azd versions
+      # drop build arguments for remote builds; the acceptance preflight then sees
+      # an image without this commit and stops before any paid model call.
       buildArgs:
-        - --build-arg
         - REGRAG_APPLICATION_COMMIT=${REGRAG_APPLICATION_COMMIT}
 hooks:
   postdeploy:

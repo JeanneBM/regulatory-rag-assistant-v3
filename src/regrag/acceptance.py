@@ -23,7 +23,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-from regrag.run_evidence import seal, source_revision, write_json
+from regrag.run_evidence import executable, seal, source_revision, write_json
 
 EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
 LINK_PROBES = {
@@ -40,9 +40,26 @@ SMOKE_QUESTION = ("Under the AI Act, what technical documentation must providers
 V2_REFERENCE = {"pilot": {"cited": "8/8", "abstained": "2/2"}, "guidance": {"cited": "10/10", "abstained": "2/2"}}
 
 
-def load_azd_env(run=subprocess.run, prefer_azd: bool = False) -> dict[str, str]:
-    """Load azd values; live validation prefers deployed application settings over stale exports."""
-    output = run(["azd", "env", "get-values"], capture_output=True, text=True, check=True).stdout
+DEPLOYED_PREFIXES = ("REGRAG_", "AZURE_SEARCH_", "AZURE_OPENAI_", "AZURE_STORAGE_")
+DEPLOYED_KEYS = {"WEB_URL", "INGEST_JOB_NAME", "AZURE_RESOURCE_GROUP"}
+# Local-only settings that the CLI keeps from the terminal in live mode.
+LOCAL_ONLY_KEYS = {"REGRAG_LOCAL_DIR"}
+
+
+def _deployed_setting(key: str) -> bool:
+    return key.startswith(DEPLOYED_PREFIXES) or key in DEPLOYED_KEYS
+
+
+def load_azd_env(run=subprocess.run, prefer_azd: bool = False, log=None) -> dict[str, str]:
+    """Load azd values; live validation prefers deployed application settings over stale exports.
+
+    With `prefer_azd`, the CLI must mirror the deployed web app: azd values replace
+    terminal exports, and application settings that azd does not provide are removed
+    from this process (for example `AZURE_OPENAI_API_KEY` or `REGRAG_TOP_K` left over
+    from a local run). The lab template accepts Entra ID only, so a stale key would
+    make every model call fail. Only the names of removed variables are reported.
+    """
+    output = run([executable("azd"), "env", "get-values"], capture_output=True, text=True, check=True).stdout
     values = {}
     for line in output.splitlines():
         if "=" not in line or line.lstrip().startswith("#"):
@@ -51,12 +68,17 @@ def load_azd_env(run=subprocess.run, prefer_azd: bool = False) -> dict[str, str]
         parts = shlex.split(raw) if raw.strip() else [""]
         values[key.strip()] = parts[0] if parts else ""
     for key, value in values.items():
-        deployed_setting = key.startswith(("REGRAG_", "AZURE_SEARCH_", "AZURE_OPENAI_", "AZURE_STORAGE_")) or key in {
-            "WEB_URL", "INGEST_JOB_NAME", "AZURE_RESOURCE_GROUP"}
-        if prefer_azd and deployed_setting:
+        if prefer_azd and _deployed_setting(key):
             os.environ[key] = value
         else:
             os.environ.setdefault(key, value)
+    if prefer_azd:
+        stale = sorted(key for key in os.environ
+                       if _deployed_setting(key) and key not in values and key not in LOCAL_ONLY_KEYS)
+        for key in stale:
+            del os.environ[key]
+        if stale and log:
+            log("Ignoring terminal settings not used by the deployed app: " + ", ".join(stale))
     return values
 
 
