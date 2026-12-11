@@ -71,6 +71,11 @@ This mode is off by default because it adds model/search calls. It has been test
 offline; the Azure results above predate this change.
 [Behavior, configuration and limitations](docs/additional-exception-review.md).
 
+A [three-arm comparison protocol](docs/optimality-comparison.md) is prepared to
+measure the audit's safety, usefulness, token and latency trade-offs. Its 24-question
+draft has source references and provisional rubrics; human reference review and
+model execution remain pending. Offline preparation makes no model calls.
+
 <details>
 <summary>How exception linking works and earlier development results</summary>
 
