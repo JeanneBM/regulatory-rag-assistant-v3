@@ -4,20 +4,19 @@
 an answer that cites the right source and still leaves out the exception.**
 The code base is v2's, imported unchanged in the first commit; v3 adds exception links,
 retrieval of linked exceptions, an exception-aware answer step and a completeness check.
-v3 has been validated offline, on the real imported corpus, and in a first model-backed
-run on 10 December with GPT-4.1 and local TF-IDF retrieval. That run **failed acceptance**:
-two exception cases hit the statement-length limit; the expected exception was cited
-in 5/8 cases with linking on and 0/8 with linking off. This is citation coverage, not
-an independently reviewed fidelity score. See the [run analysis](evidence/v3-model-run-2026-12-10.md).
-Two subsequent four-case runs at PR #4's merge commit had no technical errors and
-4/4 expected citations, while X07 still left its scope exception to the warning.
-The [X07/GEN01 follow-up](evidence/v3-completeness-result-2026-12-10.md) now records
-2/2 expected citations with no technical errors. GEN01 gives the definition and X07
-states the scope exception, but source comparison still finds an omitted condition
-in X07 despite its model `supported` label. A subsequent
-[known-condition guard](evidence/v3-scope-guard-2026-12-10.md) now flags that captured
-claim as `partial` in offline replay, independently of the model label. It does not
-rewrite the historical output or establish general condition coverage. Human fidelity review remains open.
+**Full Azure v3 acceptance passed on 11 December 2026** at commit `3fb3f66`:
+38 CLI cases plus deployed-web smoke, zero technical errors and four correct control
+abstentions. With exception linking on, expected exceptions were retrieved in 8/8,
+cited in the answer in 4/8, and cited or displayed with source text in 8/8.
+**This is technical/citation acceptance, not independent semantic fidelity validation.**
+A targeted source comparison still finds scope and modality concerns.
+[Result and limitations](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
+[Derived metrics and original-file checksums](evidence/model-runs/2026-12-11/azure-acceptance-summary.json).
+
+Earlier local GPT-4.1 runs on 10 December failed full acceptance and then improved on
+focused development cases. Their original outputs and analyses remain retained;
+they are not pooled with the Azure GPT-4.1-mini result. The narrow recorded-condition
+guard does not establish general condition coverage. Human fidelity review remains open.
 Historical model-backed results
 further below are v2's unless explicitly labelled v3.
 The tool remains research support, not a production-readiness or compliance assessment.
@@ -112,27 +111,23 @@ Without model configuration, the local application returns excerpts only.
 
 ## Project status
 
-**v3** (10 December 2026): offline tests, lint and UI regression pass; on the real imported
-corpus the linker finds 28 exception phrases with 0 unresolved, CI enforces eight known
-rule/exception pairs, and the expected exception is in the evidence for every exception
-case. See the [retrieval evidence](evidence/v3-exception-links-2026-12-09.md).
-The first [GPT-4.1 run](evidence/v3-model-run-2026-12-10.md) used local retrieval and failed
-acceptance on two length errors. Two focused runs after PR #4 had 4/4 expected citations
-and no technical errors. The [two-case follow-up](evidence/v3-completeness-result-2026-12-10.md)
-then had 2/2 expected citations with no technical errors; semantic qualifications still
-need human review. The [original outputs and offline replays](evidence/model-runs/README.md)
-are retained so measured results can be reused. An Azure deployment of schema v3 remains
-untested; see the [Azure test runbook](docs/azure-v3-test-runbook.md).
+**v3** (11 December 2026): full Azure acceptance passed on the clean deployed
+commit `3fb3f66`, with Azure AI Search and the operator-configured GPT-4.1-mini.
+Pilot citations were 8/8 with 2/2 abstentions; guidance citations 10/10 with 2/2
+abstentions. Linking-on retrieved all eight expected exceptions; four were cited
+in the answer and all eight were cited or displayed with source text. The web
+smoke also passed. The [derived run summary and original-file hashes](evidence/model-runs/2026-12-11/azure-acceptance-summary.json)
+are retained here; the original ZIP is preserved separately and its checksum verification passed.
+See [full results, usage and semantic concerns](evidence/v3-azure-acceptance-result-2026-12-11.md).
 
-The next full run can use `regrag acceptance --azd-env --azure-live --wait-ingest 1800`
-after deploying the current commit. This mode checks the deployed version and settings,
-requires all four complete cohorts, makes pilot/guidance citation and abstention targets
-blocking, and retains per-question checkpoints, provenance, SHA-256 checksums and a ZIP.
-Azure Search now includes bounded definition lookup as well as hybrid retrieval.
-These are [implementation checks](evidence/v3-azure-acceptance-implementation-2026-12-10.md),
-not an Azure acceptance result. The deploy workflow can optionally run and archive the
-same paid test. General condition omissions and incorrect transfer of qualifiers between
-sentences remain semantic limitations.
+The dedicated lab was removed according to the operator's cleanup transcript;
+final billed cost remains unverified. Independent human fidelity review remains
+open. Citation coverage and visible warning text do not prove complete answers.
+Earlier failed local runs and focused follow-ups remain historical evidence.
+
+For a new deployment or changed application revision, follow the
+[Azure test runbook](docs/azure-v3-test-runbook.md). Reuse retained results for
+offline review before spending tokens on another run.
 
 **v2 results (inherited; not re-run with v3):**
 
