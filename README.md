@@ -104,6 +104,14 @@ can now enter the same bounded rewrite as an actor error alone.
 [Offline checks for P01 and E07 and the separate X03 model run](evidence/scoped-verification-2026-12-14.md)
 document which paths were exercised.
 
+For English questions about the conditions of an exception in a named,
+nested GPAI Code recital, the assistant can extract a complete subpoint
+together with its introductory acknowledgement. The model checks relevance
+before the usual support check. The reader keeps the full page as evidence.
+This requires an unambiguous, self-contained item on one page.
+[Scope, limitations and the P01/E07 results](evidence/recital-scope-2026-12-15.md)
+distinguish the prior model run from the offline replay.
+
 Evaluation reports distinguish a citation to any part of an exception from
 citations to all required units. For acceptance, each required unit must be
 cited or shown with its source text. The [December 14 exploratory run](evidence/final240-2026-12-14.md)

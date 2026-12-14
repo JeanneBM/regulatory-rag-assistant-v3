@@ -190,7 +190,8 @@ class Assistant:
                             generated["claims"], self.verifier, self.policy)
                     timings["verify_ms"] = round((perf_counter() - start) * 1000)
                     _add_usage(usage, verify_usage)
-                    if self.claim_repair:
+                    # A rejected source extract must not be rewritten from the wider PDF page.
+                    if self.claim_repair and not result["generation_stats"].get("recital_scope"):
                         start = perf_counter()
                         with telemetry.span("regrag.claim_repair") as current:
                             accepted, rejected = self._repair(question, accepted, rejected, evidence, usage, result)
