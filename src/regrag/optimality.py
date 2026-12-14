@@ -64,7 +64,7 @@ def validate_cohort(cohort):
     return cases
 
 
-def prepare(cases_path, output, repeats=3, seed=20261211):
+def prepare(cases_path, output, repeats=3, seed=20261211, exploratory=False):
     if not 1 <= repeats <= 10:
         raise ValueError("Use 1..10 repeats")
     cohort = read(cases_path)
@@ -85,6 +85,7 @@ def prepare(cases_path, output, repeats=3, seed=20261211):
         task["review_id"] = f"R{blind:04d}"
     plan = {"schema": 1, "cohort": cohort, "cohort_sha256": digest(cohort), "repeats": repeats,
             "seed": seed, "variants": VARIANTS,
+            "reference_policy": "exploratory_unreviewed" if exploratory else "human_review_required",
             "thresholds": cohort.get("decision_thresholds", THRESHOLDS), "schedule": schedule,
             "interpretation": "Exploratory comparison of these arms, not proof of global optimality"}
     plan["plan_sha256"] = digest(plan)
@@ -92,6 +93,8 @@ def prepare(cases_path, output, repeats=3, seed=20261211):
     write_json(output / "plan.json", plan)
     print(f"Prepared {len(cases)} questions x {repeats} repeats x 3 arms = {len(schedule)} answers; no model calls.")
     print("Reference review: " + cohort["reference_review"]["status"])
+    if exploratory:
+        print("Exploratory collection only: reference review status is unchanged; expert validation is not claimed.")
     return plan
 
 
@@ -120,26 +123,33 @@ class Meter:
     Internal SDK retries are not separately visible. No prompts, endpoints or keys
     are logged here. Missing provider usage is explicitly retained as unknown.
     """
-    def __init__(self, client, path):
+    def __init__(self, client, path, budget=None):
         self.client, self.path, self.task = client, path, None
         self.events = []
+        self.budget = budget
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.chat_create))
         self.embeddings = SimpleNamespace(create=self.embedding_create)
 
     def call(self, kind, method, kwargs):
         row = {"review_id": self.task, "kind": kind, "deployment": kwargs.get("model")}
+        if self.budget:
+            self.budget.reserve(kind, kwargs)
         try:
             response = method(**kwargs)
         except Exception as exc:
             row.update(error_type=type(exc).__name__, usage=None)
             self.events.append(row)
             append(self.path, row)
+            if self.budget:
+                self.budget.settle(None)
             raise
         usage = getattr(response, "usage", None)
         row["usage"] = ({k: getattr(usage, k, None) for k in
                          ("prompt_tokens", "completion_tokens", "total_tokens")} if usage else None)
         self.events.append(row)
         append(self.path, row)
+        if self.budget:
+            self.budget.settle(row["usage"])
         return response
 
     def chat_create(self, **kwargs):
@@ -168,16 +178,33 @@ def collect(plan, output, assistant, meter=None, log=print):
         if row.get("check") == "error":
             row.pop("error", None)
         append(output / "results.jsonl", {**task, "result": row})
-        log(f"{task['review_id']}: checkpoint saved")
+        cost = f"; estimated PLN {meter.budget.spent:.4f}" if meter and meter.budget else ""
+        log(f"{task['review_id']}: checkpoint saved{cost}")
+        if meter and meter.budget and meter.budget.stopped:
+            return False
+    return True
 
 
-def run(output, execute=False, max_answers=0):
+def reference_policy(plan, exploratory):
+    review = plan["cohort"]["reference_review"]
+    approved = review["status"] == "approved" and review.get("reviewer") and review.get("reviewed_at")
+    policy = plan.get("reference_policy", "human_review_required")
+    if policy == "exploratory_unreviewed":
+        if not exploratory:
+            raise ValueError("This exploratory plan also requires run --exploratory")
+    elif policy != "human_review_required" or exploratory:
+        raise ValueError("Prepare a fresh plan with --exploratory; do not relabel an existing plan")
+    elif not approved:
+        raise ValueError("References and rubrics require named human approval before collection")
+    return policy
+
+
+def run(output, execute=False, max_answers=0, exploratory=False, max_pln=None,
+        input_usd=.44, output_usd=1.76, usd_pln=4.0, tax=1.23):
     plan = load_plan(output)
     if not execute or max_answers < len(plan["schedule"]):
         raise ValueError("Paid collection requires --execute and --max-answers covering the full schedule")
-    review = plan["cohort"]["reference_review"]
-    if review["status"] != "approved" or not review.get("reviewer") or not review.get("reviewed_at"):
-        raise ValueError("References and rubrics require named human approval before collection")
+    policy = reference_policy(plan, exploratory)
     if (output / "results.jsonl").exists() or (output / "runtime.json").exists():
         raise ValueError("Collection already started; preserve its evidence and prepare a new directory")
     revision = source_revision(ROOT)
@@ -191,12 +218,21 @@ def run(output, execute=False, max_answers=0):
                        log_questions=False, appinsights_connection_string="")
     if not settings.generation_enabled:
         raise ValueError("A configured chat model is required")
+    budget = None
+    if max_pln is not None:
+        from regrag.trial_budget import TrialBudget
+        if settings.backend != "local":
+            raise ValueError("The spending guard covers local retrieval plus text chat, not Azure Search/embeddings")
+        budget = TrialBudget(output / "budget.json", max_pln,
+                             [settings.chat_deployment, settings.verifier_deployment or settings.chat_deployment],
+                             input_usd, output_usd, usd_pln, tax)
     assistant = build_assistant(settings, log=lambda _: None)
     if not assistant.manifest or not assistant.manifest.get("corpus_sha256"):
         raise ValueError("A corpus manifest is required for a comparable run")
     if assistant.manifest["corpus_sha256"] != plan["cohort"]["corpus_sha256"]:
         raise ValueError("Corpus differs from reviewed reference snapshot; review and prepare again")
     runtime = {"utc": datetime.now(UTC).isoformat(), "source": revision, "plan_sha256": plan["plan_sha256"],
+               "reference_policy": policy, "reference_review": plan["cohort"]["reference_review"],
                "backend": assistant.retriever.name, "corpus_sha256": assistant.manifest["corpus_sha256"],
                "chat": settings.chat_deployment,
                "verifier": settings.verifier_deployment or settings.chat_deployment,
@@ -204,14 +240,25 @@ def run(output, execute=False, max_answers=0):
                "top_k": settings.top_k, "semantic_ranker": settings.semantic_ranker,
                "min_reranker_score": settings.min_reranker_score, "min_lexical_score": settings.min_lexical_score,
                "api_version": settings.openai_api_version,
-               "note": "Deployment model/version must also be frozen externally. No PLN hard cap is enforced."}
+               "spending_guard": budget.snapshot() if budget else None,
+               "note": "Deployment model/version must be frozen externally; estimated spend is not an invoice cap."}
     write_json(output / "runtime.json", runtime)
-    meter = Meter(assistant.generator.client, output / "usage.jsonl")
+    client = assistant.generator.client
+    if budget:
+        # Retries can hide paid attempts with missing usage. Stop and retain
+        # unknown spend instead of allowing an SDK retry during a guarded run.
+        client = client.with_options(max_retries=0)
+        budget.save()
+    meter = Meter(client, output / "usage.jsonl", budget)
     assistant.generator.client = assistant.verifier.client = meter
     if hasattr(assistant.retriever, "embedder"):
         assistant.retriever.embedder.client = meter
     assistant.comparison_auditor = ExceptionAuditor(meter, runtime["verifier"])
-    collect(plan, output, assistant, meter)
+    completed = collect(plan, output, assistant, meter)
+    if not completed:
+        write_json(output / "interrupted.json", {"plan_sha256": plan["plan_sha256"],
+                                                  "reason": budget.stopped, "budget": budget.snapshot()})
+        raise RuntimeError("Trial stopped; checkpoints retained. " + budget.stopped)
     write_json(output / "complete.json", {"plan_sha256": plan["plan_sha256"],
                                          "results_sha256": digest(read_rows(output / "results.jsonl"))})
 
@@ -406,6 +453,8 @@ def score(output, reviews_path):
              "latency_ratio_point_only": latency_ratio is not None and latency_ratio <= t["maximum_p95_latency_ratio"],
              "no_technical_errors": not any(s["technical_errors"] for s in summary.values())}
     report = {"status": "exploratory_criteria_met" if all(gates.values()) else "inconclusive_or_tradeoff",
+              "reference_policy": plan.get("reference_policy", "human_review_required"),
+              "reference_review": plan["cohort"]["reference_review"],
               "plan_sha256": plan["plan_sha256"], "review_sha256": digest(reviews),
               "summary": summary, "comparisons": comparisons, "audit_gates": gates,
               "chat_token_ratio_audited_vs_linked": token_ratio, "p95_ratio_audited_vs_linked": latency_ratio,
@@ -427,10 +476,19 @@ def main(argv=None):
     prep.add_argument("--output", type=Path, required=True)
     prep.add_argument("--repeats", type=int, default=3)
     prep.add_argument("--seed", type=int, default=20261211)
-    live = commands.add_parser("run", help="Paid: explicitly execute a human-approved frozen plan")
+    prep.add_argument("--exploratory", action="store_true",
+                      help="Freeze unreviewed-reference collection without claiming approval")
+    live = commands.add_parser("run", help="Paid: execute an approved plan or explicit exploratory plan")
     live.add_argument("--output", type=Path, required=True)
     live.add_argument("--execute", action="store_true")
     live.add_argument("--max-answers", type=int, default=0)
+    live.add_argument("--exploratory", action="store_true", help="Explicitly execute an exploratory-reference plan")
+    live.add_argument("--max-pln", type=float, default=None, help="Guard estimated chat spend; local retrieval only")
+    live.add_argument("--input-usd", type=float, default=.44, help="USD per million input tokens; verify deployment price")
+    live.add_argument("--output-usd", type=float, default=1.76,
+                      help="USD per million output tokens; verify deployment price")
+    live.add_argument("--usd-pln", type=float, default=4.0, help="Conservative USD/PLN conversion assumption")
+    live.add_argument("--tax", type=float, default=1.23, help="Tax multiplier assumption")
     packet = commands.add_parser("review", help="Offline: prepare masked human review packet")
     packet.add_argument("--output", type=Path, required=True)
     scoring = commands.add_parser("score", help="Offline: score a completed, fully human-reviewed comparison")
@@ -439,14 +497,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
-            prepare(args.cases, args.output, args.repeats, args.seed)
+            prepare(args.cases, args.output, args.repeats, args.seed, args.exploratory)
         elif args.command == "run":
-            run(args.output, args.execute, args.max_answers)
+            run(args.output, args.execute, args.max_answers, args.exploratory, args.max_pln,
+                args.input_usd, args.output_usd, args.usd_pln, args.tax)
         elif args.command == "review":
             review_packet(args.output)
         else:
             print(json.dumps(score(args.output, args.reviews), ensure_ascii=False, indent=2))
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, RuntimeError) as exc:
         parser.exit(1, f"Failed: {exc}\n")
     return 0
 

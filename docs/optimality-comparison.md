@@ -51,7 +51,7 @@ holdout or expert-labelled gold set**. No prompts or rules have been tuned on mo
 answers to this cohort in this change. Related provisions and failure patterns have
 already been seen in development.
 
-Before a model run, a suitably qualified human should check each question and rubric,
+For human-reviewed collection, a suitably qualified human should check each question and rubric,
 add any missing applicable qualifications or cross-references, confirm what counts
 as a complete answer, and check the proposed decision thresholds. Only then change
 `reference_review.status` to `approved`, fill `reviewer` and `reviewed_at`, and prepare
@@ -59,6 +59,13 @@ a fresh run directory. That approval records a review; it does not make the coho
 independent. A later confirmatory claim needs separately authored, protected questions
 and references fixed before answers are observed. Historical and closure cases can
 still be run as regression tests, separately from this cohort's score.
+
+Alternatively, explicitly prepare **and** execute with `--exploratory` to collect
+answers while reference review remains pending. The frozen plan, runtime and scored
+report retain `reference_policy: exploratory_unreviewed` and the original review
+status. This does not claim a human review or turn AI-authored rubrics into gold
+labels. It is an engineering experiment whose semantic assessment remains separate.
+An existing strict plan cannot be relabelled by a run-time switch: prepare a new one.
 
 ## Prepare now: no paid calls
 
@@ -84,6 +91,26 @@ No model execution or new spending is authorized by preparing this test. The
 following commands are **for a later, separately budgeted session**, after reference
 review and a clean committed checkout. No credentials or endpoints belong in a PR.
 
+For an explicitly chosen exploratory session on local retrieval and GPT-4.1-mini
+DataZoneStandard, with an agreed 15 PLN estimated-chat budget:
+
+```bash
+export REGRAG_TRIAL_DIR=".local/optimality-$(date -u +%Y%m%dT%H%M%SZ)"
+python -m regrag.optimality prepare \
+  --output "$REGRAG_TRIAL_DIR" --repeats 3 --exploratory &&
+python -m regrag.optimality run \
+  --output "$REGRAG_TRIAL_DIR" --execute --max-answers 216 --exploratory \
+  --max-pln 15 --input-usd 0.44 --output-usd 1.76 --usd-pln 4.20 --tax 1.23 &&
+python -m regrag.optimality review --output "$REGRAG_TRIAL_DIR"
+```
+
+Those prices, conversion and tax are explicit budgeting assumptions, not a quote
+from an Azure invoice. Verify the deployed model/SKU and rates before execution;
+the guard prices only the named chat/verifier deployments. Supply sufficient token
+quota for the audit context before starting; the guarded client disables SDK retries
+and stops on an API failure rather than hiding unknown or repeated spend. Increasing
+deployment throughput quota does not change the number of questions in this plan.
+
 For a low-infrastructure option, use the local retriever and an available Azure
 OpenAI deployment. That measures the local retrieval configuration plus real models;
 it must not be reported as a new Azure AI Search end-to-end result. Azure Search can
@@ -107,7 +134,7 @@ python -m regrag.optimality run \
   --output .local/optimality-approved --execute --max-answers 216
 ```
 
-Collection refuses a pending human review, a dirty checkout, an insufficient answer
+Strict collection refuses a pending human review. Both collection modes refuse a dirty checkout, an insufficient answer
 limit, a changed plan or a different corpus digest. If ingest produces a different
 digest from the reference file, review that new snapshot and update references before
 preparing again. Do not edit the digest merely to bypass this check. All arms use
@@ -116,11 +143,24 @@ the actual model/version behind each deployment and keep it unchanged throughout
 the experiment; deployment names alone do not prove model identity. Application
 commit, corpus hash and non-secret runtime settings are recorded in `runtime.json`.
 
-`--max-answers` limits the planned pipeline answers, **not PLN expenditure**. This
-runner does not enforce a monetary hard cap. Before execution, agree a separate
+`--max-answers` limits the planned pipeline answers, **not PLN expenditure**. The
+optional `--max-pln` guard controls conservatively estimated text-chat spend; it is
+not an Azure billing hard cap. Before execution, agree a separate
 budget using current model prices, a conservative call estimate and any infrastructure
 costs. There is no assumed carry-over from earlier budgets. With local retrieval,
 no embedding calls or new Search resources are required.
+
+With `--max-pln`, the runner requires local retrieval. Before every SDK chat request
+it reserves input spend using the UTF-8 bytes of the request, schema included, plus
+16K tokens of framing headroom, and reserves output up to the explicit `max_tokens`.
+It replaces the reservation with the returned prompt/completion usage at the supplied
+rates, without assuming cache discounts. `budget.json` records the rates, FX, tax,
+estimated spend and any unresolved reservation. Progress logs show estimated PLN.
+Missing usage, an API failure, unpriced requests, an unexpectedly exceeded reservation,
+or a next reservation beyond the budget stop further paid calls. The current outcome
+is checkpointed and `interrupted.json` is written; **no** `complete.json` is issued.
+This remains a conservative engineering estimate: pricing changes, billing FX,
+provider framing behavior and unrelated resources are outside its guarantee.
 
 Every outcome is flushed to `results.jsonl` before the next paid case. The SDK meter
 also saves deployment-level returned usage to `usage.jsonl`, including a response
