@@ -219,6 +219,16 @@ def test_case_and_edge_punctuation_do_not_block_the_grounded_recheck(fragment):
     assert accepted and not rejected and len(client.requests) == 2
 
 
+@pytest.mark.parametrize("value", [None, 7])
+def test_a_non_text_fragment_keeps_the_rejection_without_a_technical_error(value):
+    payload = verdict()
+    payload["verdicts"][0]["omitted_quote"] = value
+    client = FakeOpenAI([completion(payload)])
+    accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert not accepted and len(client.requests) == 1
+    assert rejected[0]["verifier_fragment_discarded"] == "not text"
+
+
 def test_a_non_verbatim_fragment_keeps_the_rejection_without_a_technical_error():
     client = FakeOpenAI([completion(verdict(fragment="including by not influencing any decision at all"))])
     accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))

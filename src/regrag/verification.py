@@ -243,6 +243,10 @@ def _partial(note: str) -> dict:
     return {"support": "partial", "method": "rule", "note": note}
 
 
+OMITTED_EXCEPTION_NOTE = "Statement omits an exception or derogation stated in the cited text"
+EDITION_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+
+
 def rule_check(claim: dict) -> dict | None:
     """Return an 'unsupported'/'partial' verdict when a cheap rule already fails."""
     statement = normalize(BARE_MARKER_RE.sub(" ", claim["statement"]))
@@ -252,6 +256,11 @@ def rule_check(claim: dict) -> dict | None:
     evidence = f"{claim['label']} {claim['quote']}"
     act = ACTS.get(claim.get("act"))
     allowed = numbers(evidence) | numbers(claim.get("citation", "")) | numbers(act.title if act else "")
+    # The cited source's edition year ("the July 2025 Code") identifies the document; it
+    # need not appear in the quoted page. Only years: "10 July 2025" must not allow "10".
+    cited_source = all_sources().get(claim.get("act"))
+    if cited_source:
+        allowed |= {n for n in numbers(f"{cited_source.title} {cited_source.version}") if EDITION_YEAR_RE.fullmatch(n)}
     # Article references are judged separately below, so their numbers are skipped here.
     figures = numbers(ARTICLE_SPAN_RE.sub(" ", statement))
     extra = sorted(figures - allowed)
@@ -297,7 +306,7 @@ def rule_check(claim: dict) -> dict | None:
     if says_exception and not (ANY_TEXT_EXCEPTION_RE.search(exception_text) or NOT_HIGH_RISK_RE.search(exception_text)):
         return _partial("Statement mentions an exception or exclusion that the cited text does not contain")
     if (TEXT_EXCEPTION_RE.search(exception_text) or NOT_HIGH_RISK_RE.search(exception_text)) and not says_exception:
-        return _partial("Statement omits an exception or derogation stated in the cited text")
+        return _partial(OMITTED_EXCEPTION_NOTE)
     if (claim.get("act") == "DORA" and str(claim.get("article")) == "16"
             and DORA_DIRECTIVE_INSTITUTIONS_RE.search(statement)
             and DORA_MEMBER_STATE_SOURCE_RE.search(quote)
@@ -410,7 +419,10 @@ def _parse_verdicts(output, claims):
         if type(index) is not int or index in verdicts:
             raise ValueError("Verifier returned invalid or duplicate verdicts")
         fragment = item.get("omitted_quote", "")
-        fragment = fragment if isinstance(fragment, str) else ""
+        if not isinstance(fragment, str):
+            # Normalise the stored item too: later steps read omitted_quote from it.
+            item = {**item, "omitted_quote": "", "omitted_quote_discarded": "not text"}
+            fragment = ""
         if fragment and (item.get("checks") or {}).get("conditions") != "problem":
             # A missing source condition reported while the condition check passed is
             # self-contradictory: never accept it as support.
@@ -448,30 +460,88 @@ def _consistent(item: dict) -> dict:
             "recheck": item.get("_recheck"), "fragment_discarded": item.get("omitted_quote_discarded")}
 
 
+def _states_exception(statement: str) -> bool:
+    text = normalize(BARE_MARKER_RE.sub(" ", statement))
+    return bool(STATEMENT_EXCEPTION_RE.search(text) or NOT_HIGH_RISK_RE.search(text))
+
+
+def answer_level_groups(claims: list[dict], verdicts: list[dict | None]) -> list[tuple[list[int], dict]]:
+    """Rules judge one statement at a time. A model often states an obligation and its
+    exception as separate claims citing the same unit; the obligation alone then fails
+    the omitted-exception rule and the reader is left with the exception only. Where
+    the exception is stated by another claim on the same unit, verify the obligation
+    together with those exception statements, as the answer presents them."""
+    by_unit: dict[str, list[int]] = {}
+    for i, claim in enumerate(claims):
+        if claim.get("unit_id"):
+            by_unit.setdefault(claim["unit_id"], []).append(i)
+    groups = []
+    for members in by_unit.values():
+        bases = [i for i in members if verdicts[i] and verdicts[i].get("note") == OMITTED_EXCEPTION_NOTE]
+        exceptions = [i for i in members if verdicts[i] is None and _states_exception(claims[i]["statement"])]
+        if not bases or not exceptions:
+            continue
+        grouped = sorted(bases + exceptions)
+        merged = {**claims[grouped[0]],
+                  "statement": " ".join(claims[i]["statement"].strip() for i in grouped),
+                  "merged_from": [claims[i]["statement"] for i in grouped]}
+        if rule_check(merged) is None:
+            groups.append((grouped, merged))
+    return groups
+
+
+def _label(claim: dict, verdict: dict | None) -> dict:
+    verdict = verdict or {"support": "unverified", "note": "", "method": "none"}
+    labelled = {**claim, "support": verdict["support"], "support_note": verdict["note"],
+                "support_method": verdict["method"]}
+    if verdict.get("recheck"):
+        labelled["verification_recheck"] = verdict["recheck"]
+    if verdict.get("failed_checks"):
+        labelled["failed_checks"] = verdict["failed_checks"]
+    if verdict.get("fragment_discarded"):
+        labelled["verifier_fragment_discarded"] = verdict["fragment_discarded"]
+    return labelled
+
+
 def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: str = "strict"):
     """Label every claim and split them into accepted and rejected lists."""
     verdicts: list[dict | None] = [rule_check(claim) for claim in claims]
+    groups = answer_level_groups(claims, verdicts)
     pending = [i for i, verdict in enumerate(verdicts) if verdict is None]
+    group_verdicts: list[dict | None] = [None] * len(groups)
     usage = {}
-    if verifier is not None and pending:
-        model_verdicts, usage = verifier.verify([claims[i] for i in pending])
-        for i, verdict in zip(pending, model_verdicts, strict=True):
+    batch = [claims[i] for i in pending] + [merged for _, merged in groups]
+    if verifier is not None and batch:
+        # One call: the merged statements are judged alongside the individual claims.
+        model_verdicts, usage = verifier.verify(batch)
+        for i, verdict in zip(pending, model_verdicts[:len(pending)], strict=True):
             verdicts[i] = verdict
+        group_verdicts = list(model_verdicts[len(pending):])
     accepted_labels = {"supported"} if policy == "strict" else {"supported", "partial"}
-    accepted, rejected = [], []
-    for claim, verdict in zip(claims, verdicts, strict=True):
-        verdict = verdict or {"support": "unverified", "note": "", "method": "none"}
-        labelled = {**claim, "support": verdict["support"], "support_note": verdict["note"],
-                    "support_method": verdict["method"]}
-        if verdict.get("recheck"):
-            labelled["verification_recheck"] = verdict["recheck"]
-        if verdict.get("failed_checks"):
-            labelled["failed_checks"] = verdict["failed_checks"]
-        if verdict.get("fragment_discarded"):
-            labelled["verifier_fragment_discarded"] = verdict["fragment_discarded"]
-        if verdict["support"] in accepted_labels or verdict["support"] == "unverified":
-            accepted.append(labelled)
-        else:
-            rejected.append(labelled)
-    return accepted, rejected, usage
 
+    def is_accepted(labelled: dict) -> bool:
+        return labelled["support"] in accepted_labels or labelled["support"] == "unverified"
+
+    replacement: dict[int, dict] = {}
+    absorbed: set[int] = set()
+    attempts: dict[int, dict] = {}
+    for (grouped, merged), verdict in zip(groups, group_verdicts, strict=True):
+        labelled = _label(merged, verdict)
+        if is_accepted(labelled):
+            # Shown once, at the position of its first statement.
+            replacement[grouped[0]] = labelled
+            absorbed.update(grouped[1:])
+        else:
+            for i in grouped:
+                if verdicts[i] and verdicts[i].get("note") == OMITTED_EXCEPTION_NOTE:
+                    attempts[i] = {"support": labelled["support"], "note": labelled["support_note"],
+                                   "method": labelled["support_method"]}
+    accepted, rejected = [], []
+    for i, (claim, verdict) in enumerate(zip(claims, verdicts, strict=True)):
+        if i in absorbed:
+            continue
+        labelled = replacement.get(i) or _label(claim, verdict)
+        if i in attempts:
+            labelled["answer_level_check"] = attempts[i]
+        (accepted if is_accepted(labelled) else rejected).append(labelled)
+    return accepted, rejected, usage
