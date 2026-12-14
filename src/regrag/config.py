@@ -48,6 +48,7 @@ class Settings:
     top_k: int = 8
     max_linked_exceptions: int = 4              # exceptions added to the evidence; 0 disables
     exception_audit: bool = False              # opt-in: additional model calls + backend searches
+    claim_repair: bool = True                  # one rewrite + one verification for rejected exception claims
     verify_claims: bool = True
     claim_policy: str = "strict"                # strict: supported only | lenient: + partial
     max_question_chars: int = 1000
@@ -85,6 +86,7 @@ class Settings:
             max_linked_exceptions=int(_number("REGRAG_MAX_LINKED_EXCEPTIONS", 4)),
             verify_claims=_flag("REGRAG_VERIFY_CLAIMS", True),
             exception_audit=_flag("REGRAG_EXCEPTION_AUDIT", False),
+            claim_repair=_flag("REGRAG_CLAIM_REPAIR", True),
             claim_policy=os.getenv("REGRAG_CLAIM_POLICY", "strict").strip().lower(),
             max_question_chars=int(_number("REGRAG_MAX_QUESTION_CHARS", 1000)),
             rate_limit_per_minute=int(_number("REGRAG_RATE_LIMIT_PER_MINUTE", 20)),

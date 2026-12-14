@@ -51,12 +51,12 @@ Built with Python, FastAPI, Azure OpenAI and Azure AI Search, with Bicep deploym
 configuration. Continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).
 Research support; independent human fidelity review remains open.
 
-## Known-error follow-up (offline)
+## Follow-up on known errors
 
 The saved-output replay now blocks the captured scope, modality, joint-condition
 and sentence-qualification errors. The verifier also performs one fresh check when
-its supposedly missing source fragment is explicitly present in the statement;
-that is not automatic approval. Eight new development questions and their source
+the statement retains a source condition verbatim or in close paraphrase.
+The verifier must still check all five dimensions. Eight new development questions and their source
 excerpts are frozen for later evaluation.
 
 [What was fixed, replay results and what remains unmeasured](evidence/v3-offline-closure-2026-12-11.md).
@@ -69,21 +69,43 @@ joint statement replaces its parts; otherwise their previous decisions are retai
 identifies rule-passing merge candidates; it does not measure fresh model acceptance
 or resolve the optional audit's false alarms.
 
-## Additional exception review (new, awaiting model evaluation)
+### Bounded exception completion and repair
+
+- **Missing citation.** A short draft can omit a linked exception too. One supplement
+  may add up to two uncited provisions from the supplied excerpts. An invalid or
+  overlong supplement leaves the original draft intact. Coverage warnings still apply.
+- **Disputed omission.** For a verbatim source fragment reported as missing, an
+  exact match or close English paraphrase can trigger one batched consistency check.
+  The heuristic requires at least four distinct content words, 85% overlap and
+  retention of polarity words. Overlap alone cannot approve a statement.
+- **Rejected claim.** With model verification enabled, one call can rewrite up to
+  three rejected claims involving exceptions. Each keeps its own citation. The
+  model receives the source text and the reason for rejection, including any
+  joint verdict. Rewrites face the original rules and at most one batched model
+  check. Only individually supported rewrites replace rejections. An unsuccessful
+  repair leaves the prior decision in place. Set `REGRAG_CLAIM_REPAIR=false`
+  to disable rewrites independently of supplementation and consistency checks.
+
+These changes have offline regression coverage. Their effect on fresh answers,
+latency and token use still needs measurement.
+
+## Additional exception review (optional)
 
 An optional second check searches for exceptions independently of the linker. If
 it finds a missing qualification, is uncertain, or cannot complete the review,
 the draft answer is withheld. A result finding no omission applies only to the
 searched evidence; other exceptions may exist.
 
-This mode is off by default because it adds model/search calls. It has been tested
-offline; the Azure results above predate this change.
+This mode is off by default because it adds model and search calls. The Azure
+acceptance results above predate this change.
 [Behavior, configuration and limitations](docs/additional-exception-review.md).
 
 A [three-arm comparison protocol](docs/optimality-comparison.md) is prepared to
 measure the audit's safety, usefulness, token and latency trade-offs. Its 24-question
-draft has source references and provisional rubrics; human reference review and
-model execution remain pending. Offline preparation makes no model calls.
+draft has source references and provisional rubrics. Human review remains pending.
+In an exploratory local-retrieval run at `55076a8`, the audit variant returned
+38 of 54 answerable trials, below the 75% completeness threshold even if all 38
+were correct. This run predates the new completion and repair changes. Offline preparation makes no model calls.
 An explicit exploratory mode can collect answers while preserving the pending
 reference-review status. An optional per-request spending guard records estimated
 chat cost and stops further calls when its budget reservation cannot fit.
@@ -322,9 +344,18 @@ action group.
 2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, annexes, signatures and recitals are excluded. Every article from 1 to N must be present. **(v3)** Exception links are computed over the whole corpus and stored on every unit; a declared PDF scope link that no longer appears on its page, or points to a missing unit, stops the import.
 3. **Index.** Units are embedded and uploaded to a new index named after the corpus digest, the embedding deployment and the schema version. The alias moves only after every document has been counted. An unchanged corpus re-uses its index, so the weekly import costs no embeddings. The previous index is kept for rollback, and older ones are deleted.
 4. **Retrieve.** A hybrid keyword and vector query, filtered by act if requested, is re-ranked by the semantic ranker. The assistant abstains without calling the model when no result reaches the reranker threshold. The threshold is a provisional 1.2 out of 4 that needs calibration. **(v3)** Exceptions linked to the results are then appended, marked `linked_exception`. A linked exception can come from another source than the act filter, for example AI Act Article 53(2) for a GPAI Code question.
-5. **Generate.** Azure OpenAI returns statements through a strict JSON schema. Each statement cites one excerpt ID from an enum of the excerpts actually supplied. **The model never writes quotations.** The application attaches the full text of the cited unit, so a quote cannot be invented, altered or cut before a condition. Excerpt IDs the model writes into a statement ("(E3)", "according to E3") are removed. At most four claims are kept, plus up to two for linked exceptions (v3); extras are dropped and counted rather than failing the answer. When ordinary claims use their four-claim budget and leave a linked provision uncited, one bounded supplement attempts to state that exception within the existing total cap. Already stated exceptions are preserved; supplementary claims undergo the same verification. The JSON reports record completion calls and shared length-repair counts in `generation_stats`.
-6. **Verify.** Each claim is checked against its quotation. Numeric and article-reference rules apply to all sources. EU paragraph/point units also have rules for legal force, exceptions, qualifiers and Annex scope. NIST claims have a guard against explicit mandatory wording. Whole PDF pages can contain unrelated measures and table rows, so their semantic scope and modality are checked by the model rather than page-wide exception keywords. The model receives the registered source type and edition and answers five checks (actor, modality, conditions, exceptions, additions), then labels the claim `supported`, `partial` or `unsupported`. A `supported` label with a failed check is downgraded to `partial`. When a claim fails only the omitted-exception rule and another claim citing the same unit states that exception, the claims are also verified once more as one statement, in the same verifier call; if that statement is `supported`, it is shown in place of its parts (`merged_from`), so the reader does not get the exception without its obligation. The edition year of the cited source ("the July 2025 Code") is not treated as an invented figure. Under the default `strict` policy only `supported` claims are shown. Rejected claims retain their reasons. If none remain, the answer is an abstention.
-
+5. **Generate.** Azure OpenAI selects an excerpt ID for each statement from a strict schema.
+   The application attaches the full quotation from the selected unit and removes internal
+   IDs. The budget is four ordinary statements plus up to two for linked exceptions.
+   The JSON field `generation_stats` records supplement calls, failures and length repairs.
+6. **Verify.** Rules check numbers, references, scope, qualifiers and legal force where
+   applicable. Registered edition years are allowed. The model checks actor, modality,
+   conditions, exceptions and additions. A failed check rules out a supported verdict.
+   Under strict model verification only supported claims are shown. The report preserves
+   `merged_from` for joint statements, `repaired_from` and `repair_reason` for accepted
+   rewrites, and `repair_attempt` for rewrites rejected by verification.
+   [Completion and repair limits](#bounded-exception-completion-and-repair) apply before
+   the coverage check. If no claim survives, the assistant abstains.
 7. **Check exception citations (v3).** Traverse linked exceptions and counter-exceptions from the cited units. Every linked unit needs its own citation for its provision to be covered. `exception_check` (`complete`, `incomplete` or `none`) reports citation coverage, not semantic completeness. Missing or partly cited provisions retain their full text, `uncited_unit_ids`, source link and whether a claim about them was rejected by verification. Missing source text remains a warning.
 
 Truncated, filtered or refused model replies, malformed output and verifier inconsistencies are errors, never abstentions. The verifier is itself a model, so it reduces partial-support errors without eliminating them. Manual review remains part of the evaluation.
@@ -441,7 +472,7 @@ For the deploy workflow, create an app registration with a federated credential 
 
 ## Configuration
 
-All settings are environment variables, documented in [.env.example](.env.example) and [config.py](src/regrag/config.py). The most relevant: `REGRAG_BACKEND` (`local` | `azure`), `REGRAG_CLAIM_POLICY` (`strict` | `lenient`), `REGRAG_VERIFY_CLAIMS`, `REGRAG_MIN_RERANKER_SCORE`, `REGRAG_TOP_K`, `REGRAG_MAX_LINKED_EXCEPTIONS` (v3; exception provisions added per question, default 4, 0 = off), `AZURE_OPENAI_VERIFIER_DEPLOYMENT` (to use a different model as the judge).
+All settings are environment variables, documented in [.env.example](.env.example) and [config.py](src/regrag/config.py). The most relevant: `REGRAG_BACKEND` (`local` | `azure`), `REGRAG_CLAIM_POLICY` (`strict` | `lenient`), `REGRAG_VERIFY_CLAIMS`, `REGRAG_CLAIM_REPAIR` (one rewrite of rejected exception claims, default on), `REGRAG_MIN_RERANKER_SCORE`, `REGRAG_TOP_K`, `REGRAG_MAX_LINKED_EXCEPTIONS` (v3; exception provisions added per question, default 4, 0 = off), `AZURE_OPENAI_VERIFIER_DEPLOYMENT` (to use a different model as the judge).
 
 ## Limitations
 

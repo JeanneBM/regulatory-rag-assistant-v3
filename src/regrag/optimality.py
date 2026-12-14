@@ -233,6 +233,7 @@ def run(output, execute=False, max_answers=0, exploratory=False, max_pln=None,
         raise ValueError("Corpus differs from reviewed reference snapshot; review and prepare again")
     runtime = {"utc": datetime.now(UTC).isoformat(), "source": revision, "plan_sha256": plan["plan_sha256"],
                "reference_policy": policy, "reference_review": plan["cohort"]["reference_review"],
+               "claim_repair": settings.claim_repair,
                "backend": assistant.retriever.name, "corpus_sha256": assistant.manifest["corpus_sha256"],
                "chat": settings.chat_deployment,
                "verifier": settings.verifier_deployment or settings.chat_deployment,

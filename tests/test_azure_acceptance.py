@@ -123,13 +123,14 @@ def azure_settings():
 def deployed(settings):
     return {"application_commit": "a" * 40, "backend": "azure-ai-search-hybrid", "verification": "model",
             "claim_policy": "strict", "generation": True, "max_linked_exceptions": 4,
+            "claim_repair_enabled": settings.claim_repair,
             "models": {"chat": "chat", "verifier": "chat"}, "runtime": {
                 "search_endpoint": settings.search_endpoint, "search_alias": "regrag",
                 "openai_endpoint": settings.openai_endpoint, "embedding": "emb", "embedding_dimensions": 1536,
                 "top_k": 8, "semantic_ranker": True, "min_reranker_score": 1.2}}
 
 
-@pytest.mark.parametrize("mismatch", [None, "commit", "backend", "model", "endpoint"])
+@pytest.mark.parametrize("mismatch", [None, "commit", "backend", "model", "endpoint", "repair"])
 def test_deployment_checks_compare_actual_web_configuration(mismatch, tmp_path):
     settings = azure_settings()
     info = deployed(settings)
@@ -139,6 +140,8 @@ def test_deployment_checks_compare_actual_web_configuration(mismatch, tmp_path):
         info["backend"] = "local-tfidf"
     elif mismatch == "model":
         info["models"]["chat"] = "different-model"
+    elif mismatch == "repair":
+        info["claim_repair_enabled"] = not settings.claim_repair
     elif mismatch == "endpoint":
         info["runtime"]["search_endpoint"] = "https://different.example/"
 

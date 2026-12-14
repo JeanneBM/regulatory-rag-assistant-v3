@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from conftest import FakeOpenAI, completion, unit
+from conftest import FakeOpenAI, claim_verdict, completion, unit
 from regrag.generation import MAX_STATEMENT_CHARS, GenerationError, Generator, answer_schema
 from regrag.pipeline import Assistant
 from regrag.retrieval import LocalRetriever
@@ -173,8 +173,8 @@ def test_rule_check_flags_invented_figures_and_article_references():
 
 def test_strict_policy_returns_only_supported_claims():
     verifier = ModelVerifier(FakeOpenAI([completion({"verdicts": [
-        {"claim": 1, "support": "supported", "note": ""},
-        {"claim": 2, "support": "partial", "note": "Drops the qualifier 'at least'."}]})]), "judge")
+        claim_verdict(1),
+        claim_verdict(2, "Drops the qualifier 'at least'.")]})]), "judge")
     claims = [claim("The framework is reviewed at least once a year."),
               claim("The framework is reviewed once a year.")]
     accepted, rejected, usage = verify_claims(claims, verifier, "strict")
@@ -182,14 +182,14 @@ def test_strict_policy_returns_only_supported_claims():
     assert rejected[0]["support"] == "partial" and "at least" in rejected[0]["support_note"]
     assert usage["total_tokens"] == 120
     lenient = verify_claims(claims, ModelVerifier(FakeOpenAI([completion({"verdicts": [
-        {"claim": 1, "support": "supported", "note": ""},
-        {"claim": 2, "support": "partial", "note": "x"}]})]), "judge"), "lenient")
+        claim_verdict(1),
+        claim_verdict(2, "x")]})]), "judge"), "lenient")
     assert len(lenient[0]) == 2
 
 
 def test_verifier_must_return_one_verdict_per_claim():
     verifier = ModelVerifier(FakeOpenAI([completion({"verdicts": [
-        {"claim": 1, "support": "supported", "note": ""}]})]), "judge")
+        claim_verdict(1)]})]), "judge")
     with pytest.raises(ValueError, match="exactly one verdict"):
         verifier.verify([claim("a statement"), claim("another statement")])
 
@@ -204,7 +204,7 @@ def test_pipeline_answers_with_verified_claims_and_sums_usage():
     bot, client = assistant(
         completion({"claims": [{"statement": "The framework is reviewed at least once a year.",
                                 "excerpt_id": "E1"}], "abstention_reason": ""}),
-        completion({"verdicts": [{"claim": 1, "support": "supported", "note": ""}]}))
+        completion({"verdicts": [claim_verdict(1)]}))
     result = bot.ask("How often is the ICT risk management framework reviewed?")
     assert result["status"] == "answered"
     assert result["claims"][0]["support"] == "supported"

@@ -73,6 +73,8 @@ def deployment_checks(settings, url, revision, output, wait_seconds=0, get=None)
     check("Web and CLI exception audit settings match",
           info.get("exception_audit_enabled", False) == settings.exception_audit,
           info.get("exception_audit_enabled", False))
+    check("Web and CLI claim repair settings match",
+          info.get("claim_repair_enabled") is settings.claim_repair, info.get("claim_repair_enabled"))
     models = info.get("models", {})
     check("Web and CLI model deployments match", models.get("chat") == settings.chat_deployment
           and models.get("verifier") == (settings.verifier_deployment or settings.chat_deployment), models)

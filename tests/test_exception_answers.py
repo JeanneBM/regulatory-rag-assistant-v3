@@ -91,16 +91,23 @@ def rule_and_exception_reply(with_exception: bool):
     return completion({"claims": claims, "abstention_reason": ""})
 
 
+# The draft omits the linked exception and the supplement declines to add it, so the
+# reader-facing warning path is what these tests exercise.
+DECLINED_SUPPLEMENT = completion({"claims": [], "abstention_reason": "The question rules the exception out."})
+
+
 def ask(with_exception: bool):
     units = corpus()
-    client = FakeOpenAI([rule_and_exception_reply(with_exception)])
+    replies = [rule_and_exception_reply(with_exception)] + ([] if with_exception else [DECLINED_SUPPLEMENT])
+    client = FakeOpenAI(replies)
     assistant = Assistant(FixedRetriever(units, ["AI_ACT-art-53-par-1-pt-a"]), Generator(client, "chat"))
     return assistant.ask(QUESTION), client
 
 
 def test_answer_without_the_exception_is_flagged_with_the_exception_text():
     result, client = ask(with_exception=False)
-    assert result["status"] == "answered"
+    assert result["status"] == "answered" and len(client.requests) == 2
+    assert result["generation_stats"]["exception_completion_calls"] == 1
     check = result["exception_check"]
     assert check["status"] == "incomplete" and check["linked"] == 1 and check["covered"] == []
     [missing] = check["missing"]

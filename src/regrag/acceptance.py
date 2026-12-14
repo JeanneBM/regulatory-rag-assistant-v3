@@ -261,7 +261,8 @@ def main(settings, output: Path | None = None, web_url: str | None = None, log=p
                          "embedding_dimensions": settings.embedding_dimensions, "top_k": settings.top_k,
                          "semantic_ranker": settings.semantic_ranker, "min_reranker_score": settings.min_reranker_score,
                          "min_lexical_score": settings.min_lexical_score, "claim_policy": settings.claim_policy,
-                         "verify_claims": settings.verify_claims, "exception_audit": settings.exception_audit},
+                         "verify_claims": settings.verify_claims, "exception_audit": settings.exception_audit,
+                         "claim_repair": settings.claim_repair},
             "case_files": {name: hashlib.sha256((EVAL_DIR / name).read_bytes()).hexdigest()
                            for name in ("exceptions.json", "pilot.json", "ai-guidance.json")},
             "state": "started"}
