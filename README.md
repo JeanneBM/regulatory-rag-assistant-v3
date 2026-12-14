@@ -38,8 +38,10 @@ models prepare for the AI Office and downstream providers?
 **Observed answer, summarized:** the assistant cited the documentation duties in
 AI Act Article 53(1)(a) and (b), then included the Article 53(2) exception for
 qualifying free and open-source models and kept the counter-exception for models
-with systemic risks. The same answer also contained a separate Article 54(6)
-statement whose scope needs review.
+with systemic risks. The same answer also contained a wrong Article 54(6)
+statement: it presented the exemption from appointing an authorised representative
+as an exemption from preparing technical documentation. The model verifier labelled
+it supported; a source-anchored rule added after this run now rejects that substitution.
 
 [Read the saved answers and source quotations](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.md) ·
 [Result analysis and remaining issues](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
