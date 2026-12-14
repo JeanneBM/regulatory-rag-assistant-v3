@@ -105,6 +105,11 @@ def _exception_rows(case: dict, evidence: list[dict], result: dict | None) -> li
                             if _exception_matches({**_unit_fields(uid, evidence), "id": uid}, locator))
             cited = {c["unit_id"] for c in result.get("claims", [])}
             shown = {uid for entry in missing if entry.get("text") for uid in entry["unit_ids"]}
+            # Partial citation is diagnostic only. The acceptance gate still
+            # requires all expected units, including those fetched for warnings.
+            row["required_units"] = len(required)
+            row["cited_units"] = len(required & cited)
+            row["any_unit_cited"] = bool(required & cited)
             row["cited"] = bool(required) and required <= cited
             row["shown_as_missing"] = bool(required - cited) and required <= cited | shown
             row["answered"] = result.get("status") == "answered"
@@ -224,7 +229,8 @@ def _claim(claim: dict) -> dict:
             ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
              "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded",
-             "merged_from", "answer_level_check", "repaired_from", "repair_reason", "repair_attempt", "quote")}
+             "merged_from", "answer_level_check", "repaired_from", "repair_reason", "repair_strategy",
+             "repair_attempt", "quote")}
 
 
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
@@ -247,6 +253,9 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
         "retrieved": share(exceptions, "retrieved"),
         # Keep abstentions and errors in the denominator of the expected set.
         "cited_in_answer": "n/a" if retrieval_only else share(exceptions, "cited"),
+        "any_unit_cited": "n/a" if retrieval_only or any(
+            "any_unit_cited" not in e and "cited" in e for e in exceptions
+        ) else share(exceptions, "any_unit_cited"),
         "cited_or_shown_to_reader": "n/a" if retrieval_only else
         f"{sum(bool(e.get('answered') and (e.get('cited') or e.get('shown_as_missing'))) for e in exceptions)}"
         f"/{len(exceptions)}",
@@ -305,7 +314,8 @@ def markdown(report: dict) -> str:
         f"| Expected source locator cited | {s['expected_article_cited']} |",
         f"| Correct abstentions | {s['correct_abstentions']} |",
         f"| Expected exceptions retrieved | {s['exceptions']['retrieved']} |",
-        f"| Expected exceptions cited in the answer | {s['exceptions']['cited_in_answer']} |",
+        f"| Expected exceptions with at least one unit cited | {s['exceptions'].get('any_unit_cited', 'n/a')} |",
+        f"| Expected exceptions cited in the answer (all required units) | {s['exceptions']['cited_in_answer']} |",
         f"| Expected exceptions cited or shown to the reader | {s['exceptions']['cited_or_shown_to_reader']} |",
         f"| Answers with linked exceptions they do not state | "
         f"{s['exceptions']['answers_with_unstated_linked_exceptions']} |",

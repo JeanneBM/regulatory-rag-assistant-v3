@@ -86,8 +86,18 @@ or resolve the optional audit's false alarms.
   repair leaves the prior decision in place. Set `REGRAG_CLAIM_REPAIR=false`
   to disable rewrites independently of supplementation and consistency checks.
 
-These changes have offline regression coverage. Their effect on fresh answers,
-latency and token use still needs measurement.
+The [December 14 offline replay](evidence/exception-checks-offline-2026-12-14.md)
+covers the follow-up to PR #18. Two incorrect nested references are now blocked.
+A disputed addition can use the same single recheck when the verifier explicitly
+reports quoted wording as absent and both texts contain it. For a narrowly defined
+English obligation and exclusion, the repair can send both source sentences
+directly to verification. An actor error on a voluntary code exception can also
+enter the bounded rewrite batch once per source unit.
+
+Evaluation reports distinguish a citation to any part of an exception from
+citations to all required units. The acceptance criterion remains full coverage.
+None of these checks establishes legal correctness. Fresh model acceptance,
+latency and cost for this follow-up remain unmeasured.
 
 ## Additional exception review (optional)
 

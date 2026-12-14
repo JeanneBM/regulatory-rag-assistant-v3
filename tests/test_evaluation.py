@@ -213,12 +213,13 @@ def test_full_run_counts_cited_and_shown_exceptions_separately(tmp_path):
     report, code = run(bot, [A04, second], False, tmp_path, log=lambda _: None)
     first_row, second_row = report["cases"]
     assert first_row["expected_exceptions"] == [{"exception": "AI_ACT 53(2)", "retrieved": True, "cited": False,
-                                                 "shown_as_missing": True, "answered": True}]
+                                                 "shown_as_missing": True, "answered": True,
+                                                 "any_unit_cited": False, "cited_units": 0, "required_units": 1}]
     assert second_row["expected_exceptions"][0]["cited"] is True
     assert first_row["exception_check"]["status"] == "incomplete"
     summary = report["summary"]["exceptions"]
     assert summary == {"expected": 2, "retrieved": "2/2", "cited_in_answer": "1/2", "cited_or_shown_to_reader": "2/2",
-                       "answers_with_unstated_linked_exceptions": 1}
+                       "answers_with_unstated_linked_exceptions": 1, "any_unit_cited": "1/2"}
     assert code == 0
 
 
@@ -259,6 +260,7 @@ def test_exception_metrics_require_all_points_but_allow_citations_plus_displayed
     result["exception_check"] = exception_coverage(claims, units)
     [row] = _exception_rows(case, units, result)
     assert row["cited"] is False and row["shown_as_missing"] is True
+    assert row["any_unit_cited"] and row["cited_units"] == 1 and row["required_units"] > 1
     # A citation without loadable source text cannot count as showing the exception.
     result["exception_check"]["missing"][0]["text"] = None
     assert _exception_rows(case, units, result)[0]["shown_as_missing"] is False

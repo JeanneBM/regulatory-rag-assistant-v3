@@ -52,7 +52,8 @@ function exceptionNotice(check) {
     if (item.exception_to.length) meta.append(el("span", "score", `exception to ${item.exception_to.join("; ")}`));
     if (item.claim_rejected) meta.append(el("span", "badge partial", "claim rejected by verification"));
     if (item.uncited_unit_ids && item.uncited_unit_ids.length < item.unit_ids.length) {
-      meta.append(el("span", "badge partial", "partly cited"));
+      const cited = item.unit_ids.length - item.uncited_unit_ids.length;
+      meta.append(el("span", "badge partial", cited + " of " + item.unit_ids.length + " excerpts cited"));
     }
     card.append(meta);
     if (item.text) card.append(el("blockquote", "quote", item.text));
