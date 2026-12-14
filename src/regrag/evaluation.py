@@ -222,7 +222,7 @@ def _claim(claim: dict) -> dict:
     return {key: claim.get(key) for key in
             ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
-             "support_method", "failed_checks", "verification_recheck", "quote")}
+             "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded", "quote")}
 
 
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:

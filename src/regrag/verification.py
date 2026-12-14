@@ -395,20 +395,34 @@ class ModelVerifier:
         return [_consistent(verdicts[i]) for i in range(1, len(claims) + 1)], usage
 
 
+def _fragment_text(fragment: str) -> str:
+    """Comparable form of a cited fragment: case and edge punctuation are presentation."""
+    return normalize(fragment).strip(" .,;:\"'").casefold()
+
+
 def _parse_verdicts(output, claims):
+    """Structural errors stay fatal. A malformed omitted_quote only makes the verdict
+    more conservative: it never triggers a recheck and never turns into support, but
+    one model slip must not fail the whole answer as a technical error."""
     verdicts = {}
     for item in output.get("verdicts", []):
         index = item.get("claim")
         if type(index) is not int or index in verdicts:
             raise ValueError("Verifier returned invalid or duplicate verdicts")
         fragment = item.get("omitted_quote", "")
-        if not isinstance(fragment, str):
-            raise ValueError("Verifier returned an invalid source fragment")
+        fragment = fragment if isinstance(fragment, str) else ""
         if fragment and (item.get("checks") or {}).get("conditions") != "problem":
-            raise ValueError("Verifier supplied an omitted condition without a failed condition check")
-        if fragment and (index not in range(1, len(claims) + 1)
-                         or normalize(fragment) not in normalize(claims[index - 1]["quote"])):
-            raise ValueError("Verifier invented the supposedly omitted source condition")
+            # A missing source condition reported while the condition check passed is
+            # self-contradictory: never accept it as support.
+            item = {**item, "omitted_quote": "", "omitted_quote_discarded": "no failed condition check"}
+            if item.get("support") == "supported":
+                item["support"] = "partial"
+                item["note"] = (item.get("note") or "").strip() or (
+                    "Verifier reported an omitted source condition without a failed condition check")
+        elif fragment and (index not in range(1, len(claims) + 1) or not _fragment_text(fragment)
+                           or _fragment_text(fragment) not in normalize(claims[index - 1]["quote"]).casefold()):
+            # Not verbatim source text: keep the verdict, but do not let it drive a recheck.
+            item = {**item, "omitted_quote": "", "omitted_quote_discarded": "not verbatim source text"}
         verdicts[index] = item
     if set(verdicts) != set(range(1, len(claims) + 1)):
         raise ValueError("Verifier did not return exactly one verdict per claim")
@@ -416,10 +430,10 @@ def _parse_verdicts(output, claims):
 
 
 def _contradictory_omission(item, claim):
-    fragment = normalize(item.get("omitted_quote", ""))
+    fragment = _fragment_text(item.get("omitted_quote", ""))
     return ((item.get("checks") or {}).get("conditions") == "problem"
             and len(fragment) >= 20 and len(fragment.split()) >= 4
-            and fragment.casefold() in normalize(claim["statement"]).casefold())
+            and fragment in normalize(claim["statement"]).casefold())
 
 
 
@@ -431,7 +445,7 @@ def _consistent(item: dict) -> dict:
         support = "partial"
         note = note or "Verifier check failed: " + ", ".join(failed)
     return {"support": support, "note": note, "method": "model", "failed_checks": failed,
-            "recheck": item.get("_recheck")}
+            "recheck": item.get("_recheck"), "fragment_discarded": item.get("omitted_quote_discarded")}
 
 
 def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: str = "strict"):
@@ -453,6 +467,8 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
             labelled["verification_recheck"] = verdict["recheck"]
         if verdict.get("failed_checks"):
             labelled["failed_checks"] = verdict["failed_checks"]
+        if verdict.get("fragment_discarded"):
+            labelled["verifier_fragment_discarded"] = verdict["fragment_discarded"]
         if verdict["support"] in accepted_labels or verdict["support"] == "unverified":
             accepted.append(labelled)
         else:
