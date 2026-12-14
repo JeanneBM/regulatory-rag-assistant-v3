@@ -4,13 +4,15 @@ import os
 import re
 from time import perf_counter
 
+from openai import OpenAIError
+
 from regrag import guard, telemetry
 from regrag.config import Settings
 from regrag.exceptions import exception_coverage
-from regrag.generation import Generator, citation
+from regrag.generation import GenerationError, Generator, citation, optional_failure
 from regrag.retrieval import MAX_LINKED_EXCEPTIONS, AzureSearchRetriever, LocalRetriever, with_linked_exceptions
 from regrag.sources import all_sources, source_url
-from regrag.verification import ModelVerifier, verify_claims
+from regrag.verification import ModelVerifier, repair_targets, verify_claims
 
 DISCLAIMER = ("Research support only. Answers quote the original published acts, not "
               "consolidated versions. NIST AI RMF is voluntary guidance, not EU law. "
@@ -56,8 +58,10 @@ class Assistant:
     def __init__(self, retriever, generator: Generator | None = None,
                  verifier: ModelVerifier | None = None, policy: str = "strict",
                  manifest: dict | None = None, log_questions: bool = False,
-                 max_linked_exceptions: int = MAX_LINKED_EXCEPTIONS, exception_auditor=None):
+                 max_linked_exceptions: int = MAX_LINKED_EXCEPTIONS, exception_auditor=None,
+                 claim_repair: bool = False):
         self.retriever = retriever
+        self.claim_repair = claim_repair and generator is not None and verifier is not None
         self.max_linked_exceptions = max_linked_exceptions
         self.generator = generator
         self.verifier = verifier
@@ -78,6 +82,7 @@ class Assistant:
             "verification": "model" if self.verifier else "rules",
             "claim_policy": self.policy,
             "exception_audit_enabled": self.exception_auditor is not None,
+            "claim_repair_enabled": self.claim_repair,
             "max_linked_exceptions": self.max_linked_exceptions,
             "acts": {key: {"celex": act.celex, "title": act.title, "url": source_url(act),
                            "source_type": act.source_type, "version": act.version}
@@ -86,6 +91,39 @@ class Assistant:
                                                           "parser_version", "linker_version")},
             "disclaimer": DISCLAIMER,
         }
+
+    def _repair(self, question: str, accepted: list[dict], rejected: list[dict], evidence: list[dict],
+                usage: dict, result: dict) -> tuple[list[dict], list[dict]]:
+        """One rewrite call and one verification call for rejected exception claims.
+
+        A repaired statement is shown only if it passes the same rules and verifier
+        as any claim. A failed repair keeps the original rejection and records the
+        attempt; it never fails the answer.
+        """
+        targets = repair_targets(rejected, evidence)
+        if not targets:
+            return accepted, rejected
+        info = result["claim_repair"] = {"attempted": len(targets), "accepted": 0}
+        try:
+            candidates, repair_usage = self.generator.repair_rejected(question, targets)
+            _add_usage(usage, repair_usage)
+            passed, failed, check_usage = (verify_claims(candidates, self.verifier, repair_pass=True)
+                                           if candidates else ([], [], {}))
+            _add_usage(usage, check_usage)
+        except (GenerationError, ValueError, OpenAIError, TimeoutError, ConnectionError) as exc:
+            _add_usage(usage, getattr(exc, "usage", None) or {})
+            info["failed"] = optional_failure(exc)
+            return accepted, rejected
+        fixed = set()
+        for claim in passed:
+            fixed.add(claim.pop("_repair_index"))
+        for claim in failed:
+            target = targets[claim.pop("_repair_index")]
+            target["repair_attempt"] = {"statement": claim["statement"], "support": claim["support"],
+                                        "note": claim["support_note"], "method": claim["support_method"]}
+        info["accepted"] = len(passed)
+        kept = [claim for claim in rejected if not any(claim is targets[i] for i in fixed)]
+        return accepted + passed, kept
 
     def _fetch(self, ids: list[str]) -> list[dict]:
         fetch = getattr(self.retriever, "fetch", None)
@@ -152,6 +190,13 @@ class Assistant:
                             generated["claims"], self.verifier, self.policy)
                     timings["verify_ms"] = round((perf_counter() - start) * 1000)
                     _add_usage(usage, verify_usage)
+                    if self.claim_repair:
+                        start = perf_counter()
+                        with telemetry.span("regrag.claim_repair") as current:
+                            accepted, rejected = self._repair(question, accepted, rejected, evidence, usage, result)
+                            current.set_attribute("regrag.claims_repaired",
+                                                  (result.get("claim_repair") or {}).get("accepted", 0))
+                        timings["claim_repair_ms"] = round((perf_counter() - start) * 1000)
                     result.update(claims=accepted, rejected_claims=rejected)
                     if accepted:
                         result["status"] = "answered"
@@ -223,7 +268,8 @@ def build_assistant(settings: Settings, log=print) -> Assistant:
         from regrag.exception_audit import ExceptionAuditor
         auditor = ExceptionAuditor(client, settings.verifier_deployment or settings.chat_deployment)
     assistant = Assistant(retriever, generator, verifier, settings.claim_policy, manifest,
-                          settings.log_questions, settings.max_linked_exceptions, auditor)
+                          settings.log_questions, settings.max_linked_exceptions, auditor,
+                          claim_repair=settings.claim_repair)
     assistant.runtime_info = {"search_endpoint": settings.search_endpoint, "search_alias": settings.search_alias,
                               "openai_endpoint": settings.openai_endpoint,
                               "embedding": settings.embedding_deployment,

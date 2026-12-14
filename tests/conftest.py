@@ -103,6 +103,17 @@ def unit(uid="DORA-art-6-par-1", act="DORA", article="6", text=None, label=None,
             "url": ACTS[act].eurlex_url, "ordinal": 0}
 
 
+def claim_verdict(index, note=""):
+    """Match the five required checks in the model verdict schema."""
+    from regrag.verification import CHECKS
+
+    checks = dict.fromkeys(CHECKS, "ok")
+    if note:
+        checks["conditions"] = "problem"
+    return {"claim": index, "support": "partial" if note else "supported", "note": note,
+            "checks": checks, "omitted_quote": ""}
+
+
 def completion(content, finish_reason="stop", refusal=None, usage=(100, 20)):
     message = SimpleNamespace(content=content if isinstance(content, str) or content is None
                               else json.dumps(content), refusal=refusal)

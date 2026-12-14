@@ -265,3 +265,52 @@ def test_recorded_x03_false_omission_can_reach_a_fresh_verdict_without_rewriting
     accepted, rejected, _ = verify_claims([claim], ModelVerifier(client, "judge"))
     assert accepted and not rejected and len(client.requests) == 2
     assert claim["support"] == "partial"  # captured historical verdict is untouched
+
+
+X03_FRAGMENT = ("does not pose a significant risk of harm to the health, safety or fundamental rights of natural "
+                "persons, including by not materially influencing the outcome of decision making")
+
+
+def x03_claim():
+    """Recorded X03 (2026-12-11 Azure acceptance): rejected although the condition is retained."""
+    report = json.loads(next((RUN / "exceptions-linking-on").glob("eval-*.json")).read_text())
+    row = next(c for c in report["cases"] if c["id"] == "X03")
+    claim = next(c for c in row["rejected_claims"] if c["citation"] == "AI Act Article 6(3), point (a)")
+    assert X03_FRAGMENT in claim["quote"] and X03_FRAGMENT not in claim["statement"]
+    return claim
+
+
+def test_x03_a_paraphrased_retained_condition_earns_the_single_recheck():
+    client = FakeOpenAI([completion(verdict(fragment=X03_FRAGMENT)), completion(verdict("supported", ""))])
+    accepted, rejected, _ = verify_claims([x03_claim()], ModelVerifier(client, "judge"))
+    assert len(client.requests) == 2 and accepted and not rejected
+    assert accepted[0]["verification_recheck"]["omitted_quote"] == X03_FRAGMENT
+
+
+def test_x03_overlap_alone_never_approves():
+    client = FakeOpenAI([completion(verdict(fragment=X03_FRAGMENT)), completion(verdict(fragment=X03_FRAGMENT))])
+    accepted, rejected, _ = verify_claims([x03_claim()], ModelVerifier(client, "judge"))
+    assert not accepted and "remained inconsistent" in rejected[0]["support_note"]
+
+
+def test_a_dropped_negation_is_not_a_paraphrase():
+    claim = {**x03_claim(), "statement": x03_claim()["statement"].replace("does not pose", "poses")
+                                                              .replace("by not materially", "by materially")}
+    client = FakeOpenAI([completion(verdict(fragment=X03_FRAGMENT))])
+    accepted, rejected, _ = verify_claims([claim], ModelVerifier(client, "judge"))
+    assert not accepted and len(client.requests) == 1
+
+
+def test_a_genuinely_missing_condition_is_not_rechecked():
+    claim = {**x03_claim(), "statement": "An AI system referred to in Annex III shall not be considered high-risk "
+                                         "if it is intended to perform a narrow procedural task."}
+    client = FakeOpenAI([completion(verdict(fragment=X03_FRAGMENT))])
+    accepted, rejected, _ = verify_claims([claim], ModelVerifier(client, "judge"))
+    assert not accepted and len(client.requests) == 1
+
+
+def test_second_not_cannot_mask_one_dropped_negation_in_x03():
+    from regrag.verification import _retained
+
+    # Almost identical wording, but one of the source's two negations is gone.
+    assert not _retained(X03_FRAGMENT, X03_FRAGMENT.replace("does not pose", "does pose"))

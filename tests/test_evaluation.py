@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from conftest import FakeOpenAI, completion, unit
+from conftest import FakeOpenAI, claim_verdict, completion, unit
 from regrag.evaluation import load_cases, run
 from regrag.generation import Generator
 from regrag.pipeline import Assistant
@@ -52,8 +52,8 @@ def test_full_run_separates_citation_abstention_support_and_verification_effect(
                           "their overall risk management system.", "excerpt_id": "E1"},
             {"statement": "Every financial entity must use the same framework.", "excerpt_id": "E1"}],
             "abstention_reason": ""}),
-        completion({"verdicts": [{"claim": 1, "support": "supported", "note": ""},
-                                 {"claim": 2, "support": "partial", "note": "Overgeneralises."}]}),
+        completion({"verdicts": [claim_verdict(1),
+                                 claim_verdict(2, "Overgeneralises.")]}),
     ])
     bot = Assistant(LocalRetriever([unit()]), Generator(client, "chat"), ModelVerifier(client, "judge"))
     report, code = run(bot, CASES, False, tmp_path, log=lambda _: None)
@@ -64,7 +64,8 @@ def test_full_run_separates_citation_abstention_support_and_verification_effect(
     assert summary["claim_support_labels"] == {"supported": 1, "partial": 1}
     assert summary["verification"] == {
         "claims_generated": 2, "claims_shown": 1, "claims_withheld_by_exception_audit": 0,
-        "claims_merged_at_answer_level": 0, "claims_dropped_over_limit": 0, "rejected_by_rules": 0,
+        "claims_merged_at_answer_level": 0, "claims_repaired": 0, "claim_repair_attempts": 0,
+        "claims_dropped_over_limit": 0, "rejected_by_rules": 0,
         "rejected_by_model": 1, "expected_article_cited_before": "1/1", "expected_article_cited_after": "1/1"}
     assert summary["tokens"]["total_tokens"] == 240
     rejected = report["cases"][0]["rejected_claims"][0]
@@ -147,7 +148,7 @@ def test_pdf_answer_keeps_locator_and_provenance(tmp_path):
     client = FakeOpenAI([
         completion({"claims": [{"statement": "The Framework is voluntary.", "excerpt_id": "E1"}],
                     "abstention_reason": ""}),
-        completion({"verdicts": [{"claim": 1, "support": "supported", "note": ""}]}),
+        completion({"verdicts": [claim_verdict(1)]}),
     ])
     bot = Assistant(LocalRetriever([page]), Generator(client, "chat"), ModelVerifier(client, "judge"))
     cases = [{"id": "RMF01", "question": "Is the Framework voluntary?", "act": "NIST_AI_RMF",
@@ -203,10 +204,10 @@ def test_fail_on_exceptions_ignores_ordinary_retrieval_misses(tmp_path):
 
 
 def test_full_run_counts_cited_and_shown_exceptions_separately(tmp_path):
-    from test_exception_answers import FixedRetriever, corpus, rule_and_exception_reply
+    from test_exception_answers import DECLINED_SUPPLEMENT, FixedRetriever, corpus, rule_and_exception_reply
     units = corpus()
     retriever = FixedRetriever(units, ["AI_ACT-art-53-par-1-pt-a"])
-    client = FakeOpenAI([rule_and_exception_reply(False), rule_and_exception_reply(True)])
+    client = FakeOpenAI([rule_and_exception_reply(False), DECLINED_SUPPLEMENT, rule_and_exception_reply(True)])
     bot = Assistant(retriever, Generator(client, "chat"))
     second = {**A04, "id": "A04b"}
     report, code = run(bot, [A04, second], False, tmp_path, log=lambda _: None)

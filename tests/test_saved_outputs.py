@@ -3,10 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
-
 from conftest import FakeOpenAI, completion
-from regrag.generation import GenerationError, Generator
+from regrag.generation import Generator
 from regrag.verification import rule_check
 
 RUNS = Path(__file__).resolve().parents[1] / "evidence/model-runs/2026-12-10"
@@ -110,9 +108,32 @@ def test_exception_supplement_cannot_cite_an_ordinary_rule():
     case, evidence, reply, extra = x07_replay()
     extra["claims"][0]["excerpt_id"] = "E1"
     client = FakeOpenAI([completion(reply), completion(extra)])
-    with pytest.raises(GenerationError, match="unknown evidence") as caught:
-        Generator(client, "saved-output-stub").generate(case["question"], evidence)
-    assert caught.value.usage["total_tokens"] == 240
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    # The invalid supplement is discarded, not the valid draft; its tokens still count.
+    assert [c["statement"] for c in generated["claims"]] == [c["statement"] for c in case["claims"][:6]]
+    assert "unknown evidence" in generated["generation_stats"]["exception_completion_failed"]
+    assert generated["usage"]["total_tokens"] == 240
+
+
+def test_a_short_draft_that_omits_a_linked_exception_gets_the_supplement():
+    # X06 (2026-12-11): one rule cited, DORA 31(8) omitted; the full-budget gate never fired.
+    case, evidence, reply, extra = x07_replay()
+    reply["claims"] = reply["claims"][:1]
+    client = FakeOpenAI([completion(reply), completion(extra)])
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(client.requests) == 2 and generated["generation_stats"]["exception_completion_calls"] == 1
+    assert [c["unit_id"] for c in generated["claims"]][:1] == [case["claims"][0]["unit_id"]]
+    assert generated["claims"][-1]["unit_id"] == "DORA-art-16-par-1-pt-a"
+    assert generated["claims_dropped"] == 0 and generated["generation_stats"]["claims_replaced_for_exceptions"] == 0
+
+
+def test_a_failed_supplement_call_keeps_the_draft():
+    case, evidence, reply, _ = x07_replay()
+    reply["claims"] = reply["claims"][:1]
+    client = FakeOpenAI([completion(reply), completion("", finish_reason="length", usage=(50, 0))])
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    assert len(generated["claims"]) == 1 and generated["usage"]["total_tokens"] == 170
+    assert "finish_reason=length" in generated["generation_stats"]["exception_completion_failed"]
 
 
 def test_supplement_still_goes_through_normal_support_verification():
@@ -134,18 +155,20 @@ def test_supplement_still_goes_through_normal_support_verification():
     assert result["exception_check"]["status"] == "incomplete"
 
 
-def test_supplement_shares_the_two_statement_repair_budget():
+def test_overlong_supplement_is_dropped_after_two_draft_repairs():
     case, evidence, reply, extra = x07_replay()
     originals = [c["statement"] for c in reply["claims"][:2]]
     for c in reply["claims"][:2]:
         c["statement"] = "x" * 601
     extra["claims"][0]["statement"] = "x" * 601
     client = FakeOpenAI([completion(reply), *[completion({"statement": s}) for s in originals], completion(extra)])
-    with pytest.raises(GenerationError, match="repair limit is 2") as caught:
-        Generator(client, "saved-output-stub").generate(case["question"], evidence)
-    assert len(client.requests) == 4
-    assert caught.value.usage["total_tokens"] == 480
-    assert caught.value.generation_stats["statement_repairs"] == 2
+    generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
+    # The budget still holds: the overlong supplement is not repaired, it is dropped
+    # and the repaired draft is kept.
+    assert len(client.requests) == 4 and generated["usage"]["total_tokens"] == 480
+    assert generated["generation_stats"]["statement_repairs"] == 2
+    assert "too long" in generated["generation_stats"]["exception_completion_failed"]
+    assert [c["statement"] for c in generated["claims"][:2]] == originals
 
 
 def test_definition_priority_uses_source_wording_not_a_registered_page():
@@ -164,3 +187,15 @@ def test_definition_priority_uses_source_wording_not_a_registered_page():
         assert retriever.retrieve(question, "NIST_GENAI")[0]["id"] == definition["id"]
     assert retriever.retrieve("What is calibration?", "NIST_AI_RMF")[0]["id"] == "foreign"
     assert LocalRetriever(units, min_score=1.1).retrieve("What is calibration?") == []
+
+
+def test_supplement_never_uses_an_extra_length_repair_or_discloses_a_transport_error():
+    case, evidence, reply, extra = x07_replay()
+    extra["claims"][0]["statement"] = "x" * 601
+    for response in (completion(extra), TimeoutError("private endpoint")):
+        client = FakeOpenAI([completion(reply), response])
+        result = Generator(client, "stub").generate(case["question"], evidence)
+        assert len(client.requests) == 2 and result["generation_stats"]["statement_repairs"] == 0
+        assert result["generation_stats"]["exception_completion_failed"]
+        assert "private endpoint" not in json.dumps(result)
+        assert len(result["claims"]) == 6

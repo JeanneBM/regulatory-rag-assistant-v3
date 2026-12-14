@@ -26,6 +26,7 @@ are reported as rejected with the reason. The verifier is itself a model, so it
 reduces but does not eliminate unsupported claims. Manual review remains required.
 """
 import re
+from collections import Counter
 
 from regrag.generation import BARE_MARKER_RE, structured_call
 from regrag.sources import ACTS, all_sources
@@ -344,7 +345,7 @@ class ModelVerifier:
         self.deployment = deployment
         self.max_tokens = max_tokens
 
-    def verify(self, claims: list[dict]) -> tuple[list[dict], dict]:
+    def verify(self, claims: list[dict], *, allow_recheck: bool = True) -> tuple[list[dict], dict]:
         if not claims:
             return [], {}
         sources = all_sources()
@@ -365,7 +366,7 @@ class ModelVerifier:
             exc.usage = dict(usage)
             raise
         retry_indices = [i for i in verdicts if _contradictory_omission(verdicts[i], claims[i - 1])]
-        if retry_indices:
+        if allow_recheck and retry_indices:
             # One fresh review, not an automatic conversion of rejection to support.
             subset = [items[i - 1] for i in retry_indices]
             for i, item in enumerate(subset, 1):
@@ -413,8 +414,14 @@ def _parse_verdicts(output, claims):
     """Structural errors stay fatal. A malformed omitted_quote only makes the verdict
     more conservative: it never triggers a recheck and never turns into support, but
     one model slip must not fail the whole answer as a technical error."""
+    if not isinstance(output, dict) or not isinstance(output.get("verdicts"), list):
+        raise ValueError("Verifier did not return a verdict list")
     verdicts = {}
-    for item in output.get("verdicts", []):
+    for item in output["verdicts"]:
+        if (not isinstance(item, dict) or item.get("support") not in SUPPORT_LABELS
+                or not isinstance(item.get("note"), str) or not isinstance(item.get("checks"), dict)
+                or any(item["checks"].get(k) not in ("ok", "problem") for k in CHECKS)):
+            raise ValueError("Malformed verification verdict")
         index = item.get("claim")
         if type(index) is not int or index in verdicts:
             raise ValueError("Verifier returned invalid or duplicate verdicts")
@@ -441,11 +448,43 @@ def _parse_verdicts(output, claims):
     return verdicts
 
 
+# A paraphrase may drop articles or reorder words; it may not drop these.
+POLARITY_WORDS = frozenset({"not", "no", "never", "unless", "except", "only", "without", "nor", "neither"})
+FUNCTION_WORDS = frozenset({"a", "an", "the", "of", "to", "by", "in", "on", "for", "with", "and", "or", "as", "at",
+                            "be", "is", "are", "its", "their", "that", "which", "this", "these", "those", "such",
+                            "any", "from", "into", "under"})
+RETAINED_SHARE = 0.85
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", normalize(text).casefold()) if w not in FUNCTION_WORDS}
+
+
+def _retained(fragment: str, statement: str) -> bool:
+    """The statement keeps the fragment's polarity and nearly all of its content words.
+
+    X03 (2026-12-11): the statement said "...harm to health, safety or fundamental
+    rights..., including by not materially influencing decision making"; the source
+    has "to the health" and "the outcome of decision making". Verbatim matching
+    missed it, so the false 'omitted condition' was never rechecked. Overlap only
+    earns a fresh model review; it never approves a claim by itself.
+    """
+    words = _content_words(fragment)
+    present = _content_words(statement)
+
+    def polarity(value):
+        return Counter(w for w in re.findall(r"[a-z0-9]+", normalize(value).casefold()) if w in POLARITY_WORDS)
+
+    # Repeating "not" in the source matters even if one occurrence survives.
+    return (len(words) >= 4 and polarity(fragment) <= polarity(statement)
+            and len(words & present) / len(words) >= RETAINED_SHARE)
+
+
 def _contradictory_omission(item, claim):
     fragment = _fragment_text(item.get("omitted_quote", ""))
     return ((item.get("checks") or {}).get("conditions") == "problem"
             and len(fragment) >= 20 and len(fragment.split()) >= 4
-            and fragment in normalize(claim["statement"]).casefold())
+            and (fragment in normalize(claim["statement"]).casefold() or _retained(fragment, claim["statement"])))
 
 
 
@@ -503,17 +542,23 @@ def _label(claim: dict, verdict: dict | None) -> dict:
     return labelled
 
 
-def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: str = "strict"):
+def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: str = "strict",
+                  *, repair_pass: bool = False):
     """Label every claim and split them into accepted and rejected lists."""
     verdicts: list[dict | None] = [rule_check(claim) for claim in claims]
-    groups = answer_level_groups(claims, verdicts)
+    # Each rewrite must independently fix its own indexed rejection. Merging
+    # candidates would collapse multiple target indices into the first one.
+    groups = [] if repair_pass else answer_level_groups(claims, verdicts)
     pending = [i for i, verdict in enumerate(verdicts) if verdict is None]
     group_verdicts: list[dict | None] = [None] * len(groups)
     usage = {}
     batch = [claims[i] for i in pending] + [merged for _, merged in groups]
     if verifier is not None and batch:
         # One call: the merged statements are judged alongside the individual claims.
-        model_verdicts, usage = verifier.verify(batch)
+        if repair_pass:
+            model_verdicts, usage = verifier.verify(batch, allow_recheck=False)
+        else:
+            model_verdicts, usage = verifier.verify(batch)
         for i, verdict in zip(pending, model_verdicts[:len(pending)], strict=True):
             verdicts[i] = verdict
         group_verdicts = list(model_verdicts[len(pending):])
@@ -545,3 +590,29 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
             labelled["answer_level_check"] = attempts[i]
         (accepted if is_accepted(labelled) else rejected).append(labelled)
     return accepted, rejected, usage
+
+
+MAX_REPAIRED_CLAIMS = 3
+
+
+def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
+    """Rejected claims about exceptions, for one bounded repair attempt.
+
+    Eligible: a claim on a unit in a linked exception relation (X03, X07, X08 on
+    2026-12-11), or one rejected for leaving out an exception (E01 on 2026-12-14).
+    Linked exception units come first; at most three claims per answer.
+    """
+    by_id = {unit["id"]: unit for unit in evidence}
+    linked, other = [], []
+    for claim in rejected:
+        if claim.get("support") not in {"partial", "unsupported"} or "repair_attempt" in claim:
+            continue
+        unit = by_id.get(claim.get("unit_id"))
+        if unit is None:
+            continue
+        if unit.get("modifies"):
+            linked.append(claim)
+        elif (unit.get("linked_exceptions") or claim.get("support_note") == OMITTED_EXCEPTION_NOTE
+              or "exceptions" in (claim.get("failed_checks") or [])):
+            other.append(claim)
+    return (linked + other)[:MAX_REPAIRED_CLAIMS]

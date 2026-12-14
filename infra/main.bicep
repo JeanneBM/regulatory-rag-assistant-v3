@@ -45,6 +45,9 @@ param semanticRanker string = 'free'
 @description('Opt-in independent exception review; adds model calls and corpus searches per answer.')
 param exceptionAudit bool = false
 
+@description('Allow one rewrite and one verification of rejected exception claims per answer.')
+param claimRepair bool = true
+
 @description('Comma-separated CIDR ranges allowed to reach the web app, e.g. "203.0.113.10/32". Empty leaves ingress public.')
 param allowedIpRanges string = ''
 
@@ -200,6 +203,7 @@ module apps 'modules/apps.bicep' = {
       REGRAG_LOCAL_DIR: '/tmp/regrag'
       REGRAG_MAX_LINKED_EXCEPTIONS: '4'
       REGRAG_EXCEPTION_AUDIT: string(exceptionAudit)
+      REGRAG_CLAIM_REPAIR: string(claimRepair)
       REGRAG_VERIFY_CLAIMS: 'true'
       REGRAG_CLAIM_POLICY: 'strict'
     }
@@ -236,3 +240,4 @@ output INGEST_JOB_NAME string = apps.outputs.jobName
 output WEB_URL string = apps.outputs.webUrl
 
 output REGRAG_EXCEPTION_AUDIT string = string(exceptionAudit)
+output REGRAG_CLAIM_REPAIR string = string(claimRepair)

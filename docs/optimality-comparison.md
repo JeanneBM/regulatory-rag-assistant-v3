@@ -79,7 +79,15 @@ python -m regrag.optimality prepare \
 This freezes the entire cohort, proposed thresholds, a randomized schedule and
 opaque review IDs into a hashed `plan.json`. It creates **216 planned answers**, not
 216 model requests: each pipeline answer can make several calls, and an audit can
-add up to two chat calls and three searches. It prints the pending review state.
+add up to two chat calls and three searches. The runner prints the pending review state.
+
+All arms share the same generation and verification settings. A missing linked
+provision may trigger one supplement. An alleged omission can trigger a single
+consistency check. Rejected exception claims can add one rewrite and at most one
+verification call per answer. The runner records `claim_repair` in `runtime.json`.
+Use the same value across runs unless testing that switch specifically. Review
+`generation_stats` and `claim_repair` in each checkpoint to distinguish attempted
+changes from accepted rewrites. A successful repair still requires human assessment.
 An existing directory is never overwritten. `--repeats 1` can prepare a smaller
 72-answer exploratory plan, but results must not be presented as the three-repeat
 experiment. Any smaller selection should preserve all strata and be frozen before

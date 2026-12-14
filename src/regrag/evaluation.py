@@ -172,6 +172,7 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
         rejected_claims=[_claim(c) for c in result["rejected_claims"]],
         claims_dropped=result.get("claims_dropped", 0),
         generation_stats=result.get("generation_stats", {}),
+        claim_repair=result.get("claim_repair"),
         abstention_reason=result.get("abstention_reason", ""),
         scope_rejection=result.get("scope_rejection"),
         exception_check=result.get("exception_check"),
@@ -223,7 +224,7 @@ def _claim(claim: dict) -> dict:
             ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
              "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded",
-             "merged_from", "answer_level_check", "quote")}
+             "merged_from", "answer_level_check", "repaired_from", "repair_reason", "repair_attempt", "quote")}
 
 
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
@@ -272,6 +273,9 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
                                     for c in r.get(key, [])),
             "claims_merged_at_answer_level": sum(bool(c.get("merged_from")) for r in rows
                                                  for key in ("claims", "withheld_claims") for c in r.get(key, [])),
+            "claims_repaired": sum(bool(c.get("repaired_from")) for r in rows
+                                   for key in ("claims", "withheld_claims") for c in r.get(key, [])),
+            "claim_repair_attempts": sum((r.get("claim_repair") or {}).get("attempted", 0) for r in rows),
             "claims_withheld_by_exception_audit": sum(len(r.get("withheld_claims", [])) for r in rows),
             "claims_shown": sum(len(r.get("claims", [])) for r in rows),
             "claims_dropped_over_limit": sum(r.get("claims_dropped", 0) for r in rows),
