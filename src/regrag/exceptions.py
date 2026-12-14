@@ -370,7 +370,7 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
         entry = provisions.setdefault(provision_key(unit), {"units": [], "rules": []})
         entry["units"].append(unit)
         entry["rules"].extend(rule for rule in rules if rule not in entry["rules"])
-    covered, missing = [], []
+    covered, covered_details, missing = [], [], []
     for entry in provisions.values():
         units = entry["units"]
         unit_ids = [unit["id"] for unit in units]
@@ -378,6 +378,7 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
         uncited = [uid for uid in unit_ids if uid not in cited]
         if not uncited and all(unit.get("text") for unit in units):
             covered.append(label)
+            covered_details.append({"citation": label, "unit_ids": unit_ids, "uncited_unit_ids": []})
             continue
         missing.append({
             "citation": label,
@@ -390,7 +391,8 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
             "claim_rejected": bool(rejected_units & set(unit_ids)),
         })
     status = "none" if not provisions else ("complete" if not missing else "incomplete")
-    return {"status": status, "linked": len(provisions), "covered": covered, "missing": missing}
+    return {"status": status, "linked": len(provisions), "covered": covered,
+            "covered_details": covered_details, "missing": missing}
 
 
 def _sources() -> dict:

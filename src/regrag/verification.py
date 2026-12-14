@@ -28,6 +28,7 @@ reduces but does not eliminate unsupported claims. Manual review remains require
 import re
 from collections import Counter
 
+from regrag.exceptions import provision_key
 from regrag.generation import BARE_MARKER_RE, structured_call
 from regrag.sources import ACTS, all_sources
 from regrag.text import normalize, numbers
@@ -664,7 +665,7 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
     return accepted, rejected, usage
 
 
-MAX_REPAIRED_CLAIMS = 3
+MAX_REPAIRED_PROVISIONS = 3
 
 
 def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
@@ -673,7 +674,9 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
     Eligible: a claim on a unit in a linked exception relation (X03, X07, X08 on
     2026-12-11), or one rejected for leaving out an exception (E01 on 2026-12-14).
     A misattributed exception in a voluntary code may also be rewritten once
-    per unit. Linked exceptions come first. Limit the whole batch to three.
+    per unit. Linked exceptions come first. Count distinct
+    provisions, so later points in a selected paragraph remain eligible.
+    The input is bounded by the generator's total claim limit.
     """
     by_id = {unit["id"]: unit for unit in evidence}
     linked, other, attribution = [], [], []
@@ -694,4 +697,12 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
             # One attributed summary per page unit, after linked and omitted exceptions.
             attribution.append(claim)
             seen_attribution.add(unit["id"])
-    return (linked + other + attribution)[:MAX_REPAIRED_CLAIMS]
+    selected = set()
+    targets = []
+    for claim in linked + other + attribution:
+        key = provision_key(by_id[claim["unit_id"]])
+        if key not in selected and len(selected) >= MAX_REPAIRED_PROVISIONS:
+            continue
+        selected.add(key)
+        targets.append(claim)
+    return targets

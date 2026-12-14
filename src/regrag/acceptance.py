@@ -187,7 +187,7 @@ def criteria(checks: list[dict], runs: dict, web: dict | None) -> list[dict]:
     done, total = _share(on.get("cited_or_shown_to_reader"))
     rows.append({"criterion": "Linking on: every expected exception is cited or shown to the reader",
                  "required": True, "passed": total > 0 and done == total == expected,
-                 "detail": f"{on.get('cited_or_shown_to_reader')} (cited in the answer: {on.get('cited_in_answer')})"})
+                 "detail": f"{on.get('cited_or_shown_to_reader')} (all units cited: {on.get('cited_in_answer')})"})
     done, total = _share(on_summary.get("expected_article_cited"))
     rows.append({"criterion": "Linking on: every answerable exception case has an answer citing its expected source",
                  "required": True,
@@ -196,7 +196,7 @@ def criteria(checks: list[dict], runs: dict, web: dict | None) -> list[dict]:
                  "detail": on_summary.get("expected_article_cited")})
     off = runs.get("exceptions-linking-off", {}).get("summary", {}).get("exceptions", {})
     rows.append({"criterion": "Comparison: linking off (v3 ablation) on the same questions", "required": False,
-                 "passed": None, "detail": f"retrieved {off.get('retrieved')}, cited {off.get('cited_in_answer')}, "
+                 "passed": None, "detail": f"retrieved {off.get('retrieved')}, fully cited {off.get('cited_in_answer')}, "
                                            f"cited or shown {off.get('cited_or_shown_to_reader')}"})
     for name in ("pilot", "guidance"):
         summary = runs.get(name, {}).get("summary", {})
@@ -223,15 +223,17 @@ def markdown(settings_info: dict, rows: list[dict], runs: dict) -> str:
         result = "info" if row["passed"] is None else ("pass" if row["passed"] else "FAIL")
         detail = str(row["detail"]).replace("|", "\\|")
         lines.append(f"| {row['criterion']} | {'yes' if row['required'] else 'no'} | {result} | {detail} |")
-    lines += ["", "| Run | Expected source cited | Abstentions | Exceptions retrieved | Cited | Cited or shown | "
-              "Answers with unstated linked exceptions | Claims shown | Tokens |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    lines += ["", "| Run | Expected source cited | Abstentions | Exceptions retrieved | "
+              "Any unit cited | All units cited | Cited or shown | "
+              "Answers with incomplete linked citations | Claims shown | Tokens |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for name, run in runs.items():
         s = run["summary"]
         e = s.get("exceptions", {})
         v = s.get("verification") if isinstance(s.get("verification"), dict) else {}
         lines.append(f"| {name} | {s.get('expected_article_cited')} | {s.get('correct_abstentions')} | "
-                     f"{e.get('retrieved')} | {e.get('cited_in_answer')} | {e.get('cited_or_shown_to_reader')} | "
+                     f"{e.get('retrieved')} | {e.get('any_unit_cited', 'n/a')} | "
+                     f"{e.get('cited_in_answer')} | {e.get('cited_or_shown_to_reader')} | "
                      f"{e.get('answers_with_unstated_linked_exceptions')} | {v.get('claims_shown', '-')} | "
                      f"{s.get('tokens', {}).get('total_tokens', '-')} |")
     lines += ["", "Reports with every claim, its quotation and a manual-review column:", ""]

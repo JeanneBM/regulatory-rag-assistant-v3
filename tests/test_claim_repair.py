@@ -11,7 +11,7 @@ from conftest import FakeOpenAI, completion
 from regrag.config import Settings
 from regrag.generation import Generator
 from regrag.pipeline import Assistant
-from regrag.verification import CHECKS, MAX_REPAIRED_CLAIMS, ModelVerifier, repair_targets
+from regrag.verification import CHECKS, MAX_REPAIRED_PROVISIONS, ModelVerifier, repair_targets
 from test_exception_answers import QUESTION, FixedRetriever, corpus, rule_and_exception_reply
 
 REPAIRED = ("Points (a) and (b) of paragraph 1 do not apply to providers of AI models released under a free and "
@@ -105,13 +105,13 @@ def test_the_obligation_rejected_for_an_omitted_exception_is_eligible():
     assert repair_targets([obligation, other], evidence) == [obligation]
 
 
-def test_linked_exceptions_come_first_and_at_most_three_are_repaired():
+def test_linked_exceptions_come_first_and_at_most_three_provisions_are_repaired():
     evidence = [{"id": "rule", "modifies": [], "linked_exceptions": ["x1"]},
                 *({"id": f"x{i}", "modifies": ["rule"], "linked_exceptions": []} for i in range(1, 5))]
     rule = {"unit_id": "rule", "support": "partial", "failed_checks": ["conditions"]}
     exceptions = [{"unit_id": f"x{i}", "support": "unsupported"} for i in range(1, 5)]
     targets = repair_targets([rule, *exceptions], evidence)
-    assert len(targets) == MAX_REPAIRED_CLAIMS and all(t["unit_id"].startswith("x") for t in targets)
+    assert len(targets) == MAX_REPAIRED_PROVISIONS and all(t["unit_id"].startswith("x") for t in targets)
 
 
 def test_unverified_or_already_attempted_claims_are_not_repaired():
@@ -233,3 +233,30 @@ def test_recorded_x06_short_draft_requests_only_the_missing_dora_provision():
     assert [c["unit_id"] for c in result["claims"]] == [rule["unit_id"]]
     payload = json.loads(client.requests[-1]["messages"][1]["content"])
     assert set(payload["excerpts"]) == {"E2", "E3", "E4", "E5"}
+
+
+def test_repair_budget_includes_late_siblings_but_excludes_a_fourth_provision():
+    units = [{"id": uid, "act": act, "article": article, "paragraph": par, "modifies": ["rule"]}
+             for uid, act, article, par in [
+                 ("a", "AI_ACT", "6", "3"), ("b", "DORA", "6", "3"),
+                 ("c", "AI_ACT", "6", "4"), ("d", "AI_ACT", "7", "3"), ("e", "AI_ACT", "6", "3")]]
+    rejected = [{"unit_id": u["id"], "support": "partial"} for u in units]
+    assert [t["unit_id"] for t in repair_targets(rejected, units)] == list("abce")
+
+
+def test_x03_four_points_share_one_rewrite_call_and_one_verification():
+    units = [{"id": f"AI_ACT-art-6-par-3-pt-{p}", "act": "AI_ACT", "article": "6",
+              "paragraph": "3", "modifies": ["AI_ACT-art-6-par-2"]} for p in "abcd"]
+    statements = [f"The exclusion applies only under condition {p}." for p in "abcd"]
+    rejected = [{"unit_id": u["id"], "act": u["act"], "citation": u["id"], "label": "Article 6(3)",
+                 "article": "6", "support": "partial",
+                 "statement": "The exclusion applies.", "quote": s} for u, s in zip(units, statements)]
+    bot, client = assistant([repair(*statements), verdicts("supported", "supported", "supported", "partial")])
+    result = {}
+    passed, kept = bot._repair("Which conditions apply?", [], rejected, units, {}, result)
+    assert len(client.requests) == 2
+    items = json.loads(client.requests[0]["messages"][1]["content"])["items"]
+    assert [i["citation"] for i in items] == [u["id"] for u in units]
+    assert result["claim_repair"] == {"attempted": 4, "accepted": 3}
+    assert [c["unit_id"] for c in passed] == [u["id"] for u in units[:3]]
+    assert kept == rejected[3:] and kept[0]["repair_attempt"]["statement"] == statements[3]

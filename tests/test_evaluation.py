@@ -261,6 +261,8 @@ def test_exception_metrics_require_all_points_but_allow_citations_plus_displayed
     [row] = _exception_rows(case, units, result)
     assert row["cited"] is False and row["shown_as_missing"] is True
     assert row["any_unit_cited"] and row["cited_units"] == 1 and row["required_units"] > 1
+    from regrag.evaluation import _exception_description
+    assert "1/8 units cited, source shown in panel" in _exception_description(row)
     # A citation without loadable source text cannot count as showing the exception.
     result["exception_check"]["missing"][0]["text"] = None
     assert _exception_rows(case, units, result)[0]["shown_as_missing"] is False

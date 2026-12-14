@@ -301,6 +301,18 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
     }
 
 
+def _exception_description(row: dict) -> str:
+    details = ["retrieved" if row["retrieved"] else "not retrieved"]
+    if row.get("required_units"):
+        noun = "unit" if row["required_units"] == 1 else "units"
+        details.append(f"{row['cited_units']}/{row['required_units']} {noun} cited")
+    elif row.get("cited"):
+        details.append("cited")
+    if row.get("shown_as_missing"):
+        details.append("source shown in panel")
+    return f"{row['exception']}: " + ", ".join(details)
+
+
 def markdown(report: dict) -> str:
     s = report["summary"]
     models = report.get("models") or {}
@@ -317,7 +329,7 @@ def markdown(report: dict) -> str:
         f"| Expected exceptions with at least one unit cited | {s['exceptions'].get('any_unit_cited', 'n/a')} |",
         f"| Expected exceptions cited in the answer (all required units) | {s['exceptions']['cited_in_answer']} |",
         f"| Expected exceptions cited or shown to the reader | {s['exceptions']['cited_or_shown_to_reader']} |",
-        f"| Answers with linked exceptions they do not state | "
+        f"| Answers with incomplete linked citations | "
         f"{s['exceptions']['answers_with_unstated_linked_exceptions']} |",
         f"| Verifier labels | {s['claim_support_labels']} |",
         f"| Verification effect | {s['verification']} |",
@@ -345,7 +357,7 @@ def markdown(report: dict) -> str:
               "| Case | Search results | Linked exceptions added | Expected exceptions |", "| --- | --- | --- | --- |"]
     for row in report["cases"]:
         expected = "; ".join(
-            f"{e['exception']}: " + ", ".join(k for k in ("retrieved", "cited", "shown_as_missing") if e.get(k))
+            _exception_description(e)
             for e in row.get("expected_exceptions") or []) or "-"
         lines.append(f"| {row['id']} | {', '.join(row.get('retrieved') or []) or '-'} | "
                      f"{', '.join(row.get('linked_exceptions_added') or []) or '-'} | {expected} |")

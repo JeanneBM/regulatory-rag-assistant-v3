@@ -69,6 +69,9 @@ blockquote.quote { margin: 0; padding: 0.6rem 0.9rem; background: #f4f2ec; borde
 .exceptions { margin: 1.5rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line);
   border-left: 4px solid var(--warn); border-radius: 6px; background: #fffaf1; }
 .exceptions h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--warn); }
+.exceptions.coverage { border-left-color: var(--eu-blue); background: var(--paper); }
+.exceptions.coverage h3 { color: var(--eu-blue); }
+.exceptions.coverage .note { color: var(--muted); }
 .exception { margin-top: 0.9rem; }
 .exceptions-ok { font: 0.85rem system-ui, sans-serif; color: var(--ok); margin: 0.5rem 0 0; }
 .badge.linked { background: #fbefdc; color: var(--warn); }

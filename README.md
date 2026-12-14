@@ -78,8 +78,9 @@ or resolve the optional audit's false alarms.
   exact match or close English paraphrase can trigger one batched consistency check.
   The heuristic requires at least four distinct content words, 85% overlap and
   retention of polarity words. Overlap alone cannot approve a statement.
-- **Rejected claim.** With model verification enabled, one call can rewrite up to
-  three rejected claims involving exceptions. Each keeps its own citation. The
+- **Rejected claim.** With model verification enabled, one call can rewrite eligible
+  claims from up to three provisions in the draft. Points in one EU paragraph share
+  a slot, so a fourth point can still be considered. Each keeps its own citation. The
   model receives the source text and the reason for rejection, including any
   joint verdict. Rewrites face the original rules and at most one batched model
   check. Only individually supported rewrites replace rejections. An unsuccessful
@@ -95,9 +96,10 @@ directly to verification. An actor error on a voluntary code exception can also
 enter the bounded rewrite batch once per source unit.
 
 Evaluation reports distinguish a citation to any part of an exception from
-citations to all required units. The acceptance criterion remains full coverage.
-None of these checks establishes legal correctness. Fresh model acceptance,
-latency and cost for this follow-up remain unmeasured.
+citations to all required units. For acceptance, each required unit must be
+cited or shown with its source text. The [December 14 exploratory run](evidence/final240-2026-12-14.md)
+used local retrieval and predates the change to count repair slots by provision.
+The new selection rule has only been checked offline. Reference review is pending.
 
 ## Additional exception review (optional)
 
@@ -158,11 +160,12 @@ scope page was retrieved and the exception was still left out.
    linked to cited units, including counter-exceptions even when the answer omits their
    parent exception. Every linked unit needs a citation: one point of DORA 16(1) cannot
    cover the other seven. Partly cited provisions keep their full text in
-   `exception_check.missing`, with `uncited_unit_ids`, and the web UI shows them under
-   "Linked exceptions to review". `complete` means citation coverage only; relevance and
-   semantic completeness still need review.
+   `exception_check.missing`, with `uncited_unit_ids`. The web UI reports how many
+   points were cited and flags zero citations or unavailable source text. Fully cited
+   provisions retain their labels in `covered` and unit IDs in `covered_details`.
+   Reviewers still need to check relevance and semantic completeness.
 5. **Measure it.** Cases can list `expected_exceptions`. Reports count expected exceptions
-   retrieved, cited in the answer, and cited or shown to the reader, and list per case the
+   retrieved, cited at least once, cited in full, and cited or shown to the reader. They list the
    search results and the linked exceptions that were added, so a miss can be traced to
    retrieval or to generation. Abstentions stay in the denominator; partial citations
    only count as cited-or-shown when the remaining source text is displayed.

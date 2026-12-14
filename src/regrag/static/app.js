@@ -33,31 +33,43 @@ function claimCard(claim, rejected) {
   return card;
 }
 
+function citationCount(item) {
+  const ids = item.unit_ids;
+  if (!ids?.length || !item.uncited_unit_ids) return "";
+  const cited = ids.length - item.uncited_unit_ids.length;
+  const points = ids.every(id => id.includes("-pt-"));
+  const unit = points ? "point" : "excerpt";
+  return `${cited} of ${ids.length} ${unit}${ids.length === 1 ? "" : "s"} cited`;
+}
+
 function exceptionNotice(check) {
-  // Citation coverage is distinct from semantic completeness. Keep uncited
-  // exceptions and their counter-exceptions visible with the full source text.
   if (!check || check.status === "none") return [];
+  // Older saved answers only have the list of covered labels.
+  const covered = check.covered_details
+    ? check.covered_details.map(item => `${item.citation} (${citationCount(item)})`)
+    : check.covered || [];
   if (check.status === "complete") {
-    return [el("p", "exceptions-ok", `All linked exception excerpts have citations: ${check.covered.join("; ")}. ` +
+    return [el("p", "exceptions-ok", `All linked exception excerpts have citations: ${covered.join("; ")}. ` +
       "Review the claims and source text for completeness and applicability.")];
   }
-  const box = el("section", "exceptions");
-  box.append(el("h3", null, "Linked exceptions to review"));
-  box.append(el("p", "note", "Some linked exception excerpts have no citation in the answer. " +
-    "Their full text and linked qualifications appear below. Check which apply to your question."));
+  const warning = check.missing.some(item => !item.text || !item.uncited_unit_ids ||
+    item.uncited_unit_ids.length === item.unit_ids.length);
+  const box = el("section", warning ? "exceptions" : "exceptions coverage");
+  box.append(el("h3", null, warning ? "Linked exceptions to review" : "Citation coverage by provision"));
+  box.append(el("p", "note", "Check the full source text for conditions and exceptions that apply to your question."));
+  if (covered.length) box.append(el("p", "note", covered.join("; ")));
   for (const item of check.missing) {
     const card = el("article", "exception");
     const meta = el("p", "meta");
     meta.append(link(item.url, item.citation));
     if (item.exception_to.length) meta.append(el("span", "score", `exception to ${item.exception_to.join("; ")}`));
     if (item.claim_rejected) meta.append(el("span", "badge partial", "claim rejected by verification"));
-    if (item.uncited_unit_ids && item.uncited_unit_ids.length < item.unit_ids.length) {
-      const cited = item.unit_ids.length - item.uncited_unit_ids.length;
-      meta.append(el("span", "badge partial", cited + " of " + item.unit_ids.length + " excerpts cited"));
-    }
+    const count = citationCount(item);
+    const uncited = item.uncited_unit_ids?.length === item.unit_ids?.length;
+    meta.append(el("span", uncited ? "badge partial" : "badge", count || "Review citation coverage"));
     card.append(meta);
     if (item.text) card.append(el("blockquote", "quote", item.text));
-    else card.append(el("p", "note", "Source text could not be loaded; open the citation to review it."));
+    else card.append(el("p", "note", "Source text could not be loaded. Open the citation to review it."));
     box.append(card);
   }
   return [box];
