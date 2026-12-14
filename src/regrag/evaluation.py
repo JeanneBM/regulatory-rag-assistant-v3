@@ -229,7 +229,7 @@ def _claim(claim: dict) -> dict:
             ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
              "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded",
-             "merged_from", "answer_level_check", "repaired_from", "repair_reason", "repair_strategy",
+             "merged_from", "merge_strategy", "answer_level_check", "repaired_from", "repair_reason", "repair_strategy",
              "repair_attempt", "quote")}
 
 

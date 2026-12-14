@@ -95,6 +95,15 @@ English obligation and exclusion, the repair can send both source sentences
 directly to verification. An actor error on a voluntary code exception can also
 enter the bounded rewrite batch once per source unit.
 
+For short English EU provisions, strict model verification can check a single
+source sentence when the draft splits a best-effort duty from the factors it
+must consider. Only a supported candidate can replace those claims. The report
+keeps the original statements in `merged_from` and marks `merge_strategy` as
+`qualified_sentence`. A Code exception rejected for both actor and additions
+can now enter the same bounded rewrite as an actor error alone.
+[Offline checks for P01 and E07 and the separate X03 model run](evidence/scoped-verification-2026-12-14.md)
+document which paths were exercised.
+
 Evaluation reports distinguish a citation to any part of an exception from
 citations to all required units. For acceptance, each required unit must be
 cited or shown with its source text. The [December 14 exploratory run](evidence/final240-2026-12-14.md)
