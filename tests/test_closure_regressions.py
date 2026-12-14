@@ -112,11 +112,11 @@ def test_a_new_problem_found_on_recheck_is_not_silently_waived():
     assert not accepted and rejected[0]["failed_checks"] == ["actor"]
 
 
-def test_unfounded_source_fragments_are_errors_not_support():
+def test_unfounded_source_fragments_are_rejections_not_support():
     client = FakeOpenAI([completion(verdict(fragment="Not present in the source at all"))])
-    with pytest.raises(ValueError, match="invented") as exc:
-        ModelVerifier(client, "judge").verify([CLAIM])
-    assert exc.value.usage["total_tokens"] == 120
+    accepted, rejected, usage = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert not accepted and rejected[0]["support"] == "partial" and usage["total_tokens"] == 120
+    assert rejected[0]["verifier_fragment_discarded"] == "not verbatim source text"
 
 
 def test_failed_recheck_preserves_completed_and_failed_response_usage():
@@ -197,9 +197,34 @@ def test_supported_label_cannot_hide_a_contradictory_failed_condition_check():
 
 
 def test_model_cannot_supply_an_omitted_condition_while_marking_all_checks_ok():
+    # Self-contradictory output is never support, and it is not a technical error either.
     client = FakeOpenAI([completion(verdict("supported", CONDITION))])
-    with pytest.raises(ValueError, match="without a failed condition"):
-        ModelVerifier(client, "judge").verify([CLAIM])
+    accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert not accepted and rejected[0]["support"] == "partial" and len(client.requests) == 1
+    assert rejected[0]["verifier_fragment_discarded"] == "no failed condition check"
+
+
+def test_a_fragment_reported_under_exceptions_rejects_without_error_or_recheck():
+    item = verdict()["verdicts"][0]
+    item["checks"] = {**item["checks"], "conditions": "ok", "exceptions": "problem"}
+    client = FakeOpenAI([completion({"verdicts": [item]})])
+    accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert not accepted and rejected[0]["failed_checks"] == ["exceptions"] and len(client.requests) == 1
+
+
+@pytest.mark.parametrize("fragment", [CONDITION[0].upper() + CONDITION[1:], CONDITION + ".", f'"{CONDITION}"'])
+def test_case_and_edge_punctuation_do_not_block_the_grounded_recheck(fragment):
+    client = FakeOpenAI([completion(verdict(fragment=fragment)), completion(verdict("supported", ""))])
+    accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert accepted and not rejected and len(client.requests) == 2
+
+
+def test_a_non_verbatim_fragment_keeps_the_rejection_without_a_technical_error():
+    client = FakeOpenAI([completion(verdict(fragment="including by not influencing any decision at all"))])
+    accepted, rejected, _ = verify_claims([CLAIM], ModelVerifier(client, "judge"))
+    assert not accepted and len(client.requests) == 1
+    assert rejected[0]["verifier_fragment_discarded"] == "not verbatim source text"
+    assert "verification_recheck" not in rejected[0]
 
 
 def test_scope_qualification_does_not_spill_into_a_different_sentence():
