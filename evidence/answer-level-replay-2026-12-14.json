@@ -1,0 +1,65 @@
+{
+  "method": "Offline reconstruction of generator statements from saved accepted/rejected/withheld claims, followed by deterministic rules and merge-candidate construction. The original interleaving is not retained. No fresh model support verdict is measured.",
+  "source_commit": "9fa248d42c4a73f68f2174c28fe00743cd8a470f",
+  "implementation_base": "12389196f4359c6710326ebf4138dca6443698f9",
+  "source_archive": "optimality-20261214T121857Z.zip",
+  "source_archive_sha256": "c9f7aa9060cc6be599a8d0cfc8d7ede32773fce271841cac5ef1a481958e767b",
+  "results_sha256": "69b1a37217fe0f638418af454778e4dc88bd253471323cf63920ccdfdfc556fb",
+  "outcomes": 216,
+  "accepted_and_rejected_only": {
+    "counts": {
+      "merged_candidates": 28,
+      "formerly_rejected_base_statements": 39,
+      "outcomes_with_rule_passing_merge_candidates": 28
+    },
+    "arms": {
+      "baseline": 12,
+      "linked": 11,
+      "audited": 5
+    },
+    "cases": {
+      "E09": 1,
+      "E01": 3,
+      "E02": 9,
+      "E04": 6,
+      "E05": 6,
+      "E06": 3
+    }
+  },
+  "including_withheld_drafts": {
+    "counts": {
+      "merged_candidates": 34,
+      "formerly_rejected_base_statements": 45,
+      "outcomes_with_rule_passing_merge_candidates": 34
+    },
+    "arms": {
+      "baseline": 12,
+      "linked": 11,
+      "audited": 11
+    },
+    "cases": {
+      "E09": 1,
+      "E01": 3,
+      "E02": 9,
+      "E04": 9,
+      "E05": 9,
+      "E06": 3
+    }
+  },
+  "E02_outcomes_with_candidates": 9,
+  "E10_edition_year_rejections_now_rule_passing": 9,
+  "new_rejections_of_previously_shown_claims": 0,
+  "new_paid_model_calls": 0,
+  "tests": {
+    "offline_pytest": 492,
+    "ruff": "passed",
+    "web_regression": "passed",
+    "diff_check": "passed"
+  },
+  "limits": [
+    "Merge candidates must still receive a fresh semantic verdict before being shown as supported.",
+    "The additional exception audit is unchanged; false alarms in that audit are not fixed here.",
+    "Previously measured model outputs and scores remain historical.",
+    "This patch does not guarantee completeness of every generated answer."
+  ]
+}

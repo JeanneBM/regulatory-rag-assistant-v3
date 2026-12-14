@@ -222,7 +222,8 @@ def _claim(claim: dict) -> dict:
     return {key: claim.get(key) for key in
             ("citation", "unit_id", "url", "source_type", "version", "act", "article", "article_title", "label",
              "statement", "support", "support_note",
-             "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded", "quote")}
+             "support_method", "failed_checks", "verification_recheck", "verifier_fragment_discarded",
+             "merged_from", "answer_level_check", "quote")}
 
 
 def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
@@ -265,8 +266,12 @@ def summarise(rows: list[dict], retrieval_only: bool = False) -> dict:
         "exceptions": exception_summary,
         # Same retrieved fragments, same generation: the effect of verification alone.
         "verification": "n/a" if retrieval_only else {
-            "claims_generated": sum(len(r.get("claims", [])) + len(r.get("rejected_claims", []))
-                                    + len(r.get("withheld_claims", [])) for r in rows),
+            # A merged answer-level claim counts every generated statement it contains.
+            "claims_generated": sum(len(c.get("merged_from") or [c]) for r in rows
+                                    for key in ("claims", "rejected_claims", "withheld_claims")
+                                    for c in r.get(key, [])),
+            "claims_merged_at_answer_level": sum(bool(c.get("merged_from")) for r in rows
+                                                 for key in ("claims", "withheld_claims") for c in r.get(key, [])),
             "claims_withheld_by_exception_audit": sum(len(r.get("withheld_claims", [])) for r in rows),
             "claims_shown": sum(len(r.get("claims", [])) for r in rows),
             "claims_dropped_over_limit": sum(r.get("claims_dropped", 0) for r in rows),
