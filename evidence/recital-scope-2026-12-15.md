@@ -37,8 +37,34 @@ appropriate express reservation by rightsholders. It contained no crawler or
 protocol requirements. None of the other 234 inputs activated this path.
 
 This replay checks selection and deterministic rules. The automated tests
-use simulated model verdicts. The new path still needs live relevance and
-support decisions. The references remain pending human review.
+use simulated model verdicts.
+
+## E07 with the live model after PR #21
+
+On December 15 we repeated the same E07 question three times on clean
+commit `f4e6036`. Both runs used local TF-IDF retrieval, the linked variant,
+strict verification and GPT-4.1-mini (2025-04-14) with the optional audit
+disabled. The question, corpus, retrieved unit IDs and order matched across
+all three pairs. We verified the archive checksums, trial schedule, source
+quotations and usage totals.
+
+| E07 measure | Before · `713c39f` | After · `f4e6036` |
+| --- | ---: | ---: |
+| Answers retaining both conditions | 3/3 | 3/3 |
+| Main statements attributing the description to the signatories | 0/3 | 3/3 |
+| Answers confined to the requested recital | 0/3 | 3/3 |
+| Extra statements from pages 4–5 across the three answers | 9 | 0 |
+| Model calls | 6 | 6 |
+| Input + output tokens | 27,131 | 6,180 |
+
+All three runs returned the same single statement. It combined the opening
+of (c) with the full text of (iii) on page 3. The model accepted the passage
+as relevant and the verifier marked it supported each time. No repair was
+needed. The improvement was in attribution and scope. Both conditions were
+already present before the change.
+
+These are repetitions of one development question. The reference answers
+still await human review. The token counts apply only to these runs.
 
 ## Limits
 

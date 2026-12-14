@@ -109,8 +109,9 @@ nested GPAI Code recital, the assistant can extract a complete subpoint
 together with its introductory acknowledgement. The model checks relevance
 before the usual support check. The reader keeps the full page as evidence.
 This requires an unambiguous, self-contained item on one page.
-[Scope, limitations and the P01/E07 results](evidence/recital-scope-2026-12-15.md)
-distinguish the prior model run from the offline replay.
+In [three live E07 trials with local retrieval](evidence/recital-scope-2026-12-15.md),
+each answer kept both conditions and the signatories’ acknowledgement,
+with no added statements from other pages. These trials repeated one question.
 
 Evaluation reports distinguish a citation to any part of an exception from
 citations to all required units. For acceptance, each required unit must be
