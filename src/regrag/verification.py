@@ -29,7 +29,7 @@ import re
 from collections import Counter
 
 from regrag.exceptions import provision_key
-from regrag.generation import BARE_MARKER_RE, structured_call
+from regrag.generation import BARE_MARKER_RE, MAX_STATEMENT_CHARS, structured_call
 from regrag.sources import ACTS, all_sources
 from regrag.text import normalize, numbers
 
@@ -119,8 +119,10 @@ STATEMENT_EXCEPTION_RE = re.compile(
     r"|notwithstanding|apart\s+from|other\s+than|wyjąt\w*|chyba\s+że|nie\s+stosuje\s+się|nie\s+dotyczy"
     r"|nie\s+(?:ma|mają)\s+zastosowania|wyłącz\w*|odstępstw\w*)\b", re.IGNORECASE)
 # Qualifiers that limit how far an obligation reaches. (pattern in the act, accepted wording)
+BEST_EFFORT_SCOPE = re.compile(
+    r"\bto (?:their|its|the) best extent\b|\bto the best of (?:their|its) abilit", re.IGNORECASE)
 QUALIFIERS = [
-    (re.compile(r"\bto (?:their|its|the) best extent\b|\bto the best of (?:their|its) abilit", re.IGNORECASE),
+    (BEST_EFFORT_SCOPE,
      re.compile(r"best extent|best of (?:their|its) abilit|best efforts?|as far as (?:they|it) can"
                 r"|w miarę (?:ich |swoich )?możliwości|w najszerszym możliwym zakresie|starań", re.IGNORECASE)),
     (re.compile(r"\b(?:where|as|if) (?:appropriate|applicable)\b", re.IGNORECASE),
@@ -244,7 +246,11 @@ quote that exact wording from the statement in double quotes in note. Distinguis
 absent wording from wording present but used with a different scope.
 When a statement describes an exception in a voluntary code, an explicit
 attribution to the code or its signatories describes their position. Reject an
-unqualified extension to all providers. In note, name the problem in one short sentence
+unqualified extension to all providers. Distinguish a recital describing an
+exception in another instrument from a commitment assumed by signatories.
+Check the description against the recital. Do not infer an unstated universal
+duty merely because the exception is described in the third person.
+In note, name the problem in one short sentence
 (empty if supported)."""
 
 
@@ -376,7 +382,10 @@ def rule_check(claim: dict) -> dict | None:
                 # governs B. A claim only about A need not inherit it. The model
                 # still checks the full quote and the scope of the assertion.
                 continue
-            return _partial(f"Statement drops the qualifier '{found.group(0)}' of the cited text")
+            verdict = _partial(f"Statement drops the qualifier '{found.group(0)}' of the cited text")
+            if in_text is BEST_EFFORT_SCOPE:
+                verdict["missing_best_effort_scope"] = True
+            return verdict
     # "an AI system referred to in Annex III" limits the scope to the systems listed there.
     for annex in sorted(set(SCOPE_ANNEX_RE.findall(scope_text))):
         if not re.search(rf"\b(?:Annex|załącznik\w*)\s+{annex}\b", statement, re.IGNORECASE):
@@ -577,18 +586,49 @@ def _states_exception(statement: str) -> bool:
     return bool(STATEMENT_EXCEPTION_RE.search(text) or NOT_HIGH_RISK_RE.search(text))
 
 
-def answer_level_groups(claims: list[dict], verdicts: list[dict | None]) -> list[tuple[list[int], dict]]:
+def _qualified_sentence(claims, verdicts, members):
+    """Offer one intact EU sentence when the draft split a qualified duty into parts.
+
+    Keep the qualification attached to the original action. Concatenating separate
+    "must" statements could turn contextual factors into unconditional duties.
+    """
+    if len(members) < 2:
+        return None
+    base = claims[members[0]]
+    source = base["quote"].strip()
+    if (base.get("source_type") != "eu_regulation"
+            or len(source) > MAX_STATEMENT_CHARS or not re.fullmatch(r"[^.!?]+\.", source)
+            or " shall " not in source or "taking into account" not in source
+            or ANY_TEXT_EXCEPTION_RE.search(source)):
+        return None
+    failures = [verdicts[i] for i in members if verdicts[i] is not None]
+    if not 0 < len(failures) < len(members) or any(not v.get("missing_best_effort_scope") for v in failures):
+        return None
+    parts = [claims[i]["statement"] for i in members]
+    if (any(claims[i]["quote"] != base["quote"] for i in members)
+            or not _retained(source, " ".join(parts))):
+        return None
+    candidate = {**base, "statement": source, "merged_from": parts, "merge_strategy": "qualified_sentence"}
+    return candidate if rule_check(candidate) is None else None
+
+
+def answer_level_groups(claims: list[dict], verdicts: list[dict | None], *,
+                        qualified_sentences: bool = False) -> list[tuple[list[int], dict]]:
     """Rules judge one statement at a time. A model often states an obligation and its
     exception as separate claims citing the same unit; the obligation alone then fails
     the omitted-exception rule and the reader is left with the exception only. Where
     the exception is stated by another claim on the same unit, verify the obligation
-    together with those exception statements, as the answer presents them."""
+    together with those exception statements, as the answer presents them.
+    Strict model verification may also check one intact qualified sentence."""
     by_unit: dict[str, list[int]] = {}
     for i, claim in enumerate(claims):
         if claim.get("unit_id"):
             by_unit.setdefault(claim["unit_id"], []).append(i)
     groups = []
     for members in by_unit.values():
+        if qualified_sentences and (candidate := _qualified_sentence(claims, verdicts, members)):
+            groups.append((members, candidate))
+            continue
         bases = [i for i in members if verdicts[i] and verdicts[i].get("note") == OMITTED_EXCEPTION_NOTE]
         exceptions = [i for i in members if verdicts[i] is None and _states_exception(claims[i]["statement"])]
         if not bases or not exceptions:
@@ -621,7 +661,8 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
     verdicts: list[dict | None] = [rule_check(claim) for claim in claims]
     # Each rewrite must independently fix its own indexed rejection. Merging
     # candidates would collapse multiple target indices into the first one.
-    groups = [] if repair_pass else answer_level_groups(claims, verdicts)
+    groups = [] if repair_pass else answer_level_groups(
+        claims, verdicts, qualified_sentences=verifier is not None and policy == "strict")
     pending = [i for i, verdict in enumerate(verdicts) if verdict is None]
     group_verdicts: list[dict | None] = [None] * len(groups)
     usage = {}
@@ -651,7 +692,7 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
             absorbed.update(grouped[1:])
         else:
             for i in grouped:
-                if verdicts[i] and verdicts[i].get("note") == OMITTED_EXCEPTION_NOTE:
+                if merged.get("merge_strategy") or (verdicts[i] and verdicts[i].get("note") == OMITTED_EXCEPTION_NOTE):
                     attempts[i] = {"support": labelled["support"], "note": labelled["support_note"],
                                    "method": labelled["support_method"]}
     accepted, rejected = [], []
@@ -692,9 +733,11 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
         elif (unit.get("linked_exceptions") or claim.get("support_note") == OMITTED_EXCEPTION_NOTE
               or "exceptions" in (claim.get("failed_checks") or [])):
             other.append(claim)
-        elif (unit.get("source_type") == "voluntary_code" and claim.get("failed_checks") == ["actor"]
+        elif (unit.get("source_type") == "voluntary_code"
+              and set(claim.get("failed_checks") or []) in ({"actor"}, {"actor", "additions"})
               and _states_exception(claim["statement"]) and unit["id"] not in seen_attribution):
-            # One attributed summary per page unit, after linked and omitted exceptions.
+            # The verifier can flag a misattributed recital under both actor and
+            # additions. This only offers a rewrite, never a support verdict.
             attribution.append(claim)
             seen_attribution.add(unit["id"])
     selected = set()
