@@ -53,7 +53,7 @@ context.testResult = {
 };
 vm.runInContext('render(testResult)', context);
 const notice = texts(ids.exceptions).join(' | ');
-assert.match(notice, /have no citation in the answer/);
+assert.match(notice, /Linked exceptions to review/);
 assert.match(notice, /AI Act Article 53\(2\)/);
 assert.match(notice, /exception to AI Act Article 53\(1\), point \(a\)/);
 assert.match(notice, /claim rejected by verification/);
@@ -66,14 +66,28 @@ vm.runInContext('render(testResult)', context);
 assert.match(texts(ids.exceptions).join(' '), /All linked exception excerpts have citations: AI Act Article 53\(2\)/);
 assert.match(texts(ids.exceptions).join(' '), /Review the claims and source text for completeness and applicability/);
 assert.doesNotMatch(texts(ids.exceptions).join(' '), /are stated in the answer/);
+const points = Array.from('abcdefgh', p => 'DORA-art-16-par-1-pt-' + p);
 context.testResult.exception_check = { status: 'incomplete', linked: 1, covered: [], missing: [{
-  citation: 'DORA Article 16(1)', unit_ids: ['a', 'b'], uncited_unit_ids: ['b'],
+  citation: 'DORA Article 16(1)', unit_ids: points, uncited_unit_ids: points.slice(1),
   text: 'Entity types (a) and (b).', exception_to: ['DORA Article 6(1)'] }] };
 vm.runInContext('render(testResult)', context);
-assert.match(texts(ids.exceptions).join(' '), /partly cited/);
+assert.match(texts(ids.exceptions).join(' '), /1 of 8 points cited/);
+assert.match(texts(ids.exceptions).join(' '), /Citation coverage by provision/);
+assert.doesNotMatch(texts(ids.exceptions).join(' '), /missing|no citation|Linked exceptions to review/);
+assert.match(texts(ids.exceptions).join(' '), /Entity types/);
+context.testResult.exception_check.missing[0].uncited_unit_ids = points;
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /0 of 8 points cited/);
+assert.match(texts(ids.exceptions).join(' '), /Linked exceptions to review/);
+context.testResult.exception_check.missing[0].uncited_unit_ids = points.slice(1);
 context.testResult.exception_check.missing[0].text = null;
 vm.runInContext('render(testResult)', context);
 assert.match(texts(ids.exceptions).join(' '), /Source text could not be loaded/);
+assert.match(texts(ids.exceptions).join(' '), /Linked exceptions to review/);
+context.testResult.exception_check = {status: 'complete', linked: 1, covered: ['DORA Article 16(1)'],
+  covered_details: [{citation: 'DORA Article 16(1)', unit_ids: points, uncited_unit_ids: []}], missing: []};
+vm.runInContext('render(testResult)', context);
+assert.match(texts(ids.exceptions).join(' '), /8 of 8 points cited/);
 context.testResult.exception_check = null;
 vm.runInContext('render(testResult)', context);
 assert.equal(ids.exceptions.children.length, 0);

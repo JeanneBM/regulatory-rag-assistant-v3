@@ -206,7 +206,10 @@ def test_one_cited_entity_type_does_not_cover_the_other_seven_dora_exclusions():
     assert missing["uncited_unit_ids"] == [f"DORA-art-16-par-1-pt-{p}" for p in "bcdefgh"]
     assert all(f"entity type {p}" in missing["text"] for p in "abcdefgh")
     shown += [{"unit_id": uid} for uid in missing["uncited_unit_ids"]]
-    assert exception_coverage(shown, evidence, lookup)["status"] == "complete"
+    full = exception_coverage(shown, evidence, lookup)
+    assert full["status"] == "complete"
+    assert full["covered_details"] == [{"citation": missing["citation"], "unit_ids": missing["unit_ids"],
+                                        "uncited_unit_ids": []}]
 
 
 def test_missing_counter_exception_is_reported_when_the_derogation_was_cited():

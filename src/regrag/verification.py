@@ -28,6 +28,7 @@ reduces but does not eliminate unsupported claims. Manual review remains require
 import re
 from collections import Counter
 
+from regrag.exceptions import provision_key
 from regrag.generation import BARE_MARKER_RE, structured_call
 from regrag.sources import ACTS, all_sources
 from regrag.text import normalize, numbers
@@ -39,6 +40,51 @@ ARTICLE_REF_RE = re.compile(r"\b(?:Articles?|art\.|artyku\w*)\s*(\d+)", re.IGNOR
 ARTICLE_SPAN_RE = re.compile(
     r"\b(?:Articles?|art\.|artyku\w*)\s*\d+(?:\(\w{1,4}\))*(?:,?\s*points?\s*\(\w{1,4}\))?",
     re.IGNORECASE)
+
+# Article spans are removed from the figure check. Do not lose their hierarchy
+# in the process: a paragraph is a sibling of another paragraph, never its child.
+PARAGRAPH_REF_RE = re.compile(
+    r"\b(?:articles?|art\.|artyku\w*)\s*(?P<article>\d+)\s*"
+    r"(?:\(\s*(?P<bracket>\d+[a-z]?)\s*\)|,?\s*(?:paragraph|ust\.)\s*(?P<word>\d+[a-z]?)\b)",
+    re.I)
+SECOND_PARAGRAPH_RE = re.compile(r"\s*(?:\(\s*\d+[a-z]?\s*\)|,?\s*(?:paragraph|ust\.)\s*\d+)", re.I)
+LOCAL_PARAGRAPH_RE = re.compile(r"\bparagraphs?\s+(\d+[a-z]?)\b", re.I)
+
+
+# Only an explicitly closed pair is treated as an exhaustive list here.
+POINT_PAIR_RE = re.compile(
+    r"\bparagraph\s+(\d+[a-z]?),?\s+points\s+\(([a-z]+)\)\s+and\s+\(([a-z]+)\)", re.I)
+FIRST_POINT_RE = re.compile(r"\s*(?:,?\s*(?:point|lit\.)\s*)?\(([a-z]+)\)", re.I)
+
+
+def _paragraph_refs(text):
+    for match in PARAGRAPH_REF_RE.finditer(text):
+        yield (match["article"], (match["bracket"] or match["word"]).lower()), match.end()
+
+
+def _paragraph_guard(claim, statement, quote):
+    """Check explicit paragraph paths, allowing relative references within the cited article."""
+    if claim.get("act") not in ACTS:
+        return None
+    own = str(claim["article"])
+    paths = {path for path, _ in _paragraph_refs(claim["label"] + " " + quote)}
+    paths.update((own, p.lower()) for p in LOCAL_PARAGRAPH_RE.findall(quote))
+    for (article, paragraph), end in _paragraph_refs(statement):
+        if SECOND_PARAGRAPH_RE.match(statement, end):
+            return {"support": "unsupported", "method": "rule",
+                    "note": "Statement nests two paragraphs in a single article reference"}
+        # Cross-article references may be expressed through ranges. Do not
+        # infer which paragraph numbers those ranges allow here.
+        if article == own and (article, paragraph) not in paths:
+            return {"support": "unsupported", "method": "rule",
+                    "note": f"Article {article}({paragraph}) is absent from the source label and references"}
+        point = FIRST_POINT_RE.match(statement, end)
+        if article == own and point:
+            pairs = [(a, b) for p, a, b in POINT_PAIR_RE.findall(quote.lower()) if p == paragraph]
+            if len(pairs) == 1 and point[1].lower() not in pairs[0]:
+                return _partial("Statement cites a point outside the pair named for that paragraph")
+    return None
+
 
 # The corpus is the English text of the acts; statements may be English or Polish.
 POINT_LINE_RE = re.compile(r"^\((?:[a-z]{1,3}|[ivxlc]{1,6}|\d{1,3})\)\s")
@@ -193,7 +239,12 @@ trailing "including", "and if" and subordinate clauses. Do not report a conditio
 as absent when its meaning is retained. A list introduced by "both" is conjunctive.
 For a missing-condition finding, put a short verbatim fragment of the source's
 required condition in omitted_quote. For all other findings use an empty string.
-Never invent that fragment. In note, name the problem in one short sentence
+Never invent that fragment. If the additions check fails because wording is absent,
+quote that exact wording from the statement in double quotes in note. Distinguish
+absent wording from wording present but used with a different scope.
+When a statement describes an exception in a voluntary code, an explicit
+attribution to the code or its signatories describes their position. Reject an
+unqualified extension to all providers. In note, name the problem in one short sentence
 (empty if supported)."""
 
 
@@ -273,7 +324,7 @@ def rule_check(claim: dict) -> dict | None:
     if refs:
         return _partial("Statement refers to articles not in the cited text: " + ", ".join(refs[:5]))
 
-    scoped = _scope_guard(claim, statement, quote)
+    scoped = _paragraph_guard(claim, statement, quote) or _scope_guard(claim, statement, quote)
     if scoped is not None:
         return scoped
     source = all_sources().get(claim.get("act"))
@@ -365,7 +416,7 @@ class ModelVerifier:
         except ValueError as exc:
             exc.usage = dict(usage)
             raise
-        retry_indices = [i for i in verdicts if _contradictory_omission(verdicts[i], claims[i - 1])]
+        retry_indices = [i for i in verdicts if _disputed_verdict(verdicts[i], claims[i - 1])]
         if allow_recheck and retry_indices:
             # One fresh review, not an automatic conversion of rejection to support.
             subset = [items[i - 1] for i in retry_indices]
@@ -378,6 +429,7 @@ class ModelVerifier:
                     self.client, self.deployment, VERIFIER_PROMPT +
                     "\nThis is the single consistency recheck. Inspect the complete statement afresh. "
                     "Do not assert that a source condition is absent if its text is explicitly retained. "
+                    "Check any alleged addition against the entire source, including the end of the point. "
                     "Re-evaluate all five checks; do not approve based on lexical overlap alone.",
                     {"items": subset}, "claim_consistency_recheck", verdict_schema(len(subset)), self.max_tokens)
             except Exception as exc:
@@ -394,10 +446,10 @@ class ModelVerifier:
                 raise
             for j, original in enumerate(retry_indices, 1):
                 item = revised[j]
-                if _contradictory_omission(item, claims[original - 1]):
+                if _disputed_verdict(item, claims[original - 1]):
                     # No recursive retries and no fabricated 'supported' decision.
                     item = {**item, "support": "partial",
-                            "note": "Verifier remained inconsistent about a condition explicitly retained in the statement"}
+                            "note": "Verifier remained inconsistent about wording present in both statement and source"}
                 item = {**item, "_recheck": {"previous_support": verdicts[original]["support"],
                         "previous_note": verdicts[original]["note"],
                         "omitted_quote": verdicts[original].get("omitted_quote", "")}}
@@ -486,6 +538,27 @@ def _contradictory_omission(item, claim):
             and len(fragment) >= 20 and len(fragment.split()) >= 4
             and (fragment in normalize(claim["statement"]).casefold() or _retained(fragment, claim["statement"])))
 
+
+
+def _disputed_verdict(item, claim):
+    if _contradictory_omission(item, claim):
+        return True
+    # A rejected addition can be a false absence report (X03). Only
+    # re-read an explicit, substantial quotation found verbatim on both
+    # sides. A difference of scope or a second failed check still stands.
+    failed = [k for k in CHECKS if item["checks"][k] == "problem"]
+    if failed != ["additions"] or item["support"] == "supported":
+        return False
+    note = normalize(item["note"]).casefold()
+    if not re.search(r"\b(?:not (?:in|found in|present in)|absent from|missing from) (?:the )?"
+                     r"(?:evidence|source|quote|excerpt|text)\b", note):
+        return False
+    for fragment in re.findall(r"""["']([^"']{20,240})["']""", note):
+        if len(fragment.split()) >= 4 and all(
+                re.search(r"(?<!\w)" + re.escape(fragment) + r"(?!\w)", normalize(claim[k]).casefold())
+                for k in ("statement", "quote")):
+            return True
+    return False
 
 
 def _consistent(item: dict) -> dict:
@@ -592,7 +665,7 @@ def verify_claims(claims: list[dict], verifier: ModelVerifier | None, policy: st
     return accepted, rejected, usage
 
 
-MAX_REPAIRED_CLAIMS = 3
+MAX_REPAIRED_PROVISIONS = 3
 
 
 def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
@@ -600,10 +673,14 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
 
     Eligible: a claim on a unit in a linked exception relation (X03, X07, X08 on
     2026-12-11), or one rejected for leaving out an exception (E01 on 2026-12-14).
-    Linked exception units come first; at most three claims per answer.
+    A misattributed exception in a voluntary code may also be rewritten once
+    per unit. Linked exceptions come first. Count distinct
+    provisions, so later points in a selected paragraph remain eligible.
+    The input is bounded by the generator's total claim limit.
     """
     by_id = {unit["id"]: unit for unit in evidence}
-    linked, other = [], []
+    linked, other, attribution = [], [], []
+    seen_attribution = set()
     for claim in rejected:
         if claim.get("support") not in {"partial", "unsupported"} or "repair_attempt" in claim:
             continue
@@ -615,4 +692,17 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
         elif (unit.get("linked_exceptions") or claim.get("support_note") == OMITTED_EXCEPTION_NOTE
               or "exceptions" in (claim.get("failed_checks") or [])):
             other.append(claim)
-    return (linked + other)[:MAX_REPAIRED_CLAIMS]
+        elif (unit.get("source_type") == "voluntary_code" and claim.get("failed_checks") == ["actor"]
+              and _states_exception(claim["statement"]) and unit["id"] not in seen_attribution):
+            # One attributed summary per page unit, after linked and omitted exceptions.
+            attribution.append(claim)
+            seen_attribution.add(unit["id"])
+    selected = set()
+    targets = []
+    for claim in linked + other + attribution:
+        key = provision_key(by_id[claim["unit_id"]])
+        if key not in selected and len(selected) >= MAX_REPAIRED_PROVISIONS:
+            continue
+        selected.add(key)
+        targets.append(claim)
+    return targets

@@ -105,8 +105,12 @@ def test_criteria_pass_and_fail_on_the_required_items():
 def test_summary_markdown_lists_criteria_runs_and_reports():
     info = {"utc": "2026-12-10T09:00:00+00:00", "backend": "azure-ai-search-hybrid", "chat": "chat",
             "verifier": "chat", "max_linked_exceptions": 4, "corpus": "abc"}
-    text = acceptance.markdown(info, acceptance.criteria([], runs(), None), runs())
-    assert "| exceptions-linking-off | 8/8 | 2/2 | 0/8 | 0/8 | 0/8 | 0 | 20 | 1000 |" in text
+    reports = runs()
+    reports["exceptions-linking-on"]["summary"]["exceptions"]["any_unit_cited"] = "7/8"
+    text = acceptance.markdown(info, acceptance.criteria([], reports, None), reports)
+    assert "| Any unit cited | All units cited |" in text
+    assert "| exceptions-linking-on | 8/8 | 2/2 | 8/8 | 7/8 | 6/8 | 8/8 |" in text
+    assert "| exceptions-linking-off | 8/8 | 2/2 | 0/8 | n/a | 0/8 | 0/8 | 0 | 20 | 1000 |" in text
     assert "| Linking on: every expected exception reaches the model | yes | pass | 8/8 |" in text
     assert "eval-1.md" in text and "manual column" in text
 
