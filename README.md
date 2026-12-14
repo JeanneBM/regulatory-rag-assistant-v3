@@ -75,6 +75,9 @@ A [three-arm comparison protocol](docs/optimality-comparison.md) is prepared to
 measure the audit's safety, usefulness, token and latency trade-offs. Its 24-question
 draft has source references and provisional rubrics; human reference review and
 model execution remain pending. Offline preparation makes no model calls.
+An explicit exploratory mode can collect answers while preserving the pending
+reference-review status. An optional per-request spending guard records estimated
+chat cost and stops further calls when its budget reservation cannot fit.
 
 <details>
 <summary>How exception linking works and earlier development results</summary>
