@@ -10,23 +10,26 @@ retrieves them together and shows uncited source text alongside the answer.
 
 ## Status
 
-**Research prototype.** The latest full regression used local TF-IDF retrieval
-and Azure OpenAI. Across eight exception questions repeated three times,
-the expected exception reached the model in **24/24** trials. Answers cited
-at least one required unit in **23/24** and every required unit in **20/24**.
-The source panel displayed the remaining text in all four incomplete trials.
+**Research prototype.** The [15 December 2026 validation](evidence/release-validation-2026-12-15.md)
+completed **240 trials with zero technical errors** on [`602a3d0`](https://github.com/JeanneBM/regulatory-rag-assistant-v3/commit/602a3d0f4369cf5891b15f87c8209b2e40ea8877)
+using local TF-IDF retrieval and Azure OpenAI.
+
+Across eight exception questions repeated three times, the model received
+the expected exception in **24/24** trials. Answers cited at least one
+required unit in **22/24** and all required units in **21/24**. All three
+gaps concerned DORA Article 16(1). The source panel included all eight
+points each time, even when the answer cited none.
 
 | Test | What it measured | Result |
 | --- | --- | --- |
-| [11 Dec 2026 · Azure deployment](evidence/v3-azure-acceptance-result-2026-12-11.md) · `3fb3f66` | 38 cases and a web API check with hybrid Azure AI Search | Technical checks passed. Linking raised exception retrieval from 2/8 to 8/8 and in-answer citations from 1/8 to 4/8. |
-| [14 Dec · Local comparison](evidence/final240-2026-12-14.md) · [published snapshot](https://github.com/JeanneBM/regulatory-rag-assistant-v3/commit/d5566fb1756b7ded3f3197b25c36a92e22d2b8a1) | 216 trials across three v3 configurations, plus the 24 exception trials above | With and without linking, answers cited the expected source in 51/54 trials per variant. With the optional audit, 44/54 did. Each variant declined all 18 control requests. |
-| [14–15 Dec · Focused retests](evidence/exception-handling-follow-up.md) | Three repeats per question with local retrieval after targeted fixes | X03 cited all five required units. P01 kept the duty and its qualifications together. E07 retained both conditions and the signatories’ acknowledgement. |
+| [15 Dec · Local comparison](evidence/release-validation-2026-12-15.md) | 216 trials across three v3 configurations, separate from the 24 exception trials | With linking, 54/54 answerable trials returned an answer and 53/54 cited the expected source. Without linking, 54/54 cited it. The optional audit withheld nine answers. Each variant declined all 18 controls. |
+| [14 Dec · Earlier local run](evidence/final240-2026-12-14.md) | Same questions, corpus and schedule | 23/24 exception trials cited at least one required unit and 20/24 cited all. [Focused retests](evidence/exception-handling-follow-up.md) document subsequent changes. |
+| [11 Dec · Azure deployment](evidence/v3-azure-acceptance-result-2026-12-11.md) | 38 cases and a web API check with hybrid Azure AI Search | Technical checks passed. With linking, 8/8 exceptions reached the model and 4/8 appeared as citations in answers. Without linking the counts were 2/8 and 1/8. |
 
-**Open questions.** The focused retests cover three development questions.
-The latest changes still need a full regression and have not been retested
-on the deployed Azure stack. Independent human review of the criteria for all 24 questions and of the
-generated answers is pending. Citation coverage alone
-cannot establish that an answer is correct or complete.
+**Open questions.** The deployed Azure test predates the latest changes.
+Independent human review of the 24 comparison questions, their grading
+criteria and the generated answers is pending. Citation counts alone cannot
+establish answer quality. These development questions informed earlier fixes.
 
 The Azure and local runs used different retrieval methods, corpus snapshots
 and repeat counts. Compare linking on and off within each run. Both variants

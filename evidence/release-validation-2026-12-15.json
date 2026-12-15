@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-15",
+  "tested_commit": "602a3d0f4369cf5891b15f87c8209b2e40ea8877",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "retrieval": "local-tfidf",
+  "model": "gpt-4.1-mini",
+  "model_version": "2025-04-14",
+  "reference_review": "pending",
+  "mode": "exploratory",
+  "comparison_plan_sha256": "b490a882fd7c65443403e885acd42ec33b4f512c50081b76c1c3f0018c529363",
+  "regression_plan_sha256": "7ee05531675670de5192603db537f1ddd67e7fb5ac41ca846b5d967b6074fdfd",
+  "comparison": {
+    "baseline": {
+      "trials": 72,
+      "answered": 54,
+      "expected_source_cited": 54,
+      "control_abstentions": 18,
+      "withheld": 0,
+      "technical_errors": 0,
+      "model_calls": 122,
+      "input_tokens": 216360,
+      "output_tokens": 12559
+    },
+    "linked": {
+      "trials": 72,
+      "answered": 54,
+      "expected_source_cited": 53,
+      "control_abstentions": 18,
+      "withheld": 0,
+      "technical_errors": 0,
+      "model_calls": 128,
+      "input_tokens": 255745,
+      "output_tokens": 14074
+    },
+    "audited": {
+      "trials": 72,
+      "answered": 45,
+      "expected_source_cited": 45,
+      "control_abstentions": 18,
+      "withheld": 9,
+      "technical_errors": 0,
+      "model_calls": 238,
+      "input_tokens": 424661,
+      "output_tokens": 23908
+    }
+  },
+  "exception_regression": {
+    "trials": 24,
+    "answered": 24,
+    "expected_source_cited": 24,
+    "control_abstentions": 0,
+    "withheld": 0,
+    "technical_errors": 0,
+    "model_calls": 62,
+    "input_tokens": 129295,
+    "output_tokens": 12126,
+    "coverage": {
+      "trials": 24,
+      "retrieved": 24,
+      "any_unit_cited": 22,
+      "all_units_cited": 21,
+      "fully_cited_or_available_in_panel": 24
+    },
+    "by_question": {
+      "X01": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X02": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X03": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X04": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X05": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X06": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X07": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 1,
+        "all_units_cited": 0,
+        "fully_cited_or_available_in_panel": 3
+      },
+      "X08": {
+        "trials": 3,
+        "retrieved": 3,
+        "any_unit_cited": 3,
+        "all_units_cited": 3,
+        "fully_cited_or_available_in_panel": 3
+      }
+    }
+  },
+  "total": {
+    "trials": 240,
+    "answered": 177,
+    "expected_source_cited": 176,
+    "control_abstentions": 54,
+    "withheld": 9,
+    "technical_errors": 0,
+    "model_calls": 550,
+    "input_tokens": 1026061,
+    "output_tokens": 62667
+  }
+}

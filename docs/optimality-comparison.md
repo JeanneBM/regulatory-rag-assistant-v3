@@ -1,6 +1,7 @@
 # Three-arm comparison of exception handling
 
-The [December 14 exploratory comparison](../evidence/final240-2026-12-14.md)
+The [December 15 validation](../evidence/release-validation-2026-12-15.md)
+repeated the [December 14 comparison](../evidence/final240-2026-12-14.md). Both
 used local retrieval and Azure OpenAI. The reference criteria still await human
 review. Preparation, masked review and scoring run offline. The experiment
 compares three v3 configurations on known development questions.
