@@ -1,149 +1,58 @@
 # Regulatory RAG Assistant v3
 
-A research assistant that answers questions about the EU AI Act, DORA, NIST AI
-frameworks and the GPAI Code, with each statement shown next to its source quotation.
-v3 adds exceptions from other provisions and shows the reader when an answer leaves one out.
+An answer can cite the right rule and still leave out an exception. This research
+assistant links explicitly referenced exceptions to the rules they qualify,
+retrieves them together and shows uncited source text alongside the answer.
 
-## What happened in the Azure test
+**Python · FastAPI · Azure OpenAI · Azure AI Search · Bicep**
 
-**The full Azure test passed on 11 December 2026: 38 test cases and a web API check,
-with no technical errors. Answers still need source review.**
+[Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
 
-| What we checked | Observed result |
-| --- | --- |
-| Did the pilot and guidance answers cite the expected source? | **18/18** |
-| Did the assistant refuse the four control questions? | **4/4** |
-| Did exception linking bring the expected exception into the model's evidence? | **8/8**, compared with **2/8** when linking was off |
-| Did the generated answer itself cite the expected exception? | **4/8**, compared with **1/8** when linking was off |
-| Could the reader see the exception, either in the answer or in the source-text panel? | **8/8** in both arms |
-| Did the deployed web app return an answer with citations and the exception check? | **Yes** |
+## Status
 
-The 38 cases include the same eight exception questions tested with linking on
-and off, plus 10 pilot and 12 guidance cases. The warning panel remains active in
-both arms.
+**Research prototype.** The latest full regression used local TF-IDF retrieval
+and Azure OpenAI. Across eight exception questions repeated three times,
+the expected exception reached the model in **24/24** trials. Answers cited
+at least one required unit in **23/24** and every required unit in **20/24**.
+The source panel displayed the remaining text in all four incomplete trials.
 
-**What worked:** linking put all eight expected exceptions in front of the model.
-The app also exposed uncited exceptions to the reader instead of silently hiding them.
+| Test | What it measured | Result |
+| --- | --- | --- |
+| [11 Dec 2026 · Azure deployment](evidence/v3-azure-acceptance-result-2026-12-11.md) · `3fb3f66` | 38 cases and a web API check with hybrid Azure AI Search | Technical checks passed. Linking raised exception retrieval from 2/8 to 8/8 and in-answer citations from 1/8 to 4/8. |
+| [14 Dec · Local comparison](evidence/final240-2026-12-14.md) · [published snapshot](https://github.com/JeanneBM/regulatory-rag-assistant-v3/commit/d5566fb1756b7ded3f3197b25c36a92e22d2b8a1) | 216 trials across three v3 configurations, plus the 24 exception trials above | With and without linking, answers cited the expected source in 51/54 trials per variant. With the optional audit, 44/54 did. Each variant declined all 18 control requests. |
+| [14–15 Dec · Focused retests](evidence/exception-handling-follow-up.md) | Three repeats per question with local retrieval after targeted fixes | X03 cited all five required units. P01 kept the duty and its qualifications together. E07 retained both conditions and the signatories’ acknowledgement. |
 
-**What still needs work:** four of those eight answers did not cite the expected
-exception themselves. Some shown statements still have scope or wording concerns,
-and the verifier sometimes rejects statements for questionable reasons.
-Passing this test does not mean every answer is complete or correct.
+**Open questions.** The focused retests cover three development questions.
+The latest changes still need a full regression and have not been retested
+on the deployed Azure stack. Independent human review of the criteria for all 24 questions and of the
+generated answers is pending. Citation coverage alone
+cannot establish that an answer is correct or complete.
 
-### Example from the saved run
+The Azure and local runs used different retrieval methods, corpus snapshots
+and repeat counts. Compare linking on and off within each run. Both variants
+use v3 code. The [v2 project](https://github.com/JeanneBM/regulatory-rag-assistant-v2)
+has its own evaluation.
 
-**Question:** What technical documentation must providers of general-purpose AI
-models prepare for the AI Office and downstream providers?
+## How v3 handles omissions
 
-**Observed answer, summarized:** the assistant cited the documentation duties in
-AI Act Article 53(1)(a) and (b), then included the Article 53(2) exception for
-qualifying free and open-source models and kept the counter-exception for models
-with systemic risks. The same answer also contained a wrong Article 54(6)
-statement: it presented the exemption from appointing an authorised representative
-as an exemption from preparing technical documentation. The model verifier labelled
-it supported; a source-anchored rule added after this run now rejects that substitution.
+- **Retrieve** linked provisions even when they fall outside the top search results.
+- **Verify** each claim against its source. A bounded follow-up can add an omitted
+  exception or revise a rejected statement before verification runs again.
+- **Show gaps** by counting cited points and displaying missing source text.
+  The linker recognizes specific reference patterns and declared PDF links.
+  It can miss implicit exceptions and provisions outside the imported editions.
 
-[Read the saved answers and source quotations](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/exceptions-linking-on/eval-20261211T154420Z.md) ·
-[Result analysis and remaining issues](evidence/v3-azure-acceptance-result-2026-12-11.md) ·
-[All anonymized test outputs](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/)
+The [optional audit](docs/additional-exception-review.md) searches separately for
+missing qualifications and can withhold an answer. It is off by default.
+The [evaluation protocol](docs/optimality-comparison.md) tracks the trade-off
+between errors, unnecessary withholding, latency and token use.
 
-Built with Python, FastAPI, Azure OpenAI and Azure AI Search, with Bicep deployment
-configuration. Continues [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).
-Research support; independent human fidelity review remains open.
-
-## Follow-up on known errors
-
-The saved-output replay now blocks the captured scope, modality, joint-condition
-and sentence-qualification errors. The verifier also performs one fresh check when
-the statement retains a source condition verbatim or in close paraphrase.
-The verifier must still check all five dimensions. Eight new development questions and their source
-excerpts are frozen for later evaluation.
-
-[What was fixed, replay results and what remains unmeasured](evidence/v3-offline-closure-2026-12-11.md).
-The Azure results above remain the historical measured run, before these changes.
-
-An answer-level follow-up now verifies an obligation together with exceptions stated
-by sibling claims on the same source unit. Under strict model verification, a supported
-joint statement replaces its parts; otherwise their previous decisions are retained.
-[Offline replay on the 216 recorded trial outcomes](evidence/answer-level-replay-2026-12-14.json)
-identifies rule-passing merge candidates; it does not measure fresh model acceptance
-or resolve the optional audit's false alarms.
-
-### Bounded exception completion and repair
-
-- **Missing citation.** A short draft can omit a linked exception too. One supplement
-  may add up to two uncited provisions from the supplied excerpts. An invalid or
-  overlong supplement leaves the original draft intact. Coverage warnings still apply.
-- **Disputed omission.** For a verbatim source fragment reported as missing, an
-  exact match or close English paraphrase can trigger one batched consistency check.
-  The heuristic requires at least four distinct content words, 85% overlap and
-  retention of polarity words. Overlap alone cannot approve a statement.
-- **Rejected claim.** With model verification enabled, one call can rewrite eligible
-  claims from up to three provisions in the draft. Points in one EU paragraph share
-  a slot, so a fourth point can still be considered. Each keeps its own citation. The
-  model receives the source text and the reason for rejection, including any
-  joint verdict. Rewrites face the original rules and at most one batched model
-  check. Only individually supported rewrites replace rejections. An unsuccessful
-  repair leaves the prior decision in place. Set `REGRAG_CLAIM_REPAIR=false`
-  to disable rewrites independently of supplementation and consistency checks.
-
-The [December 14 offline replay](evidence/exception-checks-offline-2026-12-14.md)
-covers the follow-up to PR #18. Two incorrect nested references are now blocked.
-A disputed addition can use the same single recheck when the verifier explicitly
-reports quoted wording as absent and both texts contain it. For a narrowly defined
-English obligation and exclusion, the repair can send both source sentences
-directly to verification. An actor error on a voluntary code exception can also
-enter the bounded rewrite batch once per source unit.
-
-For short English EU provisions, strict model verification can check a single
-source sentence when the draft splits a best-effort duty from the factors it
-must consider. Only a supported candidate can replace those claims. The report
-keeps the original statements in `merged_from` and marks `merge_strategy` as
-`qualified_sentence`. A Code exception rejected for both actor and additions
-can now enter the same bounded rewrite as an actor error alone.
-[Offline checks for P01 and E07 and the separate X03 model run](evidence/scoped-verification-2026-12-14.md)
-document which paths were exercised.
-
-For English questions about the conditions of an exception in a named,
-nested GPAI Code recital, the assistant can extract a complete subpoint
-together with its introductory acknowledgement. The model checks relevance
-before the usual support check. The reader keeps the full page as evidence.
-This requires an unambiguous, self-contained item on one page.
-In [three live E07 trials with local retrieval](evidence/recital-scope-2026-12-15.md),
-each answer kept both conditions and the signatories’ acknowledgement,
-with no added statements from other pages. These trials repeated one question.
-
-Evaluation reports distinguish a citation to any part of an exception from
-citations to all required units. For acceptance, each required unit must be
-cited or shown with its source text. The [December 14 exploratory run](evidence/final240-2026-12-14.md)
-used local retrieval and predates the change to count repair slots by provision.
-The new selection rule has only been checked offline. Reference review is pending.
-
-## Additional exception review (optional)
-
-An optional second check searches for exceptions independently of the linker. If
-it finds a missing qualification, is uncertain, or cannot complete the review,
-the draft answer is withheld. A result finding no omission applies only to the
-searched evidence; other exceptions may exist.
-
-This mode is off by default because it adds model and search calls. The Azure
-acceptance results above predate this change.
-[Behavior, configuration and limitations](docs/additional-exception-review.md).
-
-A [three-arm comparison protocol](docs/optimality-comparison.md) is prepared to
-measure the audit's safety, usefulness, token and latency trade-offs. Its 24-question
-draft has source references and provisional rubrics. Human review remains pending.
-In an exploratory local-retrieval run at `55076a8`, the audit variant returned
-38 of 54 answerable trials, below the 75% completeness threshold even if all 38
-were correct. This run predates the new completion and repair changes. Offline preparation makes no model calls.
-An explicit exploratory mode can collect answers while preserving the pending
-reference-review status. An optional per-request spending guard records estimated
-chat cost and stops further calls when its budget reservation cannot fit.
+[Saved Azure answers](evidence/model-runs/2026-12-11/azure-acceptance-anonymized/) · [Verification and repair history](evidence/exception-handling-follow-up.md) · [Review criteria](eval/optimality/cases.json)
 
 <details>
 <summary>How exception linking works and earlier development results</summary>
 
-### What v3 adds: exceptions in other provisions
+### Linking exceptions across provisions
 
 **The problem.** v2 checks each statement against its own quotation. A statement can be
 fully supported and the answer still mislead, because the exception sits in another
@@ -226,16 +135,9 @@ when a model is configured, uses them to generate cited answers.
 are voluntary guidance; the GPAI Code is a voluntary compliance instrument with
 commitments for signatories. Answers should preserve these distinctions.
 
-These are example research questions, not guaranteed successful answers. The corpus
-uses the editions listed below. The [full seven-source Azure evaluation](evidence/azure-full-evaluation-2026-11-25.md)
-is complete: 22 cases, expected-source retrieval/citations 18/18 and correct abstentions 4/4.
-Statement-level source assessment still finds semantic errors; these results do not establish fully faithful answers.
-Without model configuration, the local application returns excerpts only.
-
-## Project status
-
-The latest v3 result is shown above. The dedicated Azure lab was removed after
-the test. Saved outputs can be reviewed without redeploying or making model calls.
+Without model configuration, the local application returns source excerpts only.
+The dedicated Azure lab was removed after the December 11 test. The saved
+outputs can be reviewed offline.
 
 <details>
 <summary>Earlier v2 results and historical validation</summary>
@@ -385,7 +287,7 @@ action group.
    Under strict model verification only supported claims are shown. The report preserves
    `merged_from` for joint statements, `repaired_from` and `repair_reason` for accepted
    rewrites, and `repair_attempt` for rewrites rejected by verification.
-   [Completion and repair limits](#bounded-exception-completion-and-repair) apply before
+   [Completion and repair limits](evidence/exception-handling-follow-up.md#bounded-exception-completion-and-repair) apply before
    the coverage check. If no claim survives, the assistant abstains.
 7. **Check exception citations (v3).** Traverse linked exceptions and counter-exceptions from the cited units. Every linked unit needs its own citation for its provision to be covered. `exception_check` (`complete`, `incomplete` or `none`) reports citation coverage, not semantic completeness. Missing or partly cited provisions retain their full text, `uncited_unit_ids`, source link and whether a claim about them was rejected by verification. Missing source text remains a warning.
 
@@ -520,12 +422,12 @@ All settings are environment variables, documented in [.env.example](.env.exampl
   confirm deletion of the whole lab or zero total Azure spend. Other resource
   inventories and costs remain unverified; no further deletion was requested.
   Shared model resources are retained.
-- The corpus is the original published acts, not consolidated versions. Amendments, corrigenda, delegated and implementing acts, annexes and recitals are not indexed. Retrieval timestamps are not dates of application.
+- The EU legislation corpus uses the original published acts. It excludes later amendments, corrigenda, delegated and implementing acts, annexes and legislative recitals. The GPAI Code PDFs include their own recitals. Retrieval timestamps are not dates of application.
 - Retrieval thresholds are provisional, and the two development sets are small (18 answerable questions, 4 controls). Calibrate on 30–50 expert-reviewed questions, including adversarial ones, before relying on abstention behaviour.
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
 - Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.
 - The citation-coverage check follows linked exceptions and counter-exceptions; it does not judge whether they apply to the question or whether their substance is stated correctly. An exception stated without citing its unit counts as missing. Every linked point must be cited, so broad lists such as DORA 16(1) can remain flagged under the bounded claim limit even if the answer addresses one relevant entity type. The panel retains the full source text for review.
-- The first v3 GPT-4.1 run used local retrieval, not Azure AI Search: expected exceptions were cited in 5/8 cases and cited or shown in 6/8, with two length errors. Two subsequent focused runs had 4/4 expected citations and zero technical errors. The next two-case run had 2/2 expected citations: GEN01 gives the definition and X07 states the scope exception, but its source condition concerning a Member State decision is omitted despite the verifier's `supported` label. The subsequent deterministic guard catches that recorded omission; it recognises only the documented source/reference and decision forms and may reject other valid paraphrases. It is not a general semantic coverage check or an independent fidelity score. The first full run remains failed acceptance.
+- The [early model runs](evidence/v3-model-run-2026-12-10.md) exposed length failures and scope errors. A later guard detects the recorded missing condition on a Member State decision in X07. Other formulations can still escape detection.
 - Point units carry the text introducing their list, so a claim drawn from that introduction is cited as the point.
 - Rate limits and daily caps are per replica.
 
