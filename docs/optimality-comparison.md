@@ -1,9 +1,9 @@
 # Three-arm comparison of exception handling
 
-**Prepared, not executed with models.** This is an exploratory test of a defined
-quality/cost/latency trade-off, not a proof of universal optimality. Preparation,
-masked review export and scoring run offline. No Azure resource deployment is needed
-for preparation. The existing lab was deleted; this change does not recreate it.
+The [December 14 exploratory comparison](../evidence/final240-2026-12-14.md)
+used local retrieval and Azure OpenAI. The reference criteria still await human
+review. Preparation, masked review and scoring run offline. The experiment
+compares three v3 configurations on known development questions.
 
 ## Question and variants
 
@@ -47,9 +47,8 @@ are represented: original AI Act and DORA editions, both pinned NIST frameworks 
 the three GPAI Code chapters, with full reference-unit text, its SHA-256, source-document
 SHA-256 and the corpus digest. No new legal interpretation is certified here.
 These are AI-authored questions and provisional rubrics, **not an independent
-holdout or expert-labelled gold set**. No prompts or rules have been tuned on model
-answers to this cohort in this change. Related provisions and failure patterns have
-already been seen in development.
+holdout or expert-labelled gold set**. Observed failures on these questions informed later
+[verification changes](../evidence/exception-handling-follow-up.md).
 
 For human-reviewed collection, a suitably qualified human should check each question and rubric,
 add any missing applicable qualifications or cross-references, confirm what counts
