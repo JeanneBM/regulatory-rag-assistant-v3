@@ -68,8 +68,10 @@ passed the deterministic checks. We recomputed the exception metrics and
 checked every X07 panel against the eight original units. The 550 reported
 model calls used 1,026,061 input and 62,667 output tokens.
 
-The public summary omits raw responses, environment details and identifiers
-for cloud resources. The questions have been used in development. Human
-review of the references and answers remains pending. These findings do
+The [five selected records](model-runs/2026-12-15/sample-answers.json) preserve
+shown statements, source quotations, panel text and the recorded abstention.
+The full raw archive and cloud environment details remain private.
+The questions have been used in development. Human review of the references
+and answers remains pending. These findings do
 not establish legal accuracy or a statistically reliable advantage for a
 particular configuration.

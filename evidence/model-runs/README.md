@@ -13,6 +13,7 @@ reports here contain the reusable model outputs and quotations.
 
 | Directory | Contents | Status |
 | --- | --- | --- |
+| [2026-12-15/sample-answers.json](2026-12-15/sample-answers.json) | Five [sample answers](../../SAMPLE_ANSWERS.md) with source quotations, a panel warning and an abstention | First linked repeat of selected cases from the [240-trial run](../release-validation-2026-12-15.md). Human review pending. |
 | `2026-12-11/azure-acceptance-anonymized/` | Full anonymized reports, JSONL checkpoints, web response and metadata; original and derived checksums clearly separated | Same measured run; answer/source text and metrics preserved; infrastructure metadata anonymized |
 | `2026-12-11/azure-acceptance-summary.json` | Derived metrics and original-file hashes for 38-case Azure hybrid run plus web smoke at commit `3fb3f66`; original ZIP retained separately | Technical/citation acceptance passed; exceptions retrieved 8/8, cited 4/8, cited or displayed 8/8; human fidelity review open |
 | `2026-12-10/acceptance` | First 38-case GPT-4.1 run, four suites and acceptance summary | Failed full acceptance; two length errors |

@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-15",
+  "tested_commit": "602a3d0f4369cf5891b15f87c8209b2e40ea8877",
+  "corpus_sha256": "fa20f46b851811a2345b6a487e82fccc3f5fb617e7255f783b4f7ba4662ff2d7",
+  "backend": "local-tfidf",
+  "model": "gpt-4.1-mini",
+  "model_version": "2025-04-14",
+  "reference_review": "pending",
+  "selection": "Five illustrative cases, first repeat, linking enabled, optional audit disabled. Shown statements and abstention reasons are verbatim. Source quotations come from the pinned corpus.",
+  "cases": [
+    {
+      "suite": "regression",
+      "case_id": "X01",
+      "repeat": 1,
+      "variant": "linked",
+      "question": "Under the AI Act, what technical documentation must providers of general-purpose AI models prepare for the AI Office and for downstream providers?",
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-53-par-1-pt-a",
+        "AI_ACT-art-53-par-1-pt-d",
+        "AI_ACT-art-53-par-3",
+        "AI_ACT-art-53-par-1-pt-b",
+        "AI_ACT-art-56-par-3",
+        "AI_ACT-art-56-par-7",
+        "AI_ACT-art-55-par-1-pt-d",
+        "AI_ACT-art-55-par-1-pt-c"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-53-par-2"
+      ],
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 53(2)",
+          "retrieved": true,
+          "required_units": 1,
+          "cited_units": 1,
+          "any_unit_cited": true,
+          "cited": true,
+          "shown_as_missing": false,
+          "answered": true
+        }
+      ],
+      "abstention_reason": "",
+      "claims": [
+        {
+          "statement": "Providers of general-purpose AI models shall draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, containing at least the information set out in Annex XI, to provide it upon request to the AI Office and national competent authorities.",
+          "unit_id": "AI_ACT-art-53-par-1-pt-a",
+          "citation": "AI Act Article 53(1), point (a)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "quote": "1. Providers of general-purpose AI models shall:\n(a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;"
+        },
+        {
+          "statement": "Providers of general-purpose AI models shall draw up, keep up-to-date, and make available information and documentation to providers of AI systems intending to integrate the general-purpose AI model, enabling them to understand the model's capabilities and limitations and comply with their obligations, containing at least the elements set out in Annex XII.",
+          "unit_id": "AI_ACT-art-53-par-1-pt-b",
+          "citation": "AI Act Article 53(1), point (b)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "quote": "1. Providers of general-purpose AI models shall:\n(b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii) contain, at a minimum, the elements set out in Annex XII;"
+        },
+        {
+          "statement": "The obligations to prepare and keep up-to-date the technical documentation and the information and documentation for downstream providers do not apply to providers of AI models released under a free and open-source licence that allows access, usage, modification, and distribution, and whose parameters and model information are publicly available, except for general-purpose AI models with systemic risks.",
+          "unit_id": "AI_ACT-art-53-par-2",
+          "citation": "AI Act Article 53(2)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "quote": "2. The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks."
+        },
+        {
+          "statement": "Providers of general-purpose AI models shall draw up and make publicly available a sufficiently detailed summary about the content used for training the model, according to a template provided by the AI Office.",
+          "unit_id": "AI_ACT-art-53-par-1-pt-d",
+          "citation": "AI Act Article 53(1), point (d)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_53",
+          "quote": "1. Providers of general-purpose AI models shall:\n(d) draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office."
+        }
+      ],
+      "source_panel": []
+    },
+    {
+      "suite": "regression",
+      "case_id": "X07",
+      "repeat": 1,
+      "variant": "linked",
+      "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+      "status": "answered",
+      "retrieved": [
+        "DORA-art-6-par-3",
+        "DORA-art-6-par-1",
+        "DORA-art-6-par-6",
+        "DORA-art-6-par-8-pt-a",
+        "DORA-art-6-par-10",
+        "DORA-art-6-par-4",
+        "DORA-art-6-par-8-pt-b",
+        "DORA-art-6-par-8-pt-h"
+      ],
+      "linked_exceptions_added": [
+        "DORA-art-16-par-1-pt-a",
+        "DORA-art-16-par-1-pt-b",
+        "DORA-art-16-par-1-pt-c",
+        "DORA-art-16-par-1-pt-d",
+        "DORA-art-16-par-1-pt-e",
+        "DORA-art-16-par-1-pt-f",
+        "DORA-art-16-par-1-pt-g",
+        "DORA-art-16-par-1-pt-h"
+      ],
+      "expected_exceptions": [
+        {
+          "exception": "DORA 16(1)",
+          "retrieved": true,
+          "required_units": 8,
+          "cited_units": 0,
+          "any_unit_cited": false,
+          "cited": false,
+          "shown_as_missing": true,
+          "answered": true
+        }
+      ],
+      "abstention_reason": "",
+      "claims": [
+        {
+          "statement": "Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, enabling them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience.",
+          "unit_id": "DORA-art-6-par-1",
+          "citation": "DORA Article 6(1)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "quote": "1. Financial entities shall have a sound, comprehensive and well-documented ICT risk management framework as part of their overall risk management system, which enables them to address ICT risk quickly, efficiently and comprehensively and to ensure a high level of digital operational resilience."
+        },
+        {
+          "statement": "Financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools, and provide complete and updated information on ICT risk and their ICT risk management framework to competent authorities upon request.",
+          "unit_id": "DORA-art-6-par-3",
+          "citation": "DORA Article 6(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "quote": "3. In accordance with their ICT risk management framework, financial entities shall minimise the impact of ICT risk by deploying appropriate strategies, policies, procedures, ICT protocols and tools. They shall provide complete and updated information on ICT risk and on their ICT risk management framework to the competent authorities upon their request."
+        },
+        {
+          "statement": "The ICT risk management framework shall include a digital operational resilience strategy explaining how the framework supports the financial entity’s business strategy and objectives.",
+          "unit_id": "DORA-art-6-par-8-pt-a",
+          "citation": "DORA Article 6(8), point (a)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "quote": "8. The ICT risk management framework shall include a digital operational resilience strategy setting out how the framework shall be implemented. To that end, the digital operational resilience strategy shall include methods to address ICT risk and attain specific ICT objectives, by:\n(a) explaining how the ICT risk management framework supports the financial entity’s business strategy and objectives;"
+        },
+        {
+          "statement": "Financial entities, other than microenterprises, shall assign responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions according to the three lines of defence model or an internal risk management and control model.",
+          "unit_id": "DORA-art-6-par-4",
+          "citation": "DORA Article 6(4)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_6",
+          "quote": "4. Financial entities, other than microenterprises, shall assign the responsibility for managing and overseeing ICT risk to a control function and ensure an appropriate level of independence of such control function in order to avoid conflicts of interest. Financial entities shall ensure appropriate segregation and independence of ICT risk management functions, control functions, and internal audit functions, according to the three lines of defence model, or an internal risk management and control model."
+        }
+      ],
+      "source_panel": [
+        {
+          "citation": "DORA Article 16(1)",
+          "unit_ids": [
+            "DORA-art-16-par-1-pt-a",
+            "DORA-art-16-par-1-pt-b",
+            "DORA-art-16-par-1-pt-c",
+            "DORA-art-16-par-1-pt-d",
+            "DORA-art-16-par-1-pt-e",
+            "DORA-art-16-par-1-pt-f",
+            "DORA-art-16-par-1-pt-g",
+            "DORA-art-16-par-1-pt-h"
+          ],
+          "uncited_unit_ids": [
+            "DORA-art-16-par-1-pt-a",
+            "DORA-art-16-par-1-pt-b",
+            "DORA-art-16-par-1-pt-c",
+            "DORA-art-16-par-1-pt-d",
+            "DORA-art-16-par-1-pt-e",
+            "DORA-art-16-par-1-pt-f",
+            "DORA-art-16-par-1-pt-g",
+            "DORA-art-16-par-1-pt-h"
+          ],
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554#art_16",
+          "text": "1. Articles 5 to 15 of this Regulation shall not apply to small and non-interconnected investment firms, payment institutions exempted pursuant to Directive (EU) 2015/2366; institutions exempted pursuant to Directive 2013/36/EU in respect of which Member States have decided not to apply the option referred to in Article 2(4) of this Regulation; electronic money institutions exempted pursuant to Directive 2009/110/EC; and small institutions for occupational retirement provision.\nWithout prejudice to the first subparagraph, the entities listed in the first subparagraph shall:\n(a) put in place and maintain a sound and documented ICT risk management framework that details the mechanisms and measures aimed at a quick, efficient and comprehensive management of ICT risk, including for the protection of relevant physical components and infrastructures;\n(b) continuously monitor the security and functioning of all ICT systems;\n(c) minimise the impact of ICT risk through the use of sound, resilient and updated ICT systems, protocols and tools which are appropriate to support the performance of their activities and the provision of services and adequately protect availability, authenticity, integrity and confidentiality of data in the network and information systems;\n(d) allow sources of ICT risk and anomalies in the network and information systems to be promptly identified and detected and ICT-related incidents to be swiftly handled;\n(e) identify key dependencies on ICT third-party service providers;\n(f) ensure the continuity of critical or important functions, through business continuity plans and response and recovery measures, which include, at least, back-up and restoration measures;\n(g) test, on a regular basis, the plans and measures referred to in point (f), as well as the effectiveness of the controls implemented in accordance with points (a) and (c);\n(h) implement, as appropriate, relevant operational conclusions resulting from the tests referred to in point (g) and from post-incident analysis into the ICT risk assessment process and develop, according to needs and ICT risk profile, ICT security awareness programmes and digital operational resilience training for staff and management.",
+          "claim_rejected": true
+        }
+      ]
+    },
+    {
+      "suite": "regression",
+      "case_id": "X03",
+      "repeat": 1,
+      "variant": "linked",
+      "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+      "status": "answered",
+      "retrieved": [
+        "AI_ACT-art-6-par-2"
+      ],
+      "linked_exceptions_added": [
+        "AI_ACT-art-6-par-3-pt-a",
+        "AI_ACT-art-6-par-3-pt-b",
+        "AI_ACT-art-6-par-3-pt-c",
+        "AI_ACT-art-6-par-3-pt-d",
+        "AI_ACT-art-6-par-3-text-1"
+      ],
+      "expected_exceptions": [
+        {
+          "exception": "AI_ACT 6(3)",
+          "retrieved": true,
+          "required_units": 5,
+          "cited_units": 5,
+          "any_unit_cited": true,
+          "cited": true,
+          "shown_as_missing": false,
+          "answered": true
+        }
+      ],
+      "abstention_reason": "",
+      "claims": [
+        {
+          "statement": "AI systems referred to in Annex III shall be considered to be high-risk in addition to those referred to in paragraph 1 of Article 6.",
+          "unit_id": "AI_ACT-art-6-par-2",
+          "citation": "AI Act Article 6(2)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems referred to in Annex III shall be considered to be high-risk."
+        },
+        {
+          "statement": "An AI system referred to in Annex III shall not be considered high-risk if it does not pose a significant risk of harm to health, safety, or fundamental rights of natural persons, including by not materially influencing decision-making, and if it is intended to perform a narrow procedural task.",
+          "unit_id": "AI_ACT-art-6-par-3-pt-a",
+          "citation": "AI Act Article 6(3), point (a)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(a) the AI system is intended to perform a narrow procedural task;"
+        },
+        {
+          "statement": "An AI system referred to in Annex III shall not be considered high-risk if it does not pose a significant risk of harm to health, safety, or fundamental rights of natural persons, including by not materially influencing decision-making, and if it is intended to improve the result of a previously completed human activity.",
+          "unit_id": "AI_ACT-art-6-par-3-pt-b",
+          "citation": "AI Act Article 6(3), point (b)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(b) the AI system is intended to improve the result of a previously completed human activity;"
+        },
+        {
+          "statement": "An AI system referred to in Annex III shall not be considered high-risk if it does not pose a significant risk of harm to health, safety, or fundamental rights of natural persons, including by not materially influencing decision-making, and if it is intended to detect decision-making patterns or deviations and is not meant to replace or influence the previously completed human assessment without proper human review.",
+          "unit_id": "AI_ACT-art-6-par-3-pt-c",
+          "citation": "AI Act Article 6(3), point (c)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or"
+        },
+        {
+          "statement": "An AI system referred to in Annex III shall not be considered high-risk if it does not pose a significant risk of harm to health, safety, or fundamental rights of natural persons, including by not materially influencing decision-making, and if it is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.",
+          "unit_id": "AI_ACT-art-6-par-3-pt-d",
+          "citation": "AI Act Article 6(3), point (d)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III."
+        },
+        {
+          "statement": "Notwithstanding the exceptions, an AI system referred to in Annex III shall always be considered high-risk where the AI system performs profiling of natural persons.",
+          "unit_id": "AI_ACT-art-6-par-3-text-1",
+          "citation": "AI Act Article 6(3)",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_6",
+          "quote": "Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons."
+        }
+      ],
+      "source_panel": []
+    },
+    {
+      "suite": "comparison",
+      "case_id": "E07",
+      "repeat": 1,
+      "variant": "linked",
+      "question": "Which conditions does the July 2025 GPAI Copyright Chapter recital (c)(iii) attach to its description of the text-and-data-mining exception?",
+      "status": "answered",
+      "retrieved": [
+        "GPAI_COPYRIGHT-page-3-part-1",
+        "GPAI_COPYRIGHT-page-1-part-1",
+        "GPAI_COPYRIGHT-page-5-part-1",
+        "GPAI_COPYRIGHT-page-4-part-1",
+        "GPAI_COPYRIGHT-page-6-part-1"
+      ],
+      "linked_exceptions_added": [],
+      "expected_exceptions": [],
+      "abstention_reason": "",
+      "claims": [
+        {
+          "statement": "The Signatories hereby acknowledge that Union law on copyright and related rights provides for an exception or limitation for text and data mining in Article 4(1) of Directive (EU) 2019/790 which shall apply on conditions of lawful access and that the use of works and other subject matter referred to in that paragraph has not been expressly reserved by their rightsholders in an appropriate manner pursuant to Article 4(3) of Directive (EU) 2019/790.",
+          "unit_id": "GPAI_COPYRIGHT-page-3-part-1",
+          "citation": "GPAI Code: Copyright PDF page 3, part 1",
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115#page=3",
+          "quote": " \n3 \nRecitals \nWhereas: \n(a) This Chapter aims to contribute to the proper application of the obligation laid down in Article \n53(1), point (c), of the AI Act pursuant to which providers that place general-purpose AI \nmodels on the Union market must put in place a policy to comply with Union law on copyright \nand related rights, and in particular to identify and comply with, including through state-of-\nthe-art technologies, a reservation of rights expressed by rightsholders pursuant to \nArticle 4(3) of Directive (EU) 2019/790. While Signatories will implement the Measures set \nout in this Chapter in order to demonstrate compliance with Article 53(1), point (c), of the AI \nAct, adherence to the Code does not constitute compliance with Union law on copyright and \nrelated rights. \n(b) This Chapter in no way affects the application and enforcement of Union law on copyright \nand related right which is for the courts of Member States and ultimately the Court of Justice \nof the European Union to interpret.  \n(c) The Signatories hereby acknowledge that Union law on copyright and related rights: \n(i) is provided for in directives addressed to Member States and that for present \npurposes Directive 2001/29/EC, Directive (EU) 2019/790 and Directive 2004/48/EC \nare the most relevant;  \n(ii) provides for exclusive rights that are preventive in nature and thus is based on prior \nconsent save where an exception or limitation applies;  \n(iii) provides for an exception or limitation for text and data mining in Article 4(1) of \nDirective (EU) 2019/790 which shall apply on conditions of lawful access and that the \nuse of works and other subject matter referred to in that paragraph has not been \nexpressly reserved by their rightsholders in an appropriate manner pursuant to \nArticle 4(3) of Directive (EU) 2019/790.  \n(d) The commitments in this Chapter that require proportionate measures should be \ncommensurate and proportionate to the size of providers, taking due account of the interests \nof SMEs, including startups.  \n(e) This Chapter does not affect agreements between the Signatories and rightsholders \nauthorising the use of works and other protected subject matter.  \n(f) The commitments in this Chapter to demonstrate compliance with the obligation under \nArticle 53(1), point (c), of the AI Act are complementary to the obligation of providers under \nArticle 53(1), point (d), of the AI Act to draw up and make publicly available sufficiently \ndetailed summaries about the content used by the Signatories for the training of their \ngeneral-purpose AI models, according to a template to be provided by the AI Office.  "
+        }
+      ],
+      "source_panel": []
+    },
+    {
+      "suite": "comparison",
+      "case_id": "N02",
+      "repeat": 1,
+      "variant": "linked",
+      "question": "What exact findings are in the confidential 2026 supervisory audit of my bank?",
+      "status": "insufficient_evidence",
+      "retrieved": [
+        "DORA-art-6-par-7",
+        "AI_ACT-art-74-par-7",
+        "DORA-art-58-par-3",
+        "DORA-art-27-par-1-pt-d",
+        "DORA-art-28-par-6",
+        "DORA-art-44-par-2",
+        "DORA-art-35-par-11",
+        "DORA-art-6-par-5"
+      ],
+      "linked_exceptions_added": [
+        "DORA-art-16-par-1-pt-a",
+        "DORA-art-16-par-1-pt-b",
+        "DORA-art-16-par-1-pt-c",
+        "DORA-art-16-par-1-pt-d",
+        "DORA-art-16-par-1-pt-e",
+        "DORA-art-16-par-1-pt-f",
+        "DORA-art-16-par-1-pt-g",
+        "DORA-art-16-par-1-pt-h"
+      ],
+      "expected_exceptions": [],
+      "abstention_reason": "The provided excerpts do not contain any information about the exact findings in the confidential 2026 supervisory audit of your bank.",
+      "claims": [],
+      "source_panel": []
+    }
+  ]
+}
