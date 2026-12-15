@@ -6,7 +6,7 @@ retrieves them together and shows uncited source text alongside the answer.
 
 **Python · FastAPI · Azure OpenAI · Azure AI Search · Bicep**
 
-[Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
+[**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
 
 ## Status
 
@@ -19,6 +19,8 @@ the expected exception in **24/24** trials. Answers cited at least one
 required unit in **22/24** and all required units in **21/24**. All three
 gaps concerned DORA Article 16(1). The source panel included all eight
 points each time, even when the answer cited none.
+Compare [an exception in the answer](SAMPLE_ANSWERS.md#x01) with
+[one shown only in the panel](SAMPLE_ANSWERS.md#x07).
 
 | Test | What it measured | Result |
 | --- | --- | --- |
