@@ -9,6 +9,13 @@ and [derived metrics and original-file checksums](../evidence/model-runs/2026-12
 Earlier local failed runs remain unchanged. The instructions below are for a new
 deployment; do not rerun paid cases just to inspect retained outputs.
 
+**Release `v3.0.0`** (application code `602a3d0`) has not been run on Azure. Its
+[validation](../evidence/release-validation-2026-12-15.md) used local TF-IDF retrieval.
+To accept the release on Azure, check out tag `v3.0.0` and follow this runbook.
+`REGRAG_CLAIM_REPAIR` (default `true`) and `REGRAG_EXCEPTION_AUDIT` (default `false`)
+are azd settings exported to both the app and the CLI; keep the defaults for a run
+comparable with the local validation.
+
 ## What is ready
 
 Azure Search now handles definition intent as well as local TF-IDF: a bounded

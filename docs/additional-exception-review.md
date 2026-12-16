@@ -42,10 +42,28 @@ not necessarily a different model. Correlated model errors remain possible.
 Search can miss a provision and the reviewer can miss its meaning. This does not
 establish coverage of the whole corpus or of legislation outside the imported set.
 
+## Measured so far
+
+Two exploratory local-retrieval runs on the 24-question cohort (three repeats,
+strict verification) compared the audit variant with linking alone:
+
+| Run | Answers returned (audit) | Withheld for review | Chat tokens, audit vs linking |
+| --- | ---: | ---: | ---: |
+| `55076a8`, 14 December | 38/54 | 9 | — |
+| [`602a3d0`, 15 December](../evidence/release-validation-2026-12-15.md) | 45/54 | 9 | 448,569 vs 269,819 |
+
+No withholding has been reviewed against the references, so false blocks cannot
+yet be estimated. In the `55076a8` archive, the three E09 withholdings reported a
+missing microenterprise exclusion that the withheld draft already stated. On
+`602a3d0` the audit withheld E08 and E09 three times each, P02 twice and E01 once.
+Until those decisions are reviewed, the audit stays a research option, not a
+recommended default.
+
 ## Enable deliberately
 
-The feature is **off by default** because it adds paid model/search work and its
-real-model quality has not yet been measured. In an already configured terminal:
+The feature is **off by default** because it adds paid model/search work and, in
+the exploratory runs so far, it withheld answers without a reviewed benefit
+(see [Measured so far](#measured-so-far)). In an already configured terminal:
 
 ```bash
 export REGRAG_EXCEPTION_AUDIT=true

@@ -1,5 +1,10 @@
 # Final validation session (Windows Git Bash)
 
+> **Historical record, 25 November 2026, before v3.** It documents the seven-source
+> revision inherited from v2; the cleanup item at its end refers to that session's lab.
+> For v3 see the [release validation](../evidence/release-validation-2026-12-15.md) and
+> the [Azure runbook](azure-v3-test-runbook.md).
+
 The local checks and the Azure checks are separate. Keep all reports, including failures.
 This session validates the seven-source revision; the older two-source Azure smoke
 is not evidence for the NIST/GPAI additions. No new corpus features are planned in this session.
