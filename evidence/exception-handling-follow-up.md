@@ -83,8 +83,9 @@ each answer kept both conditions and the signatories’ acknowledgement,
 with no added statements from other pages. These trials repeated one question.
 
 For English questions, clear summaries of the DORA Article 16(1) exemption
-use the complete source sentence. A close match to the cited duty is checked
-together with the exemption. Ambiguous drafts go to verification unchanged.
+use the complete source sentence. Only a separate affirmative clause closely
+matching the cited point can trigger a joint check with the source duty.
+Negated or ambiguous duties retain the original wording for verification.
 [Cause, offline replay and the open live test](x07-carve-out-2026-12-28.md).
 
 Evaluation reports distinguish a citation to any part of an exception from

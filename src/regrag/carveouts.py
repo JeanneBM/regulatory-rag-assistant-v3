@@ -34,13 +34,20 @@ _ENGLISH_QUESTION = re.compile(r"^(?:what|which|how|when|who|must|do|does|is|are
 _EXEMPTS = re.compile(r"\bnot\s+(?:apply|applicable|(?:be\s+)?subject\s+to)\b|\bexempt(?:s|ed)?\b.*\bfrom\b", re.I)
 _COMMON = frozenset("a an the of to by in on for with and or as at be is are its their that which this these those "
                     "such any from into under shall must not apply regulation article articles provision".split())
-# Naming two listed entities means the draft summarises the list; naming one can be a
-# complete answer to a narrow question. Word overlap cannot tell these apart: a recorded
-# summary that lost a whole category and a correct answer about one category both
-# contain 44% of the source's words.
+# DORA 16(1) enumerates five categories. Names may share a noun. A country,
+# condition or bare Directive reference does not identify another category.
+_ENTITY = re.compile(
+    r"\b(?:(?P<investment>investment firms?)"
+    r"|(?P<payment>payment (?:institutions?|(?=and electronic money institutions?\b)))"
+    r"|(?P<directive>(?:institutions? exempted|exempted institutions?) (?:pursuant to|under) Directive 2013/36/EU)"
+    r"|(?P<electronic>electronic money institutions?)"
+    r"|(?P<retirement>institutions? for occupational retirement provision))\b", re.I)
 MIN_ENTITIES = 2
-# Recorded drafts share 0.18 of the point's content words without the duty and
-# at least 0.77 with it. A connective or modal alone cannot identify a duty.
+# Only a separate, affirmative duty of the same entities can be expanded.
+# Do not split at the exemption's own "shall not apply".
+_DUTY_START = re.compile(
+    r"[,;.]\s+(?:however,\s+)?(?:(?:but|which|they|these entities)\s+)?(?:instead\s+)?"
+    r"(?:must|shall(?!\s+not apply\b))\s+(?:(?:still|instead)\s+)?", re.I)
 DUTY_SHARE = 0.5
 # Extra wording used to describe the exemption itself. Keep framework terms
 # confined to the subject of "do not apply" so they cannot mask a later duty.
@@ -73,15 +80,38 @@ def _share(source: str, statement: str) -> float:
 def _scope_only(scope: str, statement: str) -> bool:
     """Unexplained words may describe a duty even if it shares no words with the point."""
     remainder = _FRAMEWORK_SUBJECT.sub("", normalize(statement))
+    remainder = re.sub(r", including the above requirements,(?= shall not apply\b)", "", remainder, flags=re.I)
+    if re.search(r"\b(?:must|shall(?! not apply\b))\b", remainder, re.I):
+        return False
     return _words(remainder) <= _words(scope) | _SCOPE_WORDS
 
 
 def entities_named(scope: str, statement: str) -> int:
-    """How many entries of the exempted list the statement names, by words unique to each."""
-    listed = [_words(item) for item in re.split(r"[,;]", scope.split("shall not apply to", 1)[1])]
-    present = _words(statement)
-    return sum(bool((words - set().union(*listed[:i], *listed[i + 1:])) & present)
-               for i, words in enumerate(listed))
+    """Count each named category once, and only if present in the source."""
+    def categories(text: str) -> set:
+        return {match.lastgroup for match in _ENTITY.finditer(normalize(text))}
+
+    return len(categories(scope) & categories(statement))
+
+
+def _matches_duty(body: str, clause: str) -> bool:
+    """Require a close, ordered match to the point after the affirmative modal.
+
+    Allow omissions, inflections and two ways to name ICT risk management.
+    Keep negation and extra words visible even when _words would discard them.
+    """
+    if _share(body, clause) < DUTY_SHARE:
+        return False
+
+    def tokens(text: str) -> list[str]:
+        forms = {"detailing": "details", "including": "include"}
+        text = normalize(text).casefold().replace("management of ict risk", "ict risk management")
+        return [forms.get(w, w) for w in re.findall(r"\w+", text)
+                if w not in {"a", "an", "the", "of", "for"}]
+
+    # Consume the source in order so repeated words need distinct matches.
+    source = iter(tokens(body))
+    return all(word in source for word in tokens(clause))
 
 
 def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], max_chars: int) -> list[dict]:
@@ -96,20 +126,23 @@ def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], ma
         parts = (split_carve_out(claim["quote"])
                  if unit.get("modifies") and claim.get("source_type") == "eu_regulation" else None)
         statement = claim["statement"]
-        if (parts is None or provision_key(unit) in done or len(parts["scope"]) > max_chars
-                or not _EXEMPTS.search(statement) or entities_named(parts["scope"], statement) < MIN_ENTITIES):
+        if parts is None or provision_key(unit) in done or len(parts["scope"]) > max_chars:
             result.append(claim)
             continue
-        has_duty = _share(parts["body"], statement) >= DUTY_SHARE
-        if ((has_duty and len(parts["duty"]) > max_chars)
-                or (not has_duty and not _scope_only(parts["scope"], statement))):
+        draft = normalize(statement)
+        modal = _DUTY_START.search(draft)
+        summary = draft[:modal.start()] if modal else draft
+        if (not _EXEMPTS.search(summary) or entities_named(parts["scope"], summary) < MIN_ENTITIES
+                or not _scope_only(parts["scope"], summary)
+                or (modal and (len(parts["duty"]) > max_chars
+                               or not _matches_duty(parts["body"], draft[modal.end():])))):
             # Neither discard a possible paraphrase nor substitute the wrong point.
             result.append(claim)
             continue
         done.add(provision_key(unit))
         # One drafted claim in two parts, so the claim limit is not exceeded in the answer.
         result.append({**claim, "statement": parts["scope"], "source_extract": SCOPE, "drafted_as": statement})
-        if has_duty:
+        if modal:
             result.append({**claim, "statement": parts["duty"], "source_extract": DUTY})
     return result
 

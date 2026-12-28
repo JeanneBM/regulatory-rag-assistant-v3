@@ -140,6 +140,13 @@ def test_a_rejected_source_sentence_is_not_rewritten_or_displayed():
 
 
 @pytest.mark.parametrize("ending", [
+    ", which are not required to monitor the security and functioning of all ICT systems.",
+    ", which must not continuously monitor the security and functioning of all ICT systems.",
+    ", which need not continuously monitor the security and functioning of all ICT systems.",
+    ", which are exempt from monitoring the security and functioning of all ICT systems.",
+    ", which must never monitor the security and functioning of all ICT systems.",
+    ", which must continuously monitor the security but not the functioning of all ICT systems.",
+    ". The exemption concerns the security and functioning of ICT systems.",
     ", which must keep checking that every IT system is secure and works.",
     ", which are under a duty to keep checking that every IT system is secure and works.",
     ", which are responsible for continually checking that every IT system is secure and works.",
@@ -157,6 +164,26 @@ def test_ambiguous_draft_reaches_verification_intact(ending):
     assert "source_extract" not in result["claims"][1]
 
 
+def test_permission_reaches_the_modality_rule_unchanged():
+    draft = ("Articles 5 to 15 do not apply to small investment firms and exempted payment institutions, "
+             "which may continuously monitor the security and functioning of all ICT systems.")
+    claims, by_id = claims_for(draft, "b")
+    [candidate] = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    assert candidate["statement"] == draft
+    assert rule_check(candidate)["support"] == "partial"
+
+
+@pytest.mark.parametrize("point", list("abcdefgh"))
+def test_an_affirmative_duty_can_be_extracted_but_its_negation_cannot(point):
+    lead = "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions, which must "
+    body = PANEL[2 + ord(point) - ord("a")][4:]
+    claims, by_id = claims_for(lead + body, point)
+    result = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    assert [c["source_extract"] for c in result] == ["carve_out", "carve_out_duty"]
+    negative, _ = claims_for(lead + "not " + body, point)
+    assert separate_scope(QUESTION, negative, by_id, MAX_STATEMENT_CHARS) == negative
+
+
 def test_scope_only_and_clear_duty_on_the_same_point():
     lead = "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions"
     claims, by_id = claims_for(lead + ".", "b")
@@ -170,6 +197,11 @@ def test_scope_only_and_clear_duty_on_the_same_point():
 
 
 @pytest.mark.parametrize("draft", [
+    "Articles 5 to 15 do not apply to small investment firms in Member States.",
+    "Articles 5 to 15 do not apply to small investment firms in respect of which Member States have decided "
+    "not to apply the option referred to in Article 2(4).",
+    "Articles 5 to 15 do not apply to small investment firms or other investment firms in Member States.",
+    "Articles 5 to 15 do not apply to electronic money institutions exempted under Directive 2009/110/EC.",
     "Articles 5 to 15 do not apply to small institutions for occupational retirement provision.",
     "Payment institutions exempted under Directive (EU) 2015/2366 are not subject to Articles 5 to 15.",
     "Institutions exempted under Directive 2013/36/EU are exempt from Articles 5 to 15 only where Member States "
@@ -178,6 +210,22 @@ def test_scope_only_and_clear_duty_on_the_same_point():
 def test_a_narrow_answer_about_one_entity_is_left_alone(draft):
     claims, by_id = claims_for(draft)
     assert entities_named(SCOPE, draft) == 1
+    assert separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS) == claims
+
+
+def test_entities_require_distinct_names_in_the_source_and_the_exemption():
+    assert entities_named(SCOPE, SCOPE) == 5
+    assert entities_named(SCOPE, "Member States, Directive 2013/36/EU and the option in Article 2(4)") == 0
+    assert entities_named(SCOPE, "Exempted payment and electronic money institutions") == 2
+    assert entities_named(SCOPE, "Payment institutions and institutions exempted under Directive 2013/36/EU") == 2
+    narrow = "Articles 5 to 15 shall not apply to investment firms."
+    assert entities_named(narrow, "Investment firms and payment institutions") == 1
+
+
+def test_a_duty_cannot_supply_a_second_entity_for_a_narrow_exemption():
+    draft = ("Articles 5 to 15 do not apply to small investment firms, but payment institutions must "
+             "continuously monitor the security and functioning of all ICT systems.")
+    claims, by_id = claims_for(draft, "b")
     assert separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS) == claims
 
 
