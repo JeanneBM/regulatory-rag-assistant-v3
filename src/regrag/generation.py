@@ -19,6 +19,7 @@ import re
 
 from openai import OpenAIError
 
+from regrag.carveouts import SCOPE, separate_scope
 from regrag.recitals import recital_scope
 from regrag.sources import all_sources
 from regrag.text import normalize
@@ -269,6 +270,11 @@ class Generator:
                 output = self._repair_statements(question, output, excerpts, limit, usage, stats)
                 resolved = resolve(output, excerpts, limit)
             resolved = self._complete_exceptions(question, resolved, excerpts, limit, usage, stats)
+            resolved["claims"] = separate_scope(question, resolved["claims"],
+                                                {unit["id"]: unit for unit in evidence}, MAX_STATEMENT_CHARS)
+            extracts = sum(claim.get("source_extract") == SCOPE for claim in resolved["claims"])
+            if extracts:
+                stats["carve_out_extracts"] = extracts
         except GenerationError as exc:
             exc.usage = {key: usage.get(key, 0) + exc.usage.get(key, 0) for key in usage.keys() | exc.usage.keys()}
             exc.generation_stats = stats

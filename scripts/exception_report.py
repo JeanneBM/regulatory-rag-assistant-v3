@@ -11,6 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from regrag.carveouts import split_carve_out
 from regrag.exceptions import link_exceptions
 from regrag.sources import PDF_SOURCES, pdf_scope_links
 from regrag.storage import LocalCorpusStore
@@ -86,6 +87,17 @@ def main() -> int:
         listed = (by_id.get(uid) or {}).get("exceptions") or []
         if any(r not in listed for r in required):
             failures.append(f"{uid} should list exceptions {required}; lists {listed}")
+
+    # Exemptions quoted apart from their duties (regrag.carveouts). DORA 16(1) must stay
+    # separable; any other provision listed here should be read before relying on it.
+    separable = {provision(u): split_carve_out(u["text"]) for u in units
+                 if u["exception_to"] and u.get("article") is not None and split_carve_out(u["text"])}
+    notice("exception links: separable exemptions", "\n".join(
+        f"{name}: {parts['scope']} || {parts['duty']}" for name, parts in separable.items()) or "none")
+    points = [provision(u) for u in units if u["act"] == "DORA" and provision(u).startswith("16(1)(")]
+    lost = [name for name in points if name not in separable]
+    if not points or lost:
+        failures.append(f"DORA 16(1) no longer splits into its exemption and duties: {lost or 'no points found'}")
 
     lines = []
     for unit in units:

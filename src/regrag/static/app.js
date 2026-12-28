@@ -53,7 +53,7 @@ function exceptionNotice(check) {
       "Review the claims and source text for completeness and applicability.")];
   }
   const warning = check.missing.some(item => !item.text || !item.uncited_unit_ids ||
-    item.uncited_unit_ids.length === item.unit_ids.length);
+    (item.uncited_unit_ids.length === item.unit_ids.length && !item.scope_stated));
   const box = el("section", warning ? "exceptions" : "exceptions coverage");
   box.append(el("h3", null, warning ? "Linked exceptions to review" : "Citation coverage by provision"));
   box.append(el("p", "note", "Check the full source text for conditions and exceptions that apply to your question."));
@@ -68,6 +68,8 @@ function exceptionNotice(check) {
     const uncited = item.uncited_unit_ids?.length === item.unit_ids?.length;
     meta.append(el("span", uncited ? "badge partial" : "badge", count || "Review citation coverage"));
     card.append(meta);
+    if (item.scope_stated) card.append(el("p", "note", "The answer states who is exempt and from which provisions. " +
+      "The points below set separate duties for those entities; check the ones the answer does not cite."));
     if (item.text) card.append(el("blockquote", "quote", item.text));
     else card.append(el("p", "note", "Source text could not be loaded. Open the citation to review it."));
     box.append(card);

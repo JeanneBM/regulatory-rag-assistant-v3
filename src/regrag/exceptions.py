@@ -342,9 +342,12 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
     `complete` describes unit citations only; it proves neither semantic completeness
     nor applicability to the question. Missing lookups remain explicit warnings.
     """
+    from regrag.carveouts import states_scope_only
     from regrag.generation import citation
     by_id = {unit["id"]: unit for unit in evidence}
-    cited = set(claim["unit_id"] for claim in claims)
+    # An exemption quoted on its own does not state the duty in the point it cites.
+    cited = {claim["unit_id"] for claim in claims if not states_scope_only(claim)}
+    scope_stated = {claim["unit_id"] for claim in claims if claim.get("source_extract") == "carve_out"}
     rejected_units = {claim["unit_id"] for claim in rejected_claims or []}
     lookup = dict(by_id)
     linked: dict[str, list[str]] = {}
@@ -389,6 +392,7 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
             "exception_to": list(dict.fromkeys(citation(lookup[rule]) for rule in entry["rules"] if rule in lookup)),
             "in_evidence": all(uid in by_id for uid in unit_ids),
             "claim_rejected": bool(rejected_units & set(unit_ids)),
+            "scope_stated": bool(scope_stated & set(unit_ids)),
         })
     status = "none" if not provisions else ("complete" if not missing else "incomplete")
     return {"status": status, "linked": len(provisions), "covered": covered,

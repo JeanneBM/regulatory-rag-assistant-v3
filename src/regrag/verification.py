@@ -725,6 +725,8 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
     for claim in rejected:
         if claim.get("support") not in {"partial", "unsupported"} or "repair_attempt" in claim:
             continue
+        if claim.get("source_extract"):
+            continue  # already the source's own sentence; a rewrite could only move away from it
         unit = by_id.get(claim.get("unit_id"))
         if unit is None:
             continue
