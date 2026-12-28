@@ -139,9 +139,30 @@ def test_a_rejected_source_sentence_is_not_rewritten_or_displayed():
     assert repair_targets(result["rejected_claims"], result["evidence"]) == []
 
 
-def test_a_duty_paraphrased_without_shared_words_is_not_lost():
-    draft = ("Articles 5 to 15 do not apply to small investment firms and exempted payment institutions, "
-             "which must keep checking that every IT system is secure and works.")
+@pytest.mark.parametrize("ending", [
+    ", which must keep checking that every IT system is secure and works.",
+    ", which are under a duty to keep checking that every IT system is secure and works.",
+    ", which are responsible for continually checking that every IT system is secure and works.",
+    ", but only if they meet the listed conditions.",
+    ". However, this exemption is limited to the listed entities.",
+    ", which must identify their key ICT service providers.",  # point (e), not the cited point (b)
+])
+def test_ambiguous_draft_reaches_verification_intact(ending):
+    draft = "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions" + ending
+    result, calls = ask(draft, verdicts("supported", "supported"), point="b")
+    assert len(calls) == 2
+    items = json.loads(calls[1]["messages"][-1]["content"])["items"]
+    assert [item["statement"] for item in items[1:]] == [draft]
+    assert result["claims"][1]["statement"] == draft
+    assert "source_extract" not in result["claims"][1]
+
+
+def test_scope_only_and_clear_duty_on_the_same_point():
+    lead = "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions"
+    claims, by_id = claims_for(lead + ".", "b")
+    [scope] = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    assert scope["statement"] == SCOPE
+    draft = lead + ", which must continuously monitor the security and functioning of all ICT systems."
     claims, by_id = claims_for(draft, "b")
     scope, duty = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
     assert scope["statement"] == SCOPE and duty["source_extract"] == "carve_out_duty"

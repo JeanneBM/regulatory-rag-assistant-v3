@@ -7,11 +7,11 @@ citing the exemption has to compress a 479-character list of entities and condit
 while also describing one point. The recorded X07 answers lost that way: conditions
 were shortened, or one paraphrase was accepted in one trial and rejected in the next.
 
-When a draft already states such an exemption, this module replaces the paraphrase
-with the complete source sentence. If the draft also described the cited point, that
-duty becomes a second claim in the source's words; verification then judges both
-together (`verification.answer_level_groups`). Nothing is approved here: the extract
-passes the same rules and the same model verifier as any other claim.
+For a scope-only summary, use the complete source sentence. When the draft also
+closely matches the cited duty, submit that duty in the source's words alongside
+the scope for joint verification (`verification.answer_level_groups`). If we cannot
+tell what the extra wording means, submit the original claim unchanged. Every
+candidate still passes through the usual rules and model verifier.
 
 The choice to mention the exemption stays with the model. A draft that omits it, or
 that states it for one listed entity only, is left alone. The layout must match exactly;
@@ -39,12 +39,13 @@ _COMMON = frozenset("a an the of to by in on for with and or as at be is are its
 # summary that lost a whole category and a correct answer about one category both
 # contain 44% of the source's words.
 MIN_ENTITIES = 2
-# A draft describes the duty in the cited point if it shares half of its content words
-# (recorded drafts: 0.18 without the duty, 0.77 or more with it) or if it says that
-# something is still required. A duty paraphrased in other words must not disappear.
+# Recorded drafts share 0.18 of the point's content words without the duty and
+# at least 0.77 with it. A connective or modal alone cannot identify a duty.
 DUTY_SHARE = 0.5
-_REQUIRES = re.compile(r"\b(?:must|shall(?!\s+not\s+apply)|required?|requires|ha(?:s|ve)\s+to|needs?\s+to|obliged"
-                       r"|instead|however|but|still|remain)\b", re.I)
+# Extra wording used to describe the exemption itself. Keep framework terms
+# confined to the subject of "do not apply" so they cannot mask a later duty.
+_SCOPE_WORDS = frozenset("dora certain do does applicable subject exempt exempts where opted out".split())
+_FRAMEWORK_SUBJECT = re.compile(r"^(?:the )?simplified ICT risk management framework obligations (?=do not apply\b)", re.I)
 
 
 def split_carve_out(text: str) -> dict | None:
@@ -67,6 +68,12 @@ def _words(text: str) -> set[str]:
 def _share(source: str, statement: str) -> float:
     words = _words(source)
     return len(words & _words(statement)) / len(words) if words else 0.0
+
+
+def _scope_only(scope: str, statement: str) -> bool:
+    """Unexplained words may describe a duty even if it shares no words with the point."""
+    remainder = _FRAMEWORK_SUBJECT.sub("", normalize(statement))
+    return _words(remainder) <= _words(scope) | _SCOPE_WORDS
 
 
 def entities_named(scope: str, statement: str) -> int:
@@ -93,11 +100,16 @@ def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], ma
                 or not _EXEMPTS.search(statement) or entities_named(parts["scope"], statement) < MIN_ENTITIES):
             result.append(claim)
             continue
+        has_duty = _share(parts["body"], statement) >= DUTY_SHARE
+        if ((has_duty and len(parts["duty"]) > max_chars)
+                or (not has_duty and not _scope_only(parts["scope"], statement))):
+            # Neither discard a possible paraphrase nor substitute the wrong point.
+            result.append(claim)
+            continue
         done.add(provision_key(unit))
         # One drafted claim in two parts, so the claim limit is not exceeded in the answer.
         result.append({**claim, "statement": parts["scope"], "source_extract": SCOPE, "drafted_as": statement})
-        if len(parts["duty"]) <= max_chars and (
-                _share(parts["body"], statement) >= DUTY_SHARE or _REQUIRES.search(statement)):
+        if has_duty:
             result.append({**claim, "statement": parts["duty"], "source_extract": DUTY})
     return result
 

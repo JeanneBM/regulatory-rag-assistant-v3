@@ -82,9 +82,9 @@ In [three live E07 trials with local retrieval](recital-scope-2026-12-15.md),
 each answer kept both conditions and the signatories’ acknowledgement,
 with no added statements from other pages. These trials repeated one question.
 
-For an English question, a drafted summary of the DORA Article 16(1) exemption
-is replaced by the complete source sentence before verification. A duty in the
-same draft is submitted separately and shown only together with the exemption.
+For English questions, clear summaries of the DORA Article 16(1) exemption
+use the complete source sentence. A close match to the cited duty is checked
+together with the exemption. Ambiguous drafts go to verification unchanged.
 [Cause, offline replay and the open live test](x07-carve-out-2026-12-28.md).
 
 Evaluation reports distinguish a citation to any part of an exception from
