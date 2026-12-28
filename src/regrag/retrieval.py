@@ -98,15 +98,17 @@ def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_
     from regrag.exceptions import provision_key
     items = [dict(unit, retrieval=unit.get("retrieval") or "search") for unit in evidence]
     present = {unit["id"] for unit in items}
-    added_provisions: set[tuple] = set()
+    added_counts: dict[tuple, int] = {}
+    requested = set(present)
     queue = list(items)
     while queue and limit > 0:
         unit = queue.pop(0)
-        if len(added_provisions) >= limit and unit["retrieval"] == "search":
-            continue  # full: only counter-exceptions inside added provisions can still join
-        wanted = [uid for uid in unit.get("exceptions") or [] if uid not in present]
+        # A later search hit can complete a provision even at the limit.
+        # Look up each ID once, including overflow and missing documents.
+        wanted = [uid for uid in unit.get("exceptions") or [] if uid not in requested]
         if not wanted:
             continue
+        requested.update(wanted)
         fetched = fetch(wanted)
         groups: dict[tuple, list[dict]] = {}
         for candidate in fetched:
@@ -114,14 +116,15 @@ def with_linked_exceptions(evidence: list[dict], fetch, limit: int = MAX_LINKED_
         for key, group in groups.items():
             # A counter-exception can sit in the provision just added (AI Act 6(3): the
             # profiling rule after the points); it completes that provision at no cost.
-            if key not in added_provisions:
-                if len(added_provisions) >= limit:
-                    continue
-                added_provisions.add(key)
-            for candidate in group[:MAX_UNITS_PER_EXCEPTION]:
+            if key not in added_counts and len(added_counts) >= limit:
+                continue
+            for candidate in group:
+                if added_counts.get(key, 0) >= MAX_UNITS_PER_EXCEPTION:
+                    break
                 if candidate["id"] in present:
                     continue
                 present.add(candidate["id"])
+                added_counts[key] = added_counts.get(key, 0) + 1
                 item = dict(candidate, retrieval="linked_exception", score=None, reranker_score=None)
                 items.append(item)
                 queue.append(item)

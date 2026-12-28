@@ -315,3 +315,27 @@ def test_fail_on_exceptions_still_fails_on_technical_errors(tmp_path):
     _, code = run(Assistant(Broken([unit()])), [case], True, tmp_path, log=lambda _: None, fail_on="exceptions")
     assert code == 1
 
+
+
+def test_x07_retest_requires_every_point_even_in_retrieval_only_mode():
+    from regrag.evaluation import _exception_rows
+    from test_carveouts import units
+
+    [case] = load_cases(Path(__file__).resolve().parents[1] / "eval" / "x07-retest.json")
+    evidence = units()
+    assert _exception_rows(case, evidence, None)[0]["retrieved"]
+    for i in range(1, len(evidence)):
+        assert not _exception_rows(case, evidence[:i] + evidence[i + 1:], None)[0]["retrieved"]
+
+
+def test_partial_retrieval_does_not_get_credit_for_panel_only_lookups():
+    from regrag.evaluation import _exception_rows
+    from regrag.exceptions import exception_coverage
+    from test_carveouts import LOCATOR, units
+
+    corpus = units()
+    evidence = corpus[:2]
+    claims = [{"unit_id": u["id"]} for u in evidence]
+    check = exception_coverage(claims, evidence, LocalRetriever(corpus).fetch)
+    [row] = _exception_rows(LOCATOR, evidence, {"status": "answered", "claims": claims, "exception_check": check})
+    assert row["required_units"] == 8 and row["shown_as_missing"] and not row["retrieved"]

@@ -82,6 +82,12 @@ In [three live E07 trials with local retrieval](recital-scope-2026-12-15.md),
 each answer kept both conditions and the signatories’ acknowledgement,
 with no added statements from other pages. These trials repeated one question.
 
+For English questions, clear summaries of the DORA Article 16(1) exemption
+use the complete source sentence. Only a separate affirmative clause closely
+matching the cited point can trigger a joint check with the source duty.
+Negated or ambiguous duties retain the original wording for verification.
+[Cause, offline replay and the open live test](x07-carve-out-2026-12-28.md).
+
 Evaluation reports distinguish a citation to any part of an exception from
 citations to all required units. For acceptance, each required unit must be
 cited or shown with its source text. The [December 14 exploratory run](final240-2026-12-14.md)

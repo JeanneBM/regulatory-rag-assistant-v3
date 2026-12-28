@@ -273,3 +273,26 @@ def test_counter_exception_in_the_same_paragraph_completes_the_added_provision()
     evidence = with_linked_exceptions(lookup(["AI_ACT-art-6-par-2"]), lookup, limit=2)
     assert "AI_ACT-art-7-par-1" in [u["id"] for u in evidence]
 
+
+
+def test_later_search_hits_can_complete_an_already_selected_exception():
+    rules = [dict(eu("r1", 1, "1"), exceptions=["a"]), dict(eu("r2", 2, "1"), exceptions=["b", "c"])]
+    points = [eu("a", 3, "1", "a"), eu("b", 3, "1", "b"), eu("c", 4, "1", "a")]
+    evidence = with_linked_exceptions(rules, LocalRetriever(points).fetch, limit=1)
+    assert [u["id"] for u in evidence] == ["r1", "r2", "a", "b"]
+    assert evidence[1]["linked_exceptions"] == ["b"]
+
+
+def test_the_unit_cap_applies_across_fetches_and_overflow_is_still_shown():
+    from regrag.retrieval import MAX_UNITS_PER_EXCEPTION
+    size = MAX_UNITS_PER_EXCEPTION + 2
+    points = [eu(f"p{i}", 3, "1", str(i), text=f"Condition {i}") for i in range(size)]
+    ids = [p["id"] for p in points]
+    rules = [dict(eu("r1", 1, "1"), exceptions=ids[:7]), dict(eu("r2", 2, "1"), exceptions=ids[7:])]
+    fetch = LocalRetriever(points).fetch
+    evidence = with_linked_exceptions(rules, fetch, limit=2)
+    assert [u["id"] for u in evidence[2:]] == ids[:MAX_UNITS_PER_EXCEPTION]
+    coverage = exception_coverage([{"unit_id": u["id"]} for u in rules], evidence, fetch)
+    [missing] = coverage["missing"]
+    assert missing["unit_ids"] == ids and not missing["in_evidence"]
+    assert f"Condition {size - 1}" in missing["text"]

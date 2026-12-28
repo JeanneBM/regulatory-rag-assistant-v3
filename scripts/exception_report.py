@@ -11,6 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from regrag.carveouts import split_carve_out
 from regrag.exceptions import link_exceptions
 from regrag.sources import PDF_SOURCES, pdf_scope_links
 from regrag.storage import LocalCorpusStore
@@ -86,6 +87,29 @@ def main() -> int:
         listed = (by_id.get(uid) or {}).get("exceptions") or []
         if any(r not in listed for r in required):
             failures.append(f"{uid} should list exceptions {required}; lists {listed}")
+
+    # Exemptions quoted apart from their duties (regrag.carveouts). DORA 16(1) must stay
+    # separable; any other provision listed here should be read before relying on it.
+    separable = {(u["act"], provision(u)): parts for u in units
+                 if u["exception_to"] and u.get("article") is not None and (parts := split_carve_out(u["text"]))}
+    notice("exception links: separable exemptions", "\n".join(
+        f"{act} {name}: {parts['scope']} || {parts['duty']}"
+        for (act, name), parts in separable.items()) or "none")
+    # Derive the expected set independently of the import. A missing point
+    # cannot appear in a loop that iterates only over successfully parsed units.
+    scopes = set()
+    for point in "abcdefgh":
+        name = f"16(1)({point})"
+        group = by_provision["DORA", name]
+        parts = separable.get(("DORA", name))
+        if len(group) != 1 or not parts or parts["point"] != point:
+            failures.append(f"DORA {name} must be a single linked point with a separable exemption")
+            continue
+        scopes.add(parts["scope"])
+        if "DORA-art-6-par-1" not in group[0]["exception_to"]:
+            failures.append(f"DORA {name} must be linked to DORA 6(1)")
+    if len(scopes) > 1:
+        failures.append("DORA 16(1) points must share one exemption")
 
     lines = []
     for unit in units:

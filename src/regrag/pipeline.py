@@ -10,6 +10,7 @@ from regrag import guard, telemetry
 from regrag.config import Settings
 from regrag.exceptions import exception_coverage
 from regrag.generation import GenerationError, Generator, citation, optional_failure
+from regrag.passages import claim_passage
 from regrag.retrieval import MAX_LINKED_EXCEPTIONS, AzureSearchRetriever, LocalRetriever, with_linked_exceptions
 from regrag.sources import all_sources, source_url
 from regrag.verification import ModelVerifier, repair_targets, verify_claims
@@ -224,6 +225,8 @@ class Assistant:
                                   abstention_reason=(
                                       "The additional review found a possible missing exception or could not "
                                       "establish its scope. The draft answer has been withheld for review."))
+            for claim in result["claims"] + result["rejected_claims"] + result.get("withheld_claims", []):
+                claim["passage"] = claim_passage(claim["statement"], claim["quote"])
             timings["total_ms"] = sum(timings.values())
             root.set_attribute("regrag.status", result["status"])
             root.set_attribute("regrag.claims_accepted", len(result["claims"]))

@@ -75,13 +75,16 @@ def test_saturated_x07_replay_adds_exception_instead_of_spending_every_slot_on_r
     client = FakeOpenAI([completion(reply), completion(extra)])
     generated = Generator(client, "saved-output-stub").generate(case["question"], evidence)
     assert len(client.requests) == 2
-    assert len(generated["claims"]) == 5
+    # Four rules plus one exception draft, submitted as its exemption and its duty.
+    assert len(generated["claims"]) == 6
+    assert [c.get("source_extract") for c in generated["claims"][4:]] == ["carve_out", "carve_out_duty"]
     assert generated["claims"][-1]["unit_id"] == "DORA-art-16-par-1-pt-a"
     assert generated["claims"][-1]["quote"] == evidence[-2]["text"]
     assert [c["statement"] for c in generated["claims"][:4]] == [c["statement"] for c in case["claims"][:4]]
     assert generated["claims_dropped"] == 2
     assert generated["generation_stats"] == {
-        "statement_repairs": 0, "exception_completion_calls": 1, "claims_replaced_for_exceptions": 2}
+        "statement_repairs": 0, "exception_completion_calls": 1, "claims_replaced_for_exceptions": 2,
+        "carve_out_extracts": 1}
     assert generated["usage"]["total_tokens"] == 240
     request = client.requests[-1]
     allowed = request["response_format"]["json_schema"]["schema"]["properties"]["claims"]["items"]["properties"]

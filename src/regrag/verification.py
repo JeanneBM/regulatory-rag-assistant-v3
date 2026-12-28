@@ -28,6 +28,7 @@ reduces but does not eliminate unsupported claims. Manual review remains require
 import re
 from collections import Counter
 
+from regrag.carveouts import SCOPE
 from regrag.exceptions import provision_key
 from regrag.generation import BARE_MARKER_RE, MAX_STATEMENT_CHARS, structured_call
 from regrag.sources import ACTS, all_sources
@@ -637,6 +638,13 @@ def answer_level_groups(claims: list[dict], verdicts: list[dict | None], *,
         merged = {**claims[grouped[0]],
                   "statement": " ".join(claims[i]["statement"].strip() for i in grouped),
                   "merged_from": [claims[i]["statement"] for i in grouped]}
+        # A separate duty may precede the extracted scope in the model's
+        # output. Keep the scope provenance regardless of the claim order.
+        for i in exceptions:
+            if claims[i].get("source_extract") == SCOPE:
+                merged["source_extract"] = SCOPE
+                merged["drafted_as"] = claims[i].get("drafted_as")
+                break
         if rule_check(merged) is None:
             groups.append((grouped, merged))
     return groups
@@ -725,6 +733,8 @@ def repair_targets(rejected: list[dict], evidence: list[dict]) -> list[dict]:
     for claim in rejected:
         if claim.get("support") not in {"partial", "unsupported"} or "repair_attempt" in claim:
             continue
+        if claim.get("source_extract"):
+            continue  # already the source's own sentence; a rewrite could only move away from it
         unit = by_id.get(claim.get("unit_id"))
         if unit is None:
             continue
