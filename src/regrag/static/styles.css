@@ -77,6 +77,8 @@ blockquote.quote { margin: 0; padding: 0.6rem 0.9rem; background: #f4f2ec; borde
 .badge.linked { background: #fbefdc; color: var(--warn); }
 
 details { margin-top: 1.5rem; }
+details.full-text { margin-top: 0.5rem; }
+details.full-text blockquote { margin-top: 0.5rem; }
 summary { cursor: pointer; font: 600 0.9rem system-ui, sans-serif; color: var(--muted); }
 
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);

@@ -21,6 +21,15 @@ function link(url, text) {
   return a;
 }
 
+// `passage` shortens what is shown first. The complete source text always stays on the page.
+function sourceText(full, passage, label) {
+  if (passage === undefined || passage === null) return [el("blockquote", "quote", full)];
+  const more = el("details", "full-text");
+  more.append(el("summary", null, `${label} (${full.length} characters)`));
+  more.append(el("blockquote", "quote", full));
+  return passage ? [el("blockquote", "quote", passage), more] : [more];
+}
+
 function claimCard(claim, rejected) {
   const card = el("article", rejected ? "claim rejected" : "claim");
   card.append(el("p", "statement", claim.statement));
@@ -29,7 +38,8 @@ function claimCard(claim, rejected) {
   meta.append(el("span", `badge ${claim.support}`, claim.support));
   card.append(meta);
   if (claim.support_note) card.append(el("p", "note", claim.support_note));
-  card.append(el("blockquote", "quote", claim.quote));
+  card.append(...sourceText(claim.quote, claim.passage, claim.passage
+    ? "Show the full source text; other conditions may apply" : "Statement quoted from the source. Show the full text"));
   return card;
 }
 
@@ -70,7 +80,8 @@ function exceptionNotice(check) {
     card.append(meta);
     if (item.scope_stated) card.append(el("p", "note", "The answer states who is exempt and from which provisions. " +
       "The points below set separate duties for those entities; check the ones the answer does not cite."));
-    if (item.text) card.append(el("blockquote", "quote", item.text));
+    if (item.text) card.append(...sourceText(item.text, item.scope_stated && item.passage ? "" : item.passage,
+      `Show the full provision with its ${item.unit_ids.length} separate duties`));
     else card.append(el("p", "note", "Source text could not be loaded. Open the citation to review it."));
     box.append(card);
   }

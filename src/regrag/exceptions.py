@@ -344,6 +344,7 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
     """
     from regrag.carveouts import states_scope_only
     from regrag.generation import citation
+    from regrag.passages import provision_passage
     by_id = {unit["id"]: unit for unit in evidence}
     # An exemption quoted on its own does not state the duty in the point it cites.
     cited = {claim["unit_id"] for claim in claims if not states_scope_only(claim)}
@@ -389,6 +390,7 @@ def exception_coverage(claims: list[dict], evidence: list[dict], fetch=None,
             "uncited_unit_ids": uncited,
             "url": units[0].get("url"),
             "text": provision_text(units) if all(unit.get("text") for unit in units) else None,
+            "passage": provision_passage(units),  # display only; `text` stays complete
             "exception_to": list(dict.fromkeys(citation(lookup[rule]) for rule in entry["rules"] if rule in lookup)),
             "in_evidence": all(uid in by_id for uid in unit_ids),
             "claim_rejected": bool(rejected_units & set(unit_ids)),

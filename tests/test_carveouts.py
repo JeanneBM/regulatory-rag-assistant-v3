@@ -115,6 +115,8 @@ def test_exemption_and_duty_are_verified_together_and_shown_once():
     assert "put in place and maintain a sound and documented ICT risk management framework" in shown["statement"]
     assert shown["drafted_as"] == AZURE_DRAFT and not result["rejected_claims"]
     [missing] = result["exception_check"]["missing"]
+    assert shown["passage"] == "" and shown["quote"] == units()[1]["text"]  # not printed twice, still complete
+    assert missing["passage"] == SCOPE and missing["text"].count("Articles 5 to 15") == 1
     assert missing["scope_stated"] and [uid[-1] for uid in missing["uncited_unit_ids"]] == list("bcdefgh")
     [row] = _exception_rows(LOCATOR, result["evidence"], result)
     assert row["scope_stated"] and row["cited_units"] == 1 and not row["cited"]
@@ -135,6 +137,15 @@ def test_a_rejected_source_sentence_is_not_rewritten_or_displayed():
     [missing] = result["exception_check"]["missing"]
     assert missing["claim_rejected"] and not missing["scope_stated"] and len(missing["uncited_unit_ids"]) == 8
     assert repair_targets(result["rejected_claims"], result["evidence"]) == []
+
+
+def test_a_duty_paraphrased_without_shared_words_is_not_lost():
+    draft = ("Articles 5 to 15 do not apply to small investment firms and exempted payment institutions, "
+             "which must keep checking that every IT system is secure and works.")
+    claims, by_id = claims_for(draft, "b")
+    scope, duty = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    assert scope["statement"] == SCOPE and duty["source_extract"] == "carve_out_duty"
+    assert duty["statement"].endswith("shall continuously monitor the security and functioning of all ICT systems.")
 
 
 @pytest.mark.parametrize("draft", [

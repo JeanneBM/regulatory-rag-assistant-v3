@@ -39,9 +39,12 @@ _COMMON = frozenset("a an the of to by in on for with and or as at be is are its
 # summary that lost a whole category and a correct answer about one category both
 # contain 44% of the source's words.
 MIN_ENTITIES = 2
-# Share of a point's content words from which a draft counts as describing that duty.
-# Recorded drafts are far from it on both sides: 0.18 without the duty, 0.77 or more with it.
+# A draft describes the duty in the cited point if it shares half of its content words
+# (recorded drafts: 0.18 without the duty, 0.77 or more with it) or if it says that
+# something is still required. A duty paraphrased in other words must not disappear.
 DUTY_SHARE = 0.5
+_REQUIRES = re.compile(r"\b(?:must|shall(?!\s+not\s+apply)|required?|requires|ha(?:s|ve)\s+to|needs?\s+to|obliged"
+                       r"|instead|however|but|still|remain)\b", re.I)
 
 
 def split_carve_out(text: str) -> dict | None:
@@ -93,7 +96,8 @@ def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], ma
         done.add(provision_key(unit))
         # One drafted claim in two parts, so the claim limit is not exceeded in the answer.
         result.append({**claim, "statement": parts["scope"], "source_extract": SCOPE, "drafted_as": statement})
-        if len(parts["duty"]) <= max_chars and _share(parts["body"], statement) >= DUTY_SHARE:
+        if len(parts["duty"]) <= max_chars and (
+                _share(parts["body"], statement) >= DUTY_SHARE or _REQUIRES.search(statement)):
             result.append({**claim, "statement": parts["duty"], "source_extract": DUTY})
     return result
 

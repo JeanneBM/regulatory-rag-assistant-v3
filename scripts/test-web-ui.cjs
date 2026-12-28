@@ -94,6 +94,29 @@ context.testResult.exception_check = {status: 'complete', linked: 1, covered: ['
   covered_details: [{citation: 'DORA Article 16(1)', unit_ids: points, uncited_unit_ids: []}], missing: []};
 vm.runInContext('render(testResult)', context);
 assert.match(texts(ids.exceptions).join(' '), /8 of 8 points cited/);
+// A shortened passage is shown first and the complete source text stays available.
+const claim = context.testResult.claims[0];
+const card = () => { vm.runInContext('render(testResult)', context); return texts(ids.claims).join(' '); };
+claim.quote = 'Full page. An exception applies.';
+claim.passage = 'An exception applies.';
+assert.equal(card().split('An exception applies.').length - 1, 2);
+assert.match(card(), /Show the full source text; other conditions may apply \(32 characters\)/);
+claim.passage = '';
+assert.equal(card().split('An exception applies.').length - 1, 1);
+assert.match(card(), /Statement quoted from the source/);
+claim.passage = null;
+assert.doesNotMatch(card(), /Show the full/);
+delete claim.passage;  // answers saved before passages existed
+assert.match(card(), /Full page\. An exception applies\./);
+const provision = {citation: 'DORA Article 16(1)', unit_ids: points, uncited_unit_ids: points,
+  text: 'Exempt entities. Duty text.', passage: 'Exempt entities.', exception_to: []};
+context.testResult.exception_check = {status: 'incomplete', linked: 1, covered: [], missing: [provision]};
+vm.runInContext('render(testResult)', context);
+assert.equal(texts(ids.exceptions).join(' ').split('Exempt entities.').length - 1, 2);
+assert.match(texts(ids.exceptions).join(' '), /full provision with its 8 separate duties/);
+provision.scope_stated = true;
+vm.runInContext('render(testResult)', context);
+assert.equal(texts(ids.exceptions).join(' ').split('Exempt entities.').length - 1, 1);
 context.testResult.exception_check = null;
 vm.runInContext('render(testResult)', context);
 assert.equal(ids.exceptions.children.length, 0);
