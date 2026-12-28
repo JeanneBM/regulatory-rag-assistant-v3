@@ -32,3 +32,20 @@ def test_report_lists_links_and_fails_for_missing_required_pairs(tmp_path, monke
     assert "DORA 16(1)(a) -> 15(1), 15(a)" in out.replace("%0A", "\n")
     # Pairs required on the real corpus (54(6), 6(3), ...) are absent here.
     assert code == 1 and "::error title=exception links::AI_ACT 54(6)" in out
+
+
+def test_missing_dora_point_cannot_be_hidden_by_another_act(tmp_path, monkeypatch, capsys):
+    from test_carveouts import units
+
+    corpus = units()
+    last = corpus.pop()
+    corpus.extend([eu("AI_ACT-art-6-par-1", 6, "1"),
+                   {**last, "act": "AI_ACT", "id": "AI_ACT-art-16-par-1-pt-h"}])
+    store = LocalCorpusStore(tmp_path)
+    manifest = {"corpus_sha256": "f" * 64, "acts": {}}
+    store.save_corpus(manifest, corpus)
+    store.activate(manifest)
+    monkeypatch.setenv("REGRAG_LOCAL_DIR", str(tmp_path))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert load_script().main() == 1
+    assert "::error title=exception links::DORA 16(1)(h) must be a single linked point" in capsys.readouterr().out

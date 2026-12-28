@@ -237,3 +237,40 @@ def test_detect_reports_the_kind_and_the_sentence():
 def test_point_ranges(text, points):
     [item] = detect(text)
     assert item["group"]["targets"] == [{"paragraph": ["1"], "point": points}]
+
+
+@pytest.mark.parametrize("wording", [
+    "are not exempt", "shall not be exempted", "are never exempt", "are no longer exempt",
+    "cannot be exempted", "aren't exempt", "are not automatically exempt", "must not be exempt",
+])
+def test_negated_exemption_does_not_create_a_link(wording):
+    source = eu("exception", 6, "2", text=f"Providers {wording} from paragraph 1.")
+    rule = eu("rule", 6, "1")
+    link_exceptions([rule, source])
+    assert source["exception_to"] == [] and rule["exceptions"] == []
+
+
+def test_a_negative_clause_does_not_suppress_a_later_affirmative_exemption():
+    source = eu("exception", 6, "3", text="Providers are not exempt from paragraph 1 but are exempt from paragraph 2.")
+    link_exceptions([eu("first", 6, "1"), eu("second", 6, "2"), source])
+    assert source["exception_to"] == ["second"]
+
+
+@pytest.mark.parametrize("act", ["the Directive", "the Regulation", "the Decision"])
+def test_foreign_article_is_not_resolved_as_an_article_of_this_act(act):
+    source = eu("exception", 6, "1", text=f"Article 5 of {act} shall not apply.")
+    link_exceptions([eu("rule", 5, "1"), source])
+    assert source["exception_to"] == []
+
+
+@pytest.mark.parametrize("reference, expected", [
+    ("Articles 6(1) and 7(2)", ["6-1", "7-2"]),
+    ("Articles 6 and 7(2)", ["6-1", "6-2", "7-2"]),
+    ("Articles 6(1) and 7", ["6-1", "7-1", "7-2"]),
+    ("Article 6(1) and (2)", ["6-1", "6-2"]),
+])
+def test_compact_references_do_not_cross_multiply_paragraphs(reference, expected):
+    rules = [eu(f"{a}-{p}", a, p) for a in [6, 7] for p in ["1", "2"]]
+    source = eu("exception", 8, "1", text=f"{reference} shall not apply.")
+    link_exceptions([*rules, source])
+    assert source["exception_to"] == expected

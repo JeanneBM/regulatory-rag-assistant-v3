@@ -10,8 +10,16 @@
     "expected_exceptions": [
       {
         "act": "DORA",
-        "article": "16",
-        "paragraph": "1"
+        "unit_ids": [
+          "DORA-art-16-par-1-pt-a",
+          "DORA-art-16-par-1-pt-b",
+          "DORA-art-16-par-1-pt-c",
+          "DORA-art-16-par-1-pt-d",
+          "DORA-art-16-par-1-pt-e",
+          "DORA-art-16-par-1-pt-f",
+          "DORA-art-16-par-1-pt-g",
+          "DORA-art-16-par-1-pt-h"
+        ]
       }
     ],
     "review_focus": "Article 6 framework; Article 16(1) disapplies Articles 5 to 15 for listed small entities."

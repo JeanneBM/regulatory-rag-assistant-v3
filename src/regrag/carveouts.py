@@ -31,17 +31,22 @@ _DUTY_LEAD = re.compile(r"^(?P<lead>(?:Without prejudice to the first subparagra
                         r"the first subparagraph shall):$", re.I)
 _POINT = re.compile(r"^\((?P<point>[a-z]{1,3})\)\s+(?P<body>.+?)[;.]?$")
 _ENGLISH_QUESTION = re.compile(r"^(?:what|which|how|when|who|must|do|does|is|are|can|under|to)\b", re.I)
-_EXEMPTS = re.compile(r"\bnot\s+(?:apply|applicable|(?:be\s+)?subject\s+to)\b|\bexempt(?:s|ed)?\b.*\bfrom\b", re.I)
 _COMMON = frozenset("a an the of to by in on for with and or as at be is are its their that which this these those "
                     "such any from into under shall must not apply regulation article articles provision".split())
 # DORA 16(1) enumerates five categories. Names may share a noun. A country,
 # condition or bare Directive reference does not identify another category.
 _ENTITY = re.compile(
-    r"\b(?:(?P<investment>investment firms?)"
-    r"|(?P<payment>payment (?:institutions?|(?=and electronic money institutions?\b)))"
-    r"|(?P<directive>(?:institutions? exempted|exempted institutions?) (?:pursuant to|under) Directive 2013/36/EU)"
-    r"|(?P<electronic>electronic money institutions?)"
-    r"|(?P<retirement>institutions? for occupational retirement provision))\b", re.I)
+    r"\b(?:certain )?(?:"
+    r"(?P<investment>(?:small (?:and non-interconnected )?)?investment firms?)"
+    r"|(?P<payment>(?:exempt(?:ed)? )?payment(?: institutions?(?: exempted (?:pursuant to|under) "
+    r"Directive (?:\(EU\) )?2015/2366)?|(?= and electronic money institutions?\b)))"
+    r"|(?P<directive>(?:institutions? exempted|exempted institutions?) (?:pursuant to|under) Directive 2013/36/EU"
+    r"(?: (?:where Member States opted out|in respect of which Member States have decided not to apply "
+    r"the option referred to in Article 2\(4\)(?: of this Regulation)?))?)"
+    r"|(?P<electronic>(?:exempt(?:ed)? )?electronic money institutions?"
+    r"(?: exempted (?:pursuant to|under) Directive 2009/110/EC)?)"
+    r"|(?P<retirement>(?:small )?institutions? for occupational retirement provision))\b", re.I)
+_LIST_SEPARATOR = re.compile(r"(?:[,;] (?:and )?| and )", re.I)
 MIN_ENTITIES = 2
 # Only a separate, affirmative duty of the same entities can be expanded.
 # Do not split at the exemption's own "shall not apply".
@@ -49,10 +54,14 @@ _DUTY_START = re.compile(
     r"[,;.]\s+(?:however,\s+)?(?:(?:but|which|they|these entities)\s+)?(?:instead\s+)?"
     r"(?:must|shall(?!\s+not apply\b))\s+(?:(?:still|instead)\s+)?", re.I)
 DUTY_SHARE = 0.5
-# Extra wording used to describe the exemption itself. Keep framework terms
-# confined to the subject of "do not apply" so they cannot mask a later duty.
-_SCOPE_WORDS = frozenset("dora certain do does applicable subject exempt exempts where opted out".split())
-_FRAMEWORK_SUBJECT = re.compile(r"^(?:the )?simplified ICT risk management framework obligations (?=do not apply\b)", re.I)
+# Parse the whole predicate. "not" belongs to "not subject to" or "do not
+# apply to", but it reverses "exempt from". A bag of words cannot decide this.
+_RULES = r"Articles 5 to 15(?: of (?:this Regulation|DORA))?"
+_RULE_FIRST = re.compile(
+    rf"(?:{_RULES}(?:, including the above requirements,)? (?:shall|do)"
+    r"|(?:the )?simplified ICT risk management framework obligations do) not apply to (?P<entities>.+)", re.I)
+_ENTITIES_FIRST = re.compile(
+    rf"(?P<entities>.+) (?:are|shall be) (?:not subject to|exempt(?:ed)? from) {_RULES}", re.I)
 
 
 def split_carve_out(text: str) -> dict | None:
@@ -77,13 +86,26 @@ def _share(source: str, statement: str) -> float:
     return len(words & _words(statement)) / len(words) if words else 0.0
 
 
-def _scope_only(scope: str, statement: str) -> bool:
-    """Unexplained words may describe a duty even if it shares no words with the point."""
-    remainder = _FRAMEWORK_SUBJECT.sub("", normalize(statement))
-    remainder = re.sub(r", including the above requirements,(?= shall not apply\b)", "", remainder, flags=re.I)
-    if re.search(r"\b(?:must|shall(?! not apply\b))\b", remainder, re.I):
+def _clear_scope(scope: str, summary: str) -> bool:
+    """Require a single exemption with a fully recognised list of entities.
+
+    Any unconsumed words could change the subject, scope or polarity. A Member
+    State condition is only allowed on the category it qualifies.
+    """
+    summary = summary.removesuffix(".")
+    match = _RULE_FIRST.fullmatch(summary) or _ENTITIES_FIRST.fullmatch(summary)
+    if not match:
         return False
-    return _words(remainder) <= _words(scope) | _SCOPE_WORDS
+    entities = match["entities"]
+    pos = 0
+    while entry := _ENTITY.match(entities, pos):
+        if entry.end() == len(entities):
+            return entities_named(scope, entities) >= MIN_ENTITIES
+        separator = _LIST_SEPARATOR.match(entities, entry.end())
+        if not separator:
+            break
+        pos = separator.end()
+    return False
 
 
 def entities_named(scope: str, statement: str) -> int:
@@ -124,7 +146,8 @@ def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], ma
     for claim in claims:
         unit = by_id.get(claim["unit_id"]) or {}
         parts = (split_carve_out(claim["quote"])
-                 if unit.get("modifies") and claim.get("source_type") == "eu_regulation" else None)
+                 if unit.get("modifies") and claim.get("source_type") == "eu_regulation"
+                 and provision_key(unit) == ("DORA", "16", "1") else None)
         statement = claim["statement"]
         if parts is None or provision_key(unit) in done or len(parts["scope"]) > max_chars:
             result.append(claim)
@@ -132,8 +155,7 @@ def separate_scope(question: str, claims: list[dict], by_id: dict[str, dict], ma
         draft = normalize(statement)
         modal = _DUTY_START.search(draft)
         summary = draft[:modal.start()] if modal else draft
-        if (not _EXEMPTS.search(summary) or entities_named(parts["scope"], summary) < MIN_ENTITIES
-                or not _scope_only(parts["scope"], summary)
+        if (not _clear_scope(parts["scope"], summary)
                 or (modal and (len(parts["duty"]) > max_chars
                                or not _matches_duty(parts["body"], draft[modal.end():])))):
             # Neither discard a possible paraphrase nor substitute the wrong point.

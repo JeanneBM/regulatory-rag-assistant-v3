@@ -23,9 +23,10 @@ GAP = " […] "
 
 _BREAK = re.compile(r"(?<=[.;])\s+(?=[A-Z(‘“])|\n\s*(?=(?:Measure|Commitment|LEGAL TEXT|Recitals)\b)")
 _EXCEPTION = re.compile(
-    r"\b(?:except\w*|exempt\w*|unless|(?:does|do|shall|will)\s+not\s+(?:apply|be\s+(?:covered|required))|derogat\w*"
-    r"|exclud\w*|exclusion|other\s+than|notwithstanding|without\s+prejudice|save\s+(?:for|where)"
-    r"|not\s+(?:required|applicable|subject\s+to)|only\s+(?:if|where|when))\b", re.I)
+    r"\b(?:except\w*|exempt\w*|unless|derogat\w*|exclud\w*|exclusion|other\s+than|notwithstanding"
+    r"|without\s+prejudice|save\s+(?:for|where)|only\s+(?:if|where|when)"
+    r"|not\s+(?:apply|have\s+to|(?:be\s+)?(?:covered|required|applicable|obliged|subject\s+to))"
+    r"|(?:must|shall|need|may)\s+not|no\s+longer|no\s+obligation)\b", re.I)
 _STOP = frozenset("a an the of to by in on for with and or as at be is are was were will shall must may its their that "
                   "which this these those such any from into under it they not no".split())
 

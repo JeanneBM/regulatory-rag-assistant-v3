@@ -15,7 +15,7 @@ from regrag.exceptions import link_exceptions
 from regrag.generation import MAX_STATEMENT_CHARS, Generator
 from regrag.parser import citation_label
 from regrag.pipeline import Assistant
-from regrag.verification import ModelVerifier, repair_targets, rule_check
+from regrag.verification import ModelVerifier, repair_targets, rule_check, verify_claims
 from test_claim_repair import verdicts
 from test_exception_answers import FixedRetriever
 from test_exceptions import eu
@@ -119,7 +119,7 @@ def test_exemption_and_duty_are_verified_together_and_shown_once():
     assert missing["passage"] == SCOPE and missing["text"].count("Articles 5 to 15") == 1
     assert missing["scope_stated"] and [uid[-1] for uid in missing["uncited_unit_ids"]] == list("bcdefgh")
     [row] = _exception_rows(LOCATOR, result["evidence"], result)
-    assert row["scope_stated"] and row["cited_units"] == 1 and not row["cited"]
+    assert row["scope_stated"] and row["cited_units"] == row["points_cited"] == 1 and not row["cited"]
 
 
 def test_exemption_survives_when_only_the_joint_statement_is_rejected():
@@ -128,6 +128,8 @@ def test_exemption_survives_when_only_the_joint_statement_is_rejected():
     [missing] = result["exception_check"]["missing"]
     # The exemption alone is not presented as if duty (a) had been stated.
     assert missing["scope_stated"] and len(missing["uncited_unit_ids"]) == 8
+    [row] = _exception_rows(LOCATOR, result["evidence"], result)
+    assert row["scope_stated"] and row["cited_units"] == 1 and row["points_cited"] == 0
 
 
 def test_a_rejected_source_sentence_is_not_rewritten_or_displayed():
@@ -248,3 +250,78 @@ def test_repeated_exemptions_are_replaced_once():
     claims, by_id = claims_for(AZURE_DRAFT)
     result = separate_scope(QUESTION, claims + claims, by_id, MAX_STATEMENT_CHARS)
     assert [c.get("source_extract") for c in result] == ["carve_out", "carve_out_duty", None]
+
+
+@pytest.mark.parametrize("predicate", [
+    "are not exempt from", "are not exempted from", "are never exempt from",
+    "shall not be exempt from", "are no longer exempt from", "are not excluded from",
+    "are not subject to an exemption from", "may be exempt from",
+    "are exempt from Article 5 but subject to", "are exempt from Article 5 and not from",
+])
+def test_negative_or_qualified_exemption_is_not_rewritten(predicate):
+    draft = f"Small investment firms and exempted payment institutions {predicate} Articles 5 to 15."
+    claims, by_id = claims_for(draft)
+    assert separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS) == claims
+
+
+@pytest.mark.parametrize("predicate", ["are exempt from", "are exempted from", "are not subject to"])
+def test_predicate_controls_whether_the_source_can_replace_a_summary(predicate):
+    draft = f"Small investment firms and exempted payment institutions {predicate} Articles 5 to 15."
+    claims, by_id = claims_for(draft)
+    [candidate] = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    assert candidate["statement"] == SCOPE and candidate["drafted_as"] == draft
+
+
+def test_opposite_statements_do_not_collapse_to_the_same_verifier_input():
+    inputs = []
+    for predicate in ("are exempt from", "are not exempt from"):
+        draft = f"Small investment firms and exempted payment institutions {predicate} Articles 5 to 15."
+        _, calls = ask(draft, verdicts("supported", "supported"))
+        inputs.append(json.loads(calls[1]["messages"][-1]["content"])["items"][1]["statement"])
+    assert inputs == [SCOPE, draft]  # the second, negated draft reaches the verifier unchanged
+
+
+@pytest.mark.parametrize("draft", [
+    "Articles 5 to 15 do not apply to small investment firms and not to exempted payment institutions.",
+    "Articles 5 to 15 do not apply to small investment firms. Payment institutions are subject to Articles 5 to 15.",
+    "Articles 5 to 15 do not apply to investment firms and payment institutions where Member States opted in.",
+    "Articles 5 to 15 do not apply to small investment firms and institutions exempted under Directive 2013/36/EU "
+    "where Member States have decided to apply the option referred to in Article 2(4).",
+    "Articles 5 to 15 do not apply to small investment firms and payment institutions?",
+    "Articles 5 to 15 do not apply to small investment firms and payment institutions, which must not apply Article 5.",
+    "Articles 5 to 15 do not apply to small investment firms and payment institutions, which must apply Article 5.",
+    "Articles 5 to 15 do not apply to small investment firms and payment institutions from Article 2(4).",
+    "Articles 5 to 15 of Directive 2013/36/EU do not apply to small investment firms and payment institutions.",
+    "Articles 5 to 15 shall not apply to payment institutions and small investment firms except in Member States.",
+    "Articles 5 to 15 do not apply to payment institutions and small investment firms or to other entities.",
+    "Articles 5 to 15 do not apply to payment institutions and small investment firms, which are not exempt from Article 6.",
+    "Articles 5 to 15 do not apply to small investment firms and payment institutions in respect of Article 2(4).",
+    "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions, and Article 5 applies.",
+    "Articles 5 to 15 do not apply to small investment firms and exempted payment institutions in any Member State.",
+    "Article 5 does not apply to small investment firms and payment institutions.",
+    "Articles 15 to 5 do not apply to small investment firms and payment institutions.",
+])
+def test_ambiguous_scope_or_different_reference_stays_intact(draft):
+    claims, by_id = claims_for(draft)
+    assert separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS) == claims
+
+
+def test_unrelated_provision_with_the_same_layout_is_not_rewritten():
+    claims, by_id = claims_for(AZURE_DRAFT)
+    for field, value in (("act", "AI_ACT"), ("article", "17"), ("paragraph", "2")):
+        unit = {**by_id[claims[0]["unit_id"]], field: value}
+        assert separate_scope(QUESTION, claims, {unit["id"]: unit}, MAX_STATEMENT_CHARS) == claims
+
+
+@pytest.mark.parametrize("scope_first", [True, False])
+def test_merged_scope_metadata_does_not_depend_on_draft_order(scope_first):
+    draft = "Small investment firms and exempted payment institutions are exempt from Articles 5 to 15."
+    scope, by_id = claims_for(draft, "b")
+    duty, _ = claims_for("The entities must continuously monitor the security and functioning of all ICT systems.", "b")
+    claims = scope + duty if scope_first else duty + scope
+    candidates = separate_scope(QUESTION, claims, by_id, MAX_STATEMENT_CHARS)
+    [merged], rejected, _ = verify_claims(candidates, None)
+    assert not rejected and merged["source_extract"] == "carve_out"
+    assert merged["drafted_as"] == draft and SCOPE in merged["merged_from"]
+    [row] = _exception_rows(LOCATOR, units(), {"claims": [merged], "status": "answered"})
+    assert row["scope_stated"] and row["points_cited"] == 1

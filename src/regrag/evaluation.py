@@ -91,12 +91,13 @@ def _exception_matches(item: dict, locator: dict) -> bool:
 
 
 def _exception_rows(case: dict, evidence: list[dict], result: dict | None) -> list[dict]:
+    from regrag.carveouts import states_scope_only
+
     rows = []
     for locator in _expected_exceptions(case):
         retrieved = {item["id"] for item in evidence if _exception_matches(item, locator)}
         required = set(locator.get("unit_ids") or retrieved)
-        row = {"exception": _exception_label(locator),
-               "retrieved": bool(required) and required <= retrieved}
+        row = {"exception": _exception_label(locator)}
         if result is not None:
             missing = (result.get("exception_check") or {}).get("missing", [])
             # Include units fetched only for warnings, beyond the generation limit.
@@ -116,7 +117,11 @@ def _exception_rows(case: dict, evidence: list[dict], result: dict | None) -> li
             if any(c["unit_id"] in required and c.get("source_extract") == "carve_out"
                    for c in result.get("claims", [])):
                 row["scope_stated"] = True
+                points = {c["unit_id"] for c in result["claims"] if not states_scope_only(c)}
+                row["points_cited"] = len(required & points)
             row["answered"] = result.get("status") == "answered"
+        # Include units discovered by the panel in the denominator only.
+        row["retrieved"] = bool(required) and required <= retrieved
         rows.append(row)
     return rows
 
@@ -314,6 +319,8 @@ def _exception_description(row: dict) -> str:
         details.append("cited")
     if row.get("scope_stated"):
         details.append("exemption stated in full")
+        if "points_cited" in row:
+            details.append(f"{row['points_cited']}/{row['required_units']} duty points cited")
     if row.get("shown_as_missing"):
         details.append("source shown in panel")
     return f"{row['exception']}: " + ", ".join(details)

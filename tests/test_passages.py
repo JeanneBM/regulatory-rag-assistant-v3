@@ -53,3 +53,13 @@ def test_conditions_of_an_exception_are_never_folded_away():
     lead = "3. By derogation from paragraph 2, a system shall not be high-risk where:"
     points = [eu(f"AI_ACT-art-6-par-3-pt-{p}", 6, "3", p, f"{lead}\n({p}) condition {p};") for p in "abcd"]
     assert provision_passage(points) is None
+
+
+def test_shortening_retains_negative_and_qualified_clauses():
+    statement = "Providers shall keep records."
+    for qualifier in ("shall not be subject to", "shall not be applicable to", "need not follow",
+                      "do not have to meet", "are not obliged to meet", "must not implement"):
+        restriction = f"Small providers {qualifier} this requirement."
+        full = statement + " Other unrelated information." * 35 + " " + restriction
+        passage = claim_passage(statement, full)
+        assert passage and statement in passage and restriction in passage

@@ -39,13 +39,18 @@ in Article 53(2) AI Act", so every page of it is linked to AI Act Article 53(2).
 import re
 from collections import defaultdict
 
-LINKER_VERSION = "2"
+LINKER_VERSION = "3"
 LINK_FIELDS = ("exceptions", "exception_to")
 
 DEROGATION_RE = re.compile(r"\bby\s+(?:way\s+of\s+)?derogation\s+from\b", re.IGNORECASE)
 NOT_APPLY_RE = re.compile(
     r"\b(?:shall|does|do)\s+not\s+apply\b|\bshall\s+not\s+be\s+applicable\b", re.IGNORECASE)
 EXEMPT_RE = re.compile(r"\bexempt(?:ed)?\s+from\b", re.IGNORECASE)
+# Match only a negation attached to this predicate. An earlier clause can
+# deny one exemption and still grant a different one in the same sentence.
+_NEGATED_EXEMPT = re.compile(
+    r"(?:\b(?:not|never|cannot|no longer|no)|n['’]t)\s+(?:(?:be|been|automatically|generally|expressly)\s+)*$",
+    re.IGNORECASE)
 NOTWITHSTANDING_RE = re.compile(r"\bnotwithstanding\b", re.IGNORECASE)
 SENTENCE_END_RE = re.compile(r"(?<=[.;:])\s+|\n")
 
@@ -84,7 +89,8 @@ def _groups(text: str) -> list[dict]:
     def close(next_token):
         if run and any(kind in KEYWORDS for kind, *_ in run):
             # "Article 10 of Regulation (EU) No 1025/2012" points into another act.
-            foreign = run[-1][0] == "of" and next_token is not None and next_token[0] == "other_act"
+            tail = run[:-1] if run[-1][0] == "filler" else run
+            foreign = tail[-1][0] == "of" and next_token is not None and next_token[0] == "other_act"
             groups.append({"tokens": list(run), "start": run[0][2], "end": run[-1][3], "foreign": foreign})
         run.clear()
 
@@ -142,7 +148,7 @@ def _interpret(tokens: list[tuple]) -> list[dict]:
             targets.append({"same_paragraph": True})
         current = {}
 
-    for kind, value, *_ in tokens:
+    for i, (kind, value, *_) in enumerate(tokens):
         if kind == "this":
             if value.lower().endswith("article"):
                 current["this_article"] = True
@@ -156,6 +162,12 @@ def _interpret(tokens: list[tuple]) -> list[dict]:
             current[kind] = []
             mode, ranged = kind, False
         elif kind == "num" and mode in {"article", "paragraph"}:
+            # "Articles 6(1) and 7(2)" gives two pairs. Carrying the lists
+            # forward together would also link 6(2) and 7(1).
+            qualified = i + 1 < len(tokens) and tokens[i + 1][0] == "paren"
+            if mode == "article" and current[mode] and not ranged and (current.get("paragraph") or qualified):
+                finish()
+                current[mode] = []
             _add(current[mode], value.lower(), ranged)
             ranged = False
         elif kind == "paren":
@@ -190,6 +202,8 @@ def detect(text: str) -> list[dict]:
                 found.append({"kind": "derogation", "group": after[0], "sentence": sentence})
         for kind, pattern in (("exemption", EXEMPT_RE), ("override", NOTWITHSTANDING_RE)):
             for match in pattern.finditer(sentence):
+                if kind == "exemption" and _NEGATED_EXEMPT.search(sentence[:match.start()]):
+                    continue
                 after = [g for g in groups if match.end() <= g["start"] <= match.end() + OBJECT_WINDOW]
                 if after:
                     found.append({"kind": kind, "group": after[0], "sentence": sentence})
