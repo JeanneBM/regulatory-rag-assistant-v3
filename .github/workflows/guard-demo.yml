@@ -1,0 +1,39 @@
+name: Synthetic citation regression
+on:
+  pull_request:
+    paths: ['.github/workflows/guard-demo.yml']
+permissions:
+  contents: read
+jobs:
+  guard:
+    if: github.head_ref == 'demo/ai-regression-guard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate three synthetic questions with three repeats each
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          def report(name, scores):
+              cases = [
+                  {"id": f"X{q:02}-r{r}", "status": "PASS",
+                   "metrics": {"exception_cited": score}}
+                  for q, score in enumerate(scores, 1) for r in range(1, 4)
+              ]
+              Path(name).write_text(json.dumps({"suite": "synthetic-exceptions", "cases": cases}))
+
+          report("baseline.json", [1, 0, 0])
+          report("candidate.json", [0, 1, 1])
+          Path("policy.json").write_text(json.dumps({
+              "exception_cited": {"direction": "higher", "tolerance": 0.5, "minRepeats": 3}
+          }))
+          PY
+      - name: Block X01 citation loss despite higher overall coverage
+        uses: JeanneBM/ai-regression-guard@d9ffde3224c093fff36c0e57c06cf98e51ce899c
+        with:
+          baseline: baseline.json
+          current: candidate.json
+          policy: policy.json
+          fail-on-regression: 'true'
