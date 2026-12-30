@@ -95,7 +95,12 @@ scope page was retrieved and the exception was still left out.
    `exception_check.missing`, with `uncited_unit_ids`. The web UI reports how many
    points were cited and flags zero citations or unavailable source text. Fully cited
    provisions retain their labels in `covered` and unit IDs in `covered_details`.
-   Reviewers still need to check relevance and semantic completeness.
+   For answers with incomplete coverage, **Review before relying on this answer**
+   appears above the claims. Select a provision to jump to its source card below.
+   For example, if the answer states the DORA Article 16(1) exemption but cites
+   none of its eight duties, the summary asks you to check the separate duties.
+   A citation gap alone does not trigger withholding. The optional audit can
+   still withhold an answer. Reviewers assess relevance and semantic completeness.
 5. **Measure it.** Cases can list `expected_exceptions`. Reports count expected exceptions
    retrieved, cited at least once, cited in full, and cited or shown to the reader. They list the
    search results and the linked exceptions that were added, so a miss can be traced to
