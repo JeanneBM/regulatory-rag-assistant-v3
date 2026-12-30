@@ -1,4 +1,4 @@
-"""Command line: regrag ingest | ask | serve | eval | gate | guard-scan | stats | acceptance."""
+"""Command line: regrag ingest | ask | serve | eval | gate | guard-scan | stats | acceptance | retest."""
 import argparse
 import json
 import os
@@ -121,6 +121,17 @@ def main(argv: list[str] | None = None) -> int:
     acceptance.add_argument("--wait-ingest", type=int, default=0, metavar="SECONDS",
                             help="With --azure-live, wait for the latest Azure import before testing")
     acceptance.add_argument("--output", type=Path, default=None)
+    retest = commands.add_parser(
+        "retest", help="Four-question retest on the current corpus. Free check by default; --execute is paid")
+    retest.add_argument("--execute", action="store_true", help="PAID: send the questions to the configured model")
+    retest.add_argument("--cases", type=Path, default=EVAL_DIR / "ai-act-2026-retest.json")
+    retest.add_argument("--repeats", type=int, default=3)
+    retest.add_argument("--max-pln", type=float, default=2.0, help="Stop before the estimated spend exceeds this")
+    retest.add_argument("--input-usd", type=float, default=.44, help="USD per million input tokens; verify the price")
+    retest.add_argument("--output-usd", type=float, default=1.76, help="USD per million output tokens; verify the price")
+    retest.add_argument("--usd-pln", type=float, default=4.0, help="Conservative USD/PLN rate")
+    retest.add_argument("--tax", type=float, default=1.23, help="Tax multiplier")
+    retest.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     try:
@@ -170,6 +181,9 @@ def main(argv: list[str] | None = None) -> int:
             return acceptance_run.main(settings, args.output, web_url,
                                        log=lambda m: print(m, file=sys.stderr, flush=True),
                                        azure_live=args.azure_live, wait_ingest=args.wait_ingest)
+        elif args.command == "retest":
+            from regrag import retest as retest_run
+            return retest_run.main(settings, args, log=lambda m: print(m, flush=True))
         elif args.command == "stats":
             from regrag.parser import corpus_stats
             from regrag.storage import LocalCorpusStore

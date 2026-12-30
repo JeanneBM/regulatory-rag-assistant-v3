@@ -60,5 +60,6 @@ all eight Annex III entries. The floors were left unchanged. These are known dev
 ## Open
 
 - No answers have been generated from the new text. Earlier model results do not carry over.
+  The [prepared retest](../docs/ai-act-2026-retest.md) covers A01, A02, X03 and X07.
 - The reference texts in `eval/optimality/cases.json` still quote the original act.
 - Which provisions apply on a given date remains outside the assistant's scope.

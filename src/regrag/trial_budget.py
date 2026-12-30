@@ -45,6 +45,12 @@ class TrialBudget:
         self.save()
         raise BudgetStop(reason)
 
+    def reservation(self, kwargs):
+        # A byte count deliberately overestimates text tokenization. Include the
+        # schema and other request parameters, plus 16K tokens of framing headroom.
+        prompt_bound = len(json.dumps(kwargs, ensure_ascii=False).encode("utf-8")) + 16_384
+        return self.cost(prompt_bound, kwargs["max_tokens"])
+
     def reserve(self, kind, kwargs):
         if self.stopped:
             raise BudgetStop(self.stopped)
@@ -60,10 +66,7 @@ class TrialBudget:
             not isinstance(m, dict) or not isinstance(m.get("content"), str) for m in messages
         ):
             self.stop("Only text chat requests are covered by this budget")
-        # A byte count deliberately overestimates text tokenization. Include the
-        # schema and other request parameters, plus 16K tokens of framing headroom.
-        prompt_bound = len(json.dumps(kwargs, ensure_ascii=False).encode("utf-8")) + 16_384
-        reservation = self.cost(prompt_bound, maximum)
+        reservation = self.reservation(kwargs)
         if self.spent + reservation > self.limit:
             self.stop("The next request reservation would exceed the trial budget")
         self.pending = reservation

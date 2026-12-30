@@ -45,6 +45,7 @@ Compare [an exception in the answer](SAMPLE_ANSWERS.md#x01) with
 which includes the amendments of Regulation (EU) 2026/1744, together with Annex III.
 **Every model result in this section used the original 2024 text.** Only
 [retrieval and import checks](evidence/ai-act-consolidation-2026-12-30.md) have run on the new edition.
+The [four-question retest](docs/ai-act-2026-retest.md) is prepared and has not been run.
 
 **Open questions.** The deployed Azure test predates the latest changes.
 Independent human review of the 24 comparison questions, their grading
