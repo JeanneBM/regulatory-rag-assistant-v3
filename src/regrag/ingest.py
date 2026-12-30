@@ -36,7 +36,7 @@ def build_corpus(acts: list[Act] | None = None, fetch=fetch_act, now: datetime |
         units.extend(parsed)
         documents.append(document)
         summary[act.key] = {
-            "celex": act.celex, "title": act.title, "articles": act.articles,
+            "celex": act.celex, "version": act.version, "title": act.title, "articles": act.articles,
             "units": len(parsed), "eurlex_url": act.eurlex_url,
             "fetched_from": document.fetched_from, "source_sha256": document.sha256,
         }
@@ -66,7 +66,7 @@ def build_corpus(acts: list[Act] | None = None, fetch=fetch_act, now: datetime |
         "fetched_at": now.isoformat(),
         "units": len(units),
         "acts": summary,
-        "note": "Original EU acts, voluntary NIST frameworks and the voluntary GPAI Code of Practice.",
+        "note": "Pinned EU editions, voluntary NIST frameworks and the voluntary GPAI Code of Practice.",
     }
     return manifest, units, documents
 
@@ -90,6 +90,8 @@ def ensure_local_corpus(store, fetch=fetch_act, log=print) -> tuple[dict, list[d
     when the corpus predates the current exception linker."""
     current = store.active()
     if (current and set(all_sources()) <= set(current[0]["acts"])
+            and current[0].get("parser_version") == PARSER_VERSION
+            and all(current[0]["acts"][key].get("celex") == act.celex for key, act in ACTS.items())
             and current[0].get("linker_version") == LINKER_VERSION):
         manifest, units = current
         return manifest, [u for u in units if u["act"] in all_sources()]

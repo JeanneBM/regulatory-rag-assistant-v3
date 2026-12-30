@@ -190,7 +190,8 @@ def parsed_article(number, body):
 
     body = body.replace("<p>", "<p class='oj-normal'>")
     html = act_document(number, {number: article_html(number, body)}, chapters=False)
-    return parse_act(html, ACTS["AI_ACT"])
+    from dataclasses import replace
+    return parse_act(html, replace(ACTS["AI_ACT"], celex="32024R1689", articles=113))
 
 
 @pytest.mark.parametrize("question", [

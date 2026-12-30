@@ -20,27 +20,7 @@ def notice(message: str) -> None:
     print(f"::notice title=corpus::{message}".replace("\n", "%0A"))
 
 
-def inspect_edition():
-    from dataclasses import replace
-
-    from bs4 import BeautifulSoup
-
-    from regrag.cellar import fetch_act
-
-    act = replace(ACTS["AI_ACT"], celex="02024R1689-20260727")
-    doc = fetch_act(act)
-    soup = BeautifulSoup(doc.html, "html.parser")
-    print("Edition", act.celex, doc.sha256, soup.title)
-    for heading in ("Article 4", "Article 5", "Article 6", "ANNEX III"):
-        for tag in soup.find_all(string=lambda s: s and s.strip() == heading)[:3]:
-            print("Layout", heading, str(tag.parent.parent)[:170], str(tag.parent)[:130])
-            print(str(tag.parent.find_next_sibling())[:240])
-            print("Sample", str(tag.parent.parent)[:2300] if tag.parent.parent.get("id") else
-                  str(tag.parent.find_next_sibling().find_next_sibling())[:1200])
-
-
 def main() -> int:
-    inspect_edition()
     active = LocalCorpusStore(Path(os.getenv("REGRAG_LOCAL_DIR") or ".local")).active()
     if not active:
         print("No local corpus; run `python -m regrag ingest` first", file=sys.stderr)

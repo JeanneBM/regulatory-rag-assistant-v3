@@ -26,7 +26,7 @@ class SourceDocument:
 
 
 def fetch_act(act: Act, get: Callable[..., requests.Response] | None = None) -> SourceDocument:
-    """Fetch the English XHTML manifestation of an original act.
+    """Fetch the English XHTML manifestation of a pinned EU edition.
 
     Content negotiation on the CELEX resource answers 303 with the manifestation.
     Cellar redirects to plain HTTP, so every hop is upgraded to HTTPS and must stay
