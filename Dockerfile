@@ -1,5 +1,5 @@
 # Web app and ingest job share this image (the job overrides the command).
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -12,7 +12,7 @@ WORKDIR /app
 
 # Hash-pinned runtime dependencies only; no build tools or test packages.
 COPY requirements.lock .
-RUN pip install --require-hashes --no-deps -r requirements.lock
+RUN pip install --require-hashes --only-binary=:all: --no-deps -r requirements.lock
 
 COPY src ./src
 COPY eval ./eval
