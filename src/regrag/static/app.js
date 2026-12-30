@@ -52,6 +52,35 @@ function citationCount(item) {
   return `${cited} of ${ids.length} ${unit}${ids.length === 1 ? "" : "s"} cited`;
 }
 
+function needsAttention(item) {
+  return !item.text || !item.uncited_unit_ids ||
+    (item.uncited_unit_ids.length === item.unit_ids.length && !item.scope_stated);
+}
+
+function reviewSummary(check) {
+  const box = el("section", check.missing.some(needsAttention) ? "exceptions" : "exceptions coverage");
+  box.append(el("h3", null, "Review before relying on this answer"));
+  box.append(el("p", "note", "Check whether these linked provisions apply to your question."));
+  const list = el("ul");
+  for (const [index, item] of check.missing.entries()) {
+    const row = el("li");
+    const jump = el("a", "source", item.citation);
+    jump.href = `#linked-provision-${index}`;
+    const count = citationCount(item);
+    const labels = [];
+    if (!item.text) labels.push("Source text unavailable");
+    if (!count) labels.push("Check citation coverage");
+    else if (item.uncited_unit_ids.length === item.unit_ids.length) {
+      labels.push(item.scope_stated ? "Exemption stated, check separate duties" : "Uncited exception");
+    } else labels.push("Partial citation coverage");
+    if (count) labels.push(count);
+    row.append(jump, " — " + labels.join(" · "));
+    list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
 function exceptionNotice(check) {
   if (!check || check.status === "none") return [];
   // Older saved answers only have the list of covered labels.
@@ -62,14 +91,15 @@ function exceptionNotice(check) {
     return [el("p", "exceptions-ok", `All linked exception excerpts have citations: ${covered.join("; ")}. ` +
       "Review the claims and source text for completeness and applicability.")];
   }
-  const warning = check.missing.some(item => !item.text || !item.uncited_unit_ids ||
-    (item.uncited_unit_ids.length === item.unit_ids.length && !item.scope_stated));
+  const warning = check.missing.some(needsAttention);
   const box = el("section", warning ? "exceptions" : "exceptions coverage");
   box.append(el("h3", null, warning ? "Linked exceptions to review" : "Citation coverage by provision"));
   box.append(el("p", "note", "Check the full source text for conditions and exceptions that apply to your question."));
   if (covered.length) box.append(el("p", "note", covered.join("; ")));
-  for (const item of check.missing) {
+  for (const [index, item] of check.missing.entries()) {
     const card = el("article", "exception");
+    card.id = `linked-provision-${index}`;
+    card.tabIndex = -1;
     const meta = el("p", "meta");
     meta.append(link(item.url, item.citation));
     if (item.exception_to.length) meta.append(el("span", "score", `exception to ${item.exception_to.join("; ")}`));
@@ -114,6 +144,11 @@ function render(result) {
   };
   $("status").replaceChildren(el("h2", `status ${result.status}`, labels[result.status] || result.status));
   if (result.abstention_reason) $("status").append(el("p", "reason", result.abstention_reason));
+
+  const check = result.exception_check;
+  if (result.status === "answered" && check?.status === "incomplete" && check.missing.length) {
+    $("status").append(reviewSummary(check));
+  }
 
   $("claims").replaceChildren(...result.claims.map((c) => claimCard(c, false)));
   $("exceptions").replaceChildren(...exceptionNotice(result.exception_check), ...auditNotice(result.exception_audit));
