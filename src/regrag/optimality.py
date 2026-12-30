@@ -144,6 +144,7 @@ class Meter:
                 self.budget.settle(None)
             raise
         usage = getattr(response, "usage", None)
+        row["model"] = getattr(response, "model", None)
         row["usage"] = ({k: getattr(usage, k, None) for k in
                          ("prompt_tokens", "completion_tokens", "total_tokens")} if usage else None)
         self.events.append(row)

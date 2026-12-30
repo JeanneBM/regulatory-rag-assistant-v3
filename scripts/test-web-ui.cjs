@@ -131,6 +131,16 @@ context.testResult.exception_check = null;
 vm.runInContext('render(testResult)', context);
 assert.equal(ids.exceptions.children.length, 0);
 
+const savedEvidence = context.testResult.evidence;
+context.testResult.evidence = [8, 1].map(n => ({
+  id: 'AI_ACT-annex-III-' + n, text: 'Entry ' + n, citation: 'Annex III, point ' + n, retrieval: 'linked_annex'
+}));
+vm.runInContext('render(testResult)', context);
+assert.match(summary(), /2 of 8 entries.*Entry 1.*Entry 8/);
+context.testResult.evidence = savedEvidence;
+vm.runInContext('render(testResult)', context);
+assert.doesNotMatch(summary(), /Annex III/);
+
 // An independent review may withhold a supported-looking draft. Never display it.
 context.testResult.exception_check = {status: 'incomplete', covered: [], missing: [
   provision, {...provision, citation: 'Another provision', scope_stated: false}
@@ -183,4 +193,3 @@ assert.equal(ids.exceptions.children.length, 0);
   assert.match(ids.status.children[0].textContent, /Network failure/);
   console.log('PASS: official citation links, hostile URL rejection, exception notice and stale-evidence cleanup');
 })();
-

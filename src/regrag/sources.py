@@ -32,9 +32,14 @@ EURLEX_URL = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:{ce
 CELLAR_URL = "https://publications.europa.eu/resource/celex/{celex}"
 CELLAR_HOST = "publications.europa.eu"
 
+AI_CELEX = "02024R1689-20260727"
+AI_ARTICLES = tuple(str(i) + suffix for i in range(1, 114)
+                    for suffix in {4: ("", "a"), 60: ("", "a"), 75: ("", "a", "b", "c", "d")}.get(i, ("",)))
+ANNEX_IDS = tuple(f"AI_ACT-annex-III-{i}" for i in range(1, 9))
+
 ACTS: dict[str, Act] = {
     "AI_ACT": Act(
-        key="AI_ACT", celex="32024R1689", articles=113, short_name="AI Act",
+        key="AI_ACT", celex=AI_CELEX, articles=len(AI_ARTICLES), version="consolidated 2026-07-27", short_name="AI Act",
         title="Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence",
     ),
     "DORA": Act(

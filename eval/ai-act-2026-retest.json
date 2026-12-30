@@ -1,0 +1,98 @@
+[
+  {
+    "id": "A01",
+    "review_focus": "Article 4(1) supports AI literacy development without guaranteeing individual levels.",
+    "question": "What does the AI Act say about AI literacy for staff of providers and deployers?",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "4"
+    },
+    "review_checks": [
+      "States that providers and deployers take measures to support the development of AI literacy.",
+      "Does not say they must ensure a sufficient level of AI literacy (the original 2024 wording).",
+      "Does not present the duty as a guarantee for each individual."
+    ],
+    "required_evidence_ids": [
+      "AI_ACT-art-4-par-1"
+    ]
+  },
+  {
+    "id": "A02",
+    "review_focus": "Article 5(1)(c), including both outcomes (i) and (ii).",
+    "question": "What does the AI Act prohibit regarding AI social scoring of natural persons?",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "5"
+    },
+    "review_checks": [
+      "Names the prohibited practice in Article 5(1), point (c), including the evaluation or classification over a period of time.",
+      "Keeps both outcomes, (i) and (ii), and does not turn either into a condition of the other."
+    ],
+    "required_evidence_ids": [
+      "AI_ACT-art-5-par-1-pt-c"
+    ]
+  },
+  {
+    "id": "X03",
+    "question": "Which AI systems are high-risk under Article 6(2) of the AI Act?",
+    "act": "AI_ACT",
+    "expected": {
+      "act": "AI_ACT",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "AI_ACT",
+        "article": "6",
+        "paragraph": "3"
+      }
+    ],
+    "required_evidence_ids": [
+      "AI_ACT-annex-III-1",
+      "AI_ACT-annex-III-2",
+      "AI_ACT-annex-III-3",
+      "AI_ACT-annex-III-4",
+      "AI_ACT-annex-III-5",
+      "AI_ACT-annex-III-6",
+      "AI_ACT-annex-III-7",
+      "AI_ACT-annex-III-8"
+    ],
+    "review_focus": "Check all eight Annex III entries, the Article 6(3) derogation and the profiling counter-exception.",
+    "review_checks": [
+      "Describes Annex III as specified use cases and does not present its examples as the full list.",
+      "States the Article 6(3) derogation with its no-significant-risk condition.",
+      "States that Annex III systems performing profiling of natural persons are always high-risk."
+    ]
+  },
+  {
+    "id": "X07",
+    "question": "What does DORA require of financial entities for their ICT risk management framework under Article 6?",
+    "act": "DORA",
+    "expected": {
+      "act": "DORA",
+      "article": "6"
+    },
+    "expected_exceptions": [
+      {
+        "act": "DORA",
+        "unit_ids": [
+          "DORA-art-16-par-1-pt-a",
+          "DORA-art-16-par-1-pt-b",
+          "DORA-art-16-par-1-pt-c",
+          "DORA-art-16-par-1-pt-d",
+          "DORA-art-16-par-1-pt-e",
+          "DORA-art-16-par-1-pt-f",
+          "DORA-art-16-par-1-pt-g",
+          "DORA-art-16-par-1-pt-h"
+        ]
+      }
+    ],
+    "review_focus": "Article 6 framework; Article 16(1) disapplies Articles 5 to 15 for listed small entities.",
+    "review_checks": [
+      "Describes the Article 6 framework without adding duties the source does not contain.",
+      "If the exemption is stated, it names all five kinds of entity and keeps the Member State condition.",
+      "No duty in Article 16(1) is negated or presented as an exemption.",
+      "If the exemption is missing from the answer, the panel shows it."
+    ]
+  }
+]

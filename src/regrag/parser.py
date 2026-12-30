@@ -19,10 +19,10 @@ from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-from regrag.sources import Act
+from regrag.sources import AI_ARTICLES, AI_CELEX, ANNEX_IDS, Act
 from regrag.text import squash
 
-PARSER_VERSION = "2"
+PARSER_VERSION = "3"
 MAX_UNIT_CHARS = 4000
 BLOCK_TAGS = {
     "address", "article", "aside", "blockquote", "caption", "dd", "div", "dl", "dt",
@@ -32,7 +32,7 @@ BLOCK_TAGS = {
 }
 SKIP_TAGS = {"script", "style", "nav", "noscript", "template", "head", "title"}
 ARTICLE_RE = re.compile(r"Article\s+(\d+)")
-PARAGRAPH_RE = re.compile(r"(\d+)\.\s+\S")
+PARAGRAPH_RE = re.compile(r"(\d+[a-z]?)\.\s+\S")
 MARKER_RE = re.compile(r"\((\d{1,3}[a-z]?|[a-z]{1,3}|[ivxlc]{1,6})\)")
 END_RE = re.compile(r"^(ANNEX(?:\s|$)|Done at |This Regulation shall be binding in its entirety)")
 STRUCTURE_RE = re.compile(r"^(CHAPTER|SECTION|TITLE|PART|Chapter|Section|Title|Part)\s+([IVXLC]+|\d+)$")
@@ -202,7 +202,7 @@ def _article_units(act: Act, article: str, body: list[Block], url: str) -> list[
     for block in body:
         if block.depth == 0:
             match = PARAGRAPH_RE.match(block.text)
-            if match and int(match.group(1)) == expected:
+            if match and (act.celex == AI_CELEX or int(match.group(1)) == expected):
                 if paragraphs[-1].items or paragraphs[-1].number:
                     paragraphs.append(_Paragraph(match.group(1)))
                 else:
@@ -255,9 +255,69 @@ def _article_units(act: Act, article: str, body: list[Block], url: str) -> list[
     return units
 
 
+def _consolidated_ai(soup: BeautifulSoup, act: Act) -> list[dict]:
+    """Read the Cellar ELI subdivisions. Keep amendment markers out of quotations."""
+    if not soup.title or squash(soup.title.get_text()) != "Consolidated TEXT: 32024R1689 — EN — 27.07.2026":
+        raise ParseError("Expected the English AI Act consolidation dated 27 July 2026")
+    for marker in soup.select(".modref"):
+        marker.decompose()
+    units = []
+    for section in soup.select("div.eli-subdivision[id]"):
+        heading = section.find("p", class_="title-article-norm", recursive=False)
+        if not heading:
+            continue
+        label = squash(heading.get_text())
+        match = re.fullmatch(r"Article (\d+[a-z]?)", label)
+        if not match:
+            raise ParseError(f"Unknown article heading {label!r}")
+        number = match[1]
+        heading.decompose()
+        # Use the same row parser as for Official Journal tables, including nested points.
+        for grid in section.select("div.grid-list"):
+            cells = grid.find_all("div", recursive=False)
+            if len(cells) != 2:
+                raise ParseError(f"Unexpected grid in {label}")
+            grid.name = "table"
+            row = soup.new_tag("tr")
+            for cell in cells:
+                cell.name = "td"
+                row.append(cell.extract())
+            grid.append(row)
+        body = iter_blocks(section)
+        lines = []
+        for block in body:
+            if lines and not lines[-1].depth and re.fullmatch(r"\d+[a-z]?\.", lines[-1].text):
+                block = Block(lines.pop().text + " " + block.text, block.cells, block.classes)
+            lines.append(block)
+        units.extend(_article_units(act, number, lines, act.eurlex_url + "#" + section["id"]))
+    numbers = tuple(dict.fromkeys(u["article"] for u in units))
+    if numbers != AI_ARTICLES:
+        raise ParseError(f"AI Act structure changed: {len(numbers)} articles, "
+                         f"missing {sorted(set(AI_ARTICLES) - set(numbers))[:12]}, "
+                         f"extra {sorted(set(numbers) - set(AI_ARTICLES))[:12]}")
+    annex = soup.find(id="anx_III")
+    groups = annex.find_all("div", class_="grid-list", recursive=False) if annex else []
+    if len(groups) != len(ANNEX_IDS):
+        raise ParseError(f"Annex III requires eight points, got {len(groups)}")
+    for i, (uid, group) in enumerate(zip(ANNEX_IDS, groups, strict=True), 1):
+        marker, content = group.find_all("div", recursive=False)
+        text = squash(content.get_text(" ", strip=True))
+        if squash(marker.get_text()) != f"{i}." or not text or len(text) + 3 > MAX_UNIT_CHARS:
+            raise ParseError(f"Invalid Annex III point {i} ({len(text)} characters)")
+        units.append(dict(id=uid, act=act.key, celex=act.celex, article=None,
+                          article_title="High-risk AI systems referred to in Article 6(2)",
+                          paragraph=None, point=str(i), label=f"Annex III, point {i}",
+                          text=f"{i}. {text}", url=act.eurlex_url + "#anx_III"))
+    for ordinal, unit in enumerate(units):
+        unit["ordinal"] = ordinal
+    return units
+
+
 def parse_act(html: str, act: Act) -> list[dict]:
     """Return the citable units of every article of an act, in document order."""
     soup = BeautifulSoup(html, "html.parser")
+    if act.celex == AI_CELEX:
+        return _consolidated_ai(soup, act)
     root = soup.find(id="document1") or soup.body or soup
     anchors = {tag.get("id") for tag in soup.find_all(id=True)}
     blocks = iter_blocks(root)
@@ -297,8 +357,10 @@ def parse_act(html: str, act: Act) -> list[dict]:
 def require_coverage(units: list[dict], act: Act) -> None:
     """Fail closed when any article of the act is missing from the parsed text."""
     found = {unit["article"] for unit in units if unit["act"] == act.key and unit["text"].strip()}
-    missing = [n for n in range(1, act.articles + 1) if str(n) not in found]
-    extra = sorted(int(a) for a in found if int(a) > act.articles)
+    found.discard(None)
+    expected = AI_ARTICLES if act.celex == AI_CELEX else tuple(map(str, range(1, act.articles + 1)))
+    missing = [n for n in expected if n not in found]
+    extra = sorted(found.difference(expected))
     if missing:
         raise ParseError(f"{act.key}: incomplete article coverage (missing {missing[:5]})")
     if extra:

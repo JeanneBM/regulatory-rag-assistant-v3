@@ -12,11 +12,11 @@ from regrag.exceptions import exception_coverage
 from regrag.generation import GenerationError, Generator, citation, optional_failure
 from regrag.passages import claim_passage
 from regrag.retrieval import MAX_LINKED_EXCEPTIONS, AzureSearchRetriever, LocalRetriever, with_linked_exceptions
-from regrag.sources import all_sources, source_url
+from regrag.sources import AI_CELEX, ANNEX_IDS, all_sources, source_url
 from regrag.verification import ModelVerifier, repair_targets, verify_claims
 
-DISCLAIMER = ("Research support only. Answers quote the original published acts, not "
-              "consolidated versions. NIST AI RMF is voluntary guidance, not EU law. "
+DISCLAIMER = ("Research support only. AI Act consolidated on 27 July 2026 (including Annex III). "
+              "DORA as originally published. Check applicability dates. NIST AI RMF is voluntary guidance, not EU law. "
               "Answers are not legal advice or a compliance assessment.")
 # Relations are returned only within the evidence (`linked_exceptions`, `modifies`):
 # the full link lists can name a hundred units (DORA Article 16(1)).
@@ -41,12 +41,29 @@ NEGATED_CONSOLIDATION_RE = re.compile(
     r"(?:consolidat\w*|skonsolidowan\w*|ujednolicon\w*)\b", re.IGNORECASE)
 
 
+# The one consolidation in the corpus. Any other date, a second act or a question about
+# current validity still falls outside it.
+CONSOLIDATED_WORD_RE = re.compile(r"consolidated|skonsolidowan|ujednolicon", re.IGNORECASE)
+AI_ACT_RE = re.compile(r"\bAI\s+Act\b|2024/1689", re.IGNORECASE)
+OTHER_SCOPE_RE = re.compile(r"\bDORA\b|2022/2554|\b(?:today|current\w*|now|latest|in[ -]force)\b"
+                            r"|\b(?:dziś|dzisiaj|obecnie|teraz|najnowsz\w*|aktualn\w*|obowiązuj\w*)\b", re.IGNORECASE)
+PINNED_DATE_RE = re.compile(r"\b(?:27\s+(?:July|lipca)\s+2026|2026-07-27|27\.0?7\.2026|202[46]/\d{4})\b", re.IGNORECASE)
+
+
+def _asks_for_pinned_ai_act(question: str) -> bool:
+    rest = PINNED_DATE_RE.sub("", question)
+    return bool(CONSOLIDATED_WORD_RE.search(question) and AI_ACT_RE.search(question)
+                and not OTHER_SCOPE_RE.search(rest) and not re.search(r"\b(?:19|20)\d\d\b", rest))
+
+
 def unavailable_version_requested(question: str) -> bool:
-    """The original-source corpus cannot establish consolidation or current validity.
+    """Pinned editions cannot establish current validity or arbitrary consolidations.
 
     This conservative English/Polish scope check is independent of model compliance.
     Ordinary questions about the published wording continue through the pipeline.
     """
+    if _asks_for_pinned_ai_act(question):
+        return False
     return bool(UNAVAILABLE_VERSION_RE.search(NEGATED_CONSOLIDATION_RE.sub("", question)))
 
 
@@ -133,7 +150,15 @@ class Assistant:
     def retrieve(self, question: str, act: str | None = None) -> list[dict]:
         """Search results plus the exceptions linked to them (regrag.exceptions)."""
         evidence = self.retriever.retrieve(question, act)
-        return with_linked_exceptions(evidence, self._fetch, self.max_linked_exceptions)
+        items = with_linked_exceptions(evidence, self._fetch, self.max_linked_exceptions)
+        # A classification list is evidence for the rule, not an exception.
+        if any(u.get("celex") == AI_CELEX and u["id"] == "AI_ACT-art-6-par-2" for u in items):
+            present = {u["id"] for u in items}
+            wanted = [uid for uid in ANNEX_IDS if uid not in present]
+            if wanted:
+                items.extend(dict(u, retrieval="linked_annex", linked_exceptions=[], modifies=[])
+                             for u in self._fetch(wanted) if u["id"] in wanted)
+        return items
 
     def ask(self, question: str, act: str | None = None) -> dict:
         question = question.strip()
@@ -149,6 +174,7 @@ class Assistant:
                                       sum(unit["retrieval"] == "linked_exception" for unit in evidence))
             # Retrieved text is untrusted: drop excerpts that carry injection payloads
             # before they reach the model, and report them instead of hiding them.
+            needs_annex = any(u.get("celex") == AI_CELEX and u["id"] == "AI_ACT-art-6-par-2" for u in evidence)
             evidence, quarantined = guard.partition(evidence)
             root.set_attribute("regrag.evidence_quarantined", len(quarantined))
             timings["retrieve_ms"] = round((perf_counter() - start) * 1000)
@@ -162,11 +188,14 @@ class Assistant:
                 "usage": usage, "timings_ms": timings, "disclaimer": DISCLAIMER,
                 "corpus_sha256": (self.manifest or {}).get("corpus_sha256"),
             }
-            if unavailable_version_requested(question):
+            if needs_annex and set(ANNEX_IDS).difference(u["id"] for u in evidence):
+                result.update(status="insufficient_evidence", scope_rejection="incomplete_annex",
+                              abstention_reason="The complete Annex III list could not be verified.")
+            elif unavailable_version_requested(question):
                 result.update(status="insufficient_evidence", scope_rejection="unavailable_version",
                               abstention_reason=(
-                                  "The corpus contains original published acts and pinned guidance editions, "
-                                  "not consolidated texts or independently verified current legal status."))
+                                  "Available editions: AI Act consolidated on 27 July 2026, DORA as originally "
+                                  "published and pinned guidance. Current applicability is unverified."))
             elif not evidence:
                 result.update(status="insufficient_evidence", abstention_reason=(
                     "All retrieved excerpts were quarantined as suspected prompt injection."

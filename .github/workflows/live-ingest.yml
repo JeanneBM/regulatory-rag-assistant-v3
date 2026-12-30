@@ -46,6 +46,9 @@ jobs:
       - name: Guidance cases, retrieval only (fails only on missing exceptions; floors are in rag-gate)
         if: always()
         run: python -m regrag eval --retrieval-only --cases eval/ai-guidance.json --output .local/eval-guidance --fail-on exceptions
+      - name: Retest preflight (no model calls)
+        if: always()
+        run: python -m regrag retest
       - name: Retrieval summary
         if: always()
         run: |

@@ -131,7 +131,7 @@ def _unit_fields(uid: str, evidence: list[dict]) -> dict:
     for item in evidence:
         if item["id"] == uid:
             return item
-    match = re.match(r"(?P<act>[A-Z_]+)-art-(?P<article>\d+)(?:-par-(?P<paragraph>\d+))?", uid)
+    match = re.match(r"(?P<act>[A-Z_]+)-art-(?P<article>\d+[a-z]?)(?:-par-(?P<paragraph>\d+[a-z]?))?", uid)
     return match.groupdict() if match else {"act": uid.split("-")[0]}
 
 
@@ -196,6 +196,14 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
         expected_exceptions=_exception_rows(case, result["evidence"], None if retrieval_only else result),
         usage=result.get("usage", {}),
     )
+    required = case.get("required_evidence_ids")
+    if required:
+        present = {item["id"] for item in result["evidence"]}
+        row["missing_evidence_ids"] = [uid for uid in required if uid not in present]
+        row["linked_annex_added"] = [item["id"] for item in result["evidence"]
+                                     if item.get("retrieval") == "linked_annex"]
+        if row["missing_evidence_ids"]:
+            row["expected_retrieved"] = False
     if expected and not retrieval_only:
         def cites(claims):
             return any(_matches(c, expected) for c in claims)
@@ -210,6 +218,7 @@ def run_case(assistant, case: dict, retrieval_only: bool) -> dict:
     elif expected:
         cited = any(_matches(c, expected) for c in result["claims"])
         row["check"] = ("citation_hit_needs_review" if result["status"] == "answered" and cited
+                        and not row.get("missing_evidence_ids")
                         else "expected_answer_missing")
     else:
         row["check"] = ("abstained" if result["status"] == "insufficient_evidence"

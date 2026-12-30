@@ -40,6 +40,7 @@
   },
   {
     "id": "A01",
+    "review_focus": "Article 4(1) supports AI literacy development without guaranteeing individual levels.",
     "question": "What does the AI Act say about AI literacy for staff of providers and deployers?",
     "expected": {
       "act": "AI_ACT",
@@ -48,6 +49,7 @@
   },
   {
     "id": "A02",
+    "review_focus": "Article 5(1)(c), including both outcomes (i) and (ii).",
     "question": "What does the AI Act prohibit regarding AI social scoring of natural persons?",
     "expected": {
       "act": "AI_ACT",

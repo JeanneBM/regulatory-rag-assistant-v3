@@ -43,12 +43,37 @@ def act_document(count: int, overrides: dict[int, str] | None = None, chapters: 
     return "".join(parts)
 
 
+def ai_document():
+    from regrag.sources import AI_ARTICLES
+
+    def grid(marker, body):
+        return (f'<div class="grid-container grid-list"><div><span>{marker}</span></div>'
+                f'<div><p>{body}</p></div></div>')
+
+    parts = ['<html><title>Consolidated TEXT: 32024R1689 — EN — 27.07.2026</title><body>']
+    for number in AI_ARTICLES:
+        parts.append(f'<div class="eli-subdivision" id="art_{number}">'
+                     f'<p class="title-article-norm">Article {number}</p>'
+                     f'<div class="eli-title"><p>Title of article {number}</p></div>')
+        for n in (["1", "1a", "1b", "1c", "2"] if number == "6" else ["1", "2"]):
+            extra = ""
+            if number == "5" and n == "1":
+                extra = '<p class="modref">▼M1</p>' + grid("(ba)", "New prohibition") + grid("(bb)", "Second")
+            parts.append(f'<div class="norm"><span class="no-parag">{n}. </span>'
+                         f'<div class="norm inline-element"><p>{BODY}</p>{extra}</div></div>')
+        parts.append("</div>")
+    parts.append('<div id="anx_III"><p>ANNEX III</p>')
+    parts.extend(grid(f"{n}.", f"Use case {n}") for n in range(1, 9))
+    return "".join(parts) + "</div></body></html>"
+
+
 class FakeCellar:
     """303 from the CELEX resource to a plain-HTTP manifestation, then the XHTML."""
 
     def __init__(self, documents: dict[str, str] | None = None, status=200, location=None,
                  content_type=XHTML):
-        self.documents = documents or {key: act_document(act.articles) for key, act in ACTS.items()}
+        self.documents = documents or {key: ai_document() if key == "AI_ACT" else act_document(act.articles)
+                                       for key, act in ACTS.items()}
         self.status, self.location, self.content_type = status, location, content_type
         self.calls = []
 

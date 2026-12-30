@@ -6,6 +6,12 @@ used local retrieval and Azure OpenAI. The reference criteria still await human
 review. Preparation, masked review and scoring run offline. The experiment
 compares three v3 configurations on known development questions.
 
+> **Edition.** The reference texts in `eval/optimality/cases.json` and the frozen plans use
+> the original 2024 AI Act. Since 30 December 2026 the application imports the
+> [27 July 2026 consolidation](../evidence/ai-act-consolidation-2026-12-30.md), so the runner
+> refuses those plans because the corpus digest differs. Review the references against
+> the new text before preparing another comparison.
+
 ## Question and variants
 
 Does linking improve exception handling, and does the optional audit reduce the

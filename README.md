@@ -40,6 +40,13 @@ Compare [an exception in the answer](SAMPLE_ANSWERS.md#x01) with
 | [14 Dec · Earlier local run](evidence/final240-2026-12-14.md) | Same questions, corpus and schedule | 23/24 exception trials cited at least one required unit and 20/24 cited all. [Focused retests](evidence/exception-handling-follow-up.md) document subsequent changes. |
 | [11 Dec · Azure deployment](evidence/v3-azure-acceptance-result-2026-12-11.md) | 38 cases and a web API check with hybrid Azure AI Search | Technical checks passed. With linking, 8/8 exceptions reached the model and 4/8 appeared as citations in answers. Without linking the counts were 2/8 and 1/8. |
 
+**Corpus update, 30 December 2026.** The assistant now imports the
+[AI Act consolidated on 27 July 2026](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727),
+which includes the amendments of Regulation (EU) 2026/1744, together with Annex III.
+**Every model result in this section used the original 2024 text.** Only
+[retrieval and import checks](evidence/ai-act-consolidation-2026-12-30.md) have run on the new edition.
+The [four-question retest](docs/ai-act-2026-retest.md) is prepared and has not been run.
+
 **Open questions.** The deployed Azure test predates the latest changes.
 Independent human review of the 24 comparison questions, their grading
 criteria and the generated answers is pending. Citation counts alone cannot
@@ -145,8 +152,8 @@ when a model is configured, uses them to generate cited answers.
 
 | Document | What it covers | Example question |
 | --- | --- | --- |
-| **EU AI Act** | AI regulation, including prohibited practices, requirements for high-risk systems and transparency. | “What transparency obligations apply to chatbots under Article 50?” |
-| **DORA** | Digital operational resilience in the financial sector: ICT risk management, incidents, testing and third-party risk. | “What does Article 6 say about the ICT risk management framework?” |
+| **EU AI Act** | Consolidated text of 27 July 2026 with Annex III: prohibited practices, requirements for high-risk systems and transparency. | “What transparency obligations apply to chatbots under Article 50?” |
+| **DORA** | Original published act: digital operational resilience in the financial sector: ICT risk management, incidents, testing and third-party risk. | “What does Article 6 say about the ICT risk management framework?” |
 | **NIST AI RMF 1.0** | Voluntary AI risk management through GOVERN, MAP, MEASURE and MANAGE. | “How do the four core functions support AI risk management?” |
 | **NIST AI 600-1: GenAI Profile** | Generative AI risks and suggested actions, including confabulation, information security and evaluation. | “What does action MS-2.5-003 recommend about checking sources and citations?” |
 | **GPAI Code — Transparency** | Technical documentation and information for downstream providers of AI systems. | “What information do signatories provide to downstream providers?” |
@@ -250,7 +257,7 @@ The [earlier local baseline](evidence/ai-guidance-validation-2026-11-24.md) is r
 
 ```mermaid
 flowchart LR
-  EU["EU Publications Office (Cellar)<br/>official XHTML<br/>AI Act 32024R1689 · DORA 32022R2554"]
+  EU["EU Publications Office (Cellar)<br/>official XHTML<br/>AI Act 02024R1689-20260727 · DORA 32022R2554"]
   NIST["NIST AI RMF and GenAI Profile: official PDFs"]
   GPAI["EU GPAI Code: three official chapter PDFs"]
   subgraph RG["Azure resource group"]
@@ -296,7 +303,7 @@ action group.
 ## How an answer is built
 
 1. **Import.** The job asks Cellar for each CELEX resource with `Accept: application/xhtml+xml` and `Accept-Language: eng`. Every redirect is upgraded to HTTPS and pinned to `publications.europa.eu`. EUR-Lex pages answer scripts with a WAF challenge, so they are only used as citation links. Any HTTP error, foreign redirect, unexpected content type or missing article stops the import.
-2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, annexes, signatures and recitals are excluded. Every article from 1 to N must be present. **(v3)** Exception links are computed over the whole corpus and stored on every unit; a declared PDF scope link that no longer appears on its page, or points to a missing unit, stops the import.
+2. **Citable units.** The parser reads the Official Journal layout, including the two-cell tables used for points. Each unit is one numbered paragraph, or a paragraph's lead-in plus one point with all its sub-points, for example *AI Act Article 5(1), point (c)* with conditions (i) and (ii). Chapter headings, signatures, recitals and annexes other than AI Act Annex III are excluded. Every expected article must be present: 1 to 64 for DORA, and 119 for the AI Act, including inserted ones such as 4a and 75a to 75d. **(v3)** Exception links are computed over the whole corpus and stored on every unit; a declared PDF scope link that no longer appears on its page, or points to a missing unit, stops the import.
 3. **Index.** Units are embedded and uploaded to a new index named after the corpus digest, the embedding deployment and the schema version. The alias moves only after every document has been counted. An unchanged corpus re-uses its index, so the weekly import costs no embeddings. The previous index is kept for rollback, and older ones are deleted.
 4. **Retrieve.** A hybrid keyword and vector query, filtered by act if requested, is re-ranked by the semantic ranker. The assistant abstains without calling the model when no result reaches the reranker threshold. The threshold is a provisional 1.2 out of 4 that needs calibration. **(v3)** Exceptions linked to the results are then appended, marked `linked_exception`. A linked exception can come from another source than the act filter, for example AI Act Article 53(2) for a GPAI Code question.
 5. **Generate.** Azure OpenAI selects an excerpt ID for each statement from a strict schema.
@@ -444,7 +451,9 @@ All settings are environment variables, documented in [.env.example](.env.exampl
   confirm deletion of the whole lab or zero total Azure spend. Other resource
   inventories and costs remain unverified; no further deletion was requested.
   Shared model resources are retained.
-- The EU legislation corpus uses the original published acts. It excludes later amendments, corrigenda, delegated and implementing acts, annexes and legislative recitals. The GPAI Code PDFs include their own recitals. Retrieval timestamps are not dates of application.
+- The AI Act is pinned to the consolidation of 27 July 2026. EUR-Lex consolidations are documentation tools without legal effect; the Official Journal texts are authentic. DORA is the original published act. The weekly import check fails when Cellar lists a later consolidation of either act, and warns without failing if that lookup is unavailable. The corpus excludes AI Act annexes other than Annex III, all DORA annexes, delegated and implementing acts and legislative recitals.
+- The AI Act applies in stages (Article 113). The assistant can quote those dates but does not work out which provisions apply today.
+- When Article 6(2) is retrieved, all eight Annex III entries are added, even if the question concerns something else. An answer is withheld when the list is incomplete. The GPAI Code PDFs include their own recitals. Retrieval timestamps are not dates of application.
 - Retrieval thresholds are provisional, and the two development sets are small (18 answerable questions, 4 controls). Calibrate on 30–50 expert-reviewed questions, including adversarial ones, before relying on abstention behaviour.
 - Claim verification is model-based and can be wrong in both directions. Keep the manual-review column in eval reports. The deterministic rules work on English quotations with English or Polish statements and catch only the patterns they name.
 - Each claim is checked against its own quotation. v3 links, retrieves and reports exceptions in other units, but only those written in the detected forms with an explicit reference, plus declared PDF scope links. Not covered: "without prejudice to", "unless otherwise provided", "with the exception of", exceptions in annexes, recitals, delegated acts or other legislation, and act-wide scope rules such as AI Act Article 2. The GPAI Safety and Security chapter's SME reporting relief and other PDF scope statements are not linked.

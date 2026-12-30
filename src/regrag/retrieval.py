@@ -14,12 +14,12 @@ because of the rule it modifies, not because it resembles the question.
 """
 import re
 
-from regrag.sources import all_sources
+from regrag.sources import AI_CELEX, all_sources
 
 LEGAL_REFERENCE_RE = re.compile(
-    r"\b(?:article|art\.?|artykuł|artykul)\s*(\d+)"
-    r"(?:\s*(?:\(\s*(\d+)\s*\)|(?:ust\.?|paragraph|para\.?|par\.?)\s*(\d+)))?"
-    r"(?:\s*(?:\(\s*([a-z])\s*\)|,?\s*(?:points?\b|pkt\.?|lit\.?)\s*\(?([a-z])\)?))?",
+    r"\b(?:article|art\.?|artykuł|artykul)\s*(\d+[a-z]?)"
+    r"(?:\s*(?:\(\s*(\d+[a-z]?)\s*\)|(?:ust\.?|paragraph|para\.?|par\.?)\s*(\d+[a-z]?)))?"
+    r"(?:\s*(?:\(\s*([a-z]{1,3})\s*\)|,?\s*(?:points?\b|pkt\.?|lit\.?)\s*\(?([a-z]{1,3})\)?))?",
     re.IGNORECASE,
 )
 
@@ -74,7 +74,7 @@ def _legal_locator(question: str, act: str | None) -> tuple | None:
                                 tail, re.IGNORECASE):
             points.append(match.group(1).lower())
             tail = tail[match.end():]
-    return source, article, par_en or par_pl, tuple(points)
+    return source, article.lower(), (par_en or par_pl or "").lower() or None, tuple(points)
 
 
 MAX_LINKED_EXCEPTIONS = 4          # exception provisions added per question
@@ -258,6 +258,11 @@ class RRFRetriever:
         return [dict(by_id[uid], score=fused[uid], reranker_score=None) for uid in ranked]
 
 
+def _check_edition(document: dict) -> None:
+    if document.get("act") == "AI_ACT" and document.get("celex") != AI_CELEX:
+        raise RuntimeError("AI Act edition mismatch in Azure AI Search. Rebuild the index before serving answers.")
+
+
 class AzureSearchRetriever:
     name = "azure-ai-search-hybrid"
 
@@ -314,6 +319,7 @@ class AzureSearchRetriever:
                     continue  # the literal query contributes definitions only
                 if result["id"] in seen:
                     continue
+                _check_edition(result)
                 seen.add(result["id"])
                 hits.append({**{key: result.get(key) for key in RETRIEVABLE},
                              "score": result.get("@search.score"), "reranker_score": reranker})
@@ -332,6 +338,7 @@ class AzureSearchRetriever:
                 document = self.client.get_document(key=uid, selected_fields=RETRIEVABLE)
             except ResourceNotFoundError:
                 continue
+            _check_edition(document)
             units.append({**{key: document.get(key) for key in RETRIEVABLE}, "score": None, "reranker_score": None})
         return units
 

@@ -20,7 +20,8 @@ specific behaviors. The full report gives the rates across all trials.
 The questions, quoted answer statements and abstention reason are reproduced
 verbatim in their original order within each example. Headings, links and
 observations are editorial. Each answer reflects the editions in the test
-corpus. Independent human review is pending.
+corpus: the AI Act is quoted from the original 2024 text, before the amendments of
+[Regulation (EU) 2026/1744](evidence/ai-act-consolidation-2026-12-30.md). Independent human review is pending.
 
 [Downloadable sample records and source quotations](evidence/model-runs/2026-12-15/sample-answers.json) · [Tested code](https://github.com/JeanneBM/regulatory-rag-assistant-v3/commit/602a3d0f4369cf5891b15f87c8209b2e40ea8877)
 

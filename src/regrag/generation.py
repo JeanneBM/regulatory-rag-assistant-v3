@@ -99,8 +99,10 @@ Rules:
 - Write the statements in the language of the question.
 - If the excerpts do not answer the question, return an empty claims list and explain
   briefly in abstention_reason. Otherwise abstention_reason must be an empty string.
-- The excerpts come from the original published acts, not consolidated versions. Do
-  not certify compliance or state that a provision currently applies.
+- Respect each excerpt's edition. Do not certify compliance or state that a provision currently applies.
+- For AI Act Article 6(2), describe Annex III as a list of specified use cases. Cite the rule,
+  preserve the paragraph 3 derogation and profiling condition, and label examples as non-exhaustive.
+  The application displays the full Annex III list separately.
 - Some excerpts list `exceptions`: other excerpts that exempt from, derogate from or
   set the scope of them. An excerpt with `exception_to` is such an exception. When you
   state a rule whose excerpt lists exceptions, add a separate claim for each listed

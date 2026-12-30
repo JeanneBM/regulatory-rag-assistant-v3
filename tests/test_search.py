@@ -190,7 +190,8 @@ def parsed_article(number, body):
 
     body = body.replace("<p>", "<p class='oj-normal'>")
     html = act_document(number, {number: article_html(number, body)}, chapters=False)
-    return parse_act(html, ACTS["AI_ACT"])
+    from dataclasses import replace
+    return parse_act(html, replace(ACTS["AI_ACT"], celex="32024R1689", articles=113))
 
 
 @pytest.mark.parametrize("question", [
@@ -268,3 +269,20 @@ def test_azure_retriever_without_semantic_ranker_keeps_fused_results():
     search = RecordingSearch([{**UNITS[0], "@search.score": 0.03, "@search.reranker_score": None}])
     hits = AzureSearchRetriever(search, AzureEmbedder(FakeOpenAI(), "emb", 4), semantic=False).retrieve("x?")
     assert len(hits) == 1 and "query_type" not in search.calls[0]
+
+
+def test_stale_search_edition_is_rejected():
+    old = {**UNITS[1], "celex": "32024R1689", "@search.score": 1.0}
+    backend = AzureSearchRetriever(RecordingSearch([old]), AzureEmbedder(FakeOpenAI(), "emb", 4), semantic=False)
+    with pytest.raises(RuntimeError, match="edition mismatch"):
+        backend.retrieve("AI literacy")
+
+
+@pytest.mark.parametrize("locator,expected", [
+    ("Article 4a", ("AI_ACT", "4a", None, ())),
+    ("Article 6(1b)", ("AI_ACT", "6", "1b", ())),
+    ("Article 5(1)(ba)", ("AI_ACT", "5", "1", ("ba",))),
+])
+def test_inserted_legal_locators(locator, expected):
+    from regrag.retrieval import _legal_locator
+    assert _legal_locator(locator, "AI_ACT") == expected
