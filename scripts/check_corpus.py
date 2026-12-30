@@ -19,6 +19,8 @@ from regrag.storage import LocalCorpusStore
 HEADING = re.compile(r"^(CHAPTER|SECTION)\s+[IVXLC\d]+$", re.MULTILINE)
 # EUR-Lex amendment arrows, and the rule that stands in for a deleted provision.
 RESIDUE = re.compile(r"[▼▲►◄]|[—_]{3,}")
+# Footnote marks are numbered differently in the two editions.
+FOOTNOTE = re.compile(r"\(\s*\*?\d*\s*\)")
 
 
 def notice(message: str) -> None:
@@ -58,6 +60,15 @@ def edition_check():
             if edition > reviewed[edition.split("-")[0]]]
 
 
+def _by_label(units) -> dict[str, dict]:
+    """Join units that share a label, such as a list point and the text that follows the list."""
+    joined: dict[str, dict] = {}
+    for unit in units:
+        known = joined.get(unit["label"])
+        joined[unit["label"]] = {**unit, "text": f"{known['text']}\n{unit['text']}"} if known else unit
+    return joined
+
+
 def compare_with_original(units: list[dict]) -> list[str]:
     """Check the consolidated parse against the original act, read by the older parser.
 
@@ -65,11 +76,15 @@ def compare_with_original(units: list[dict]) -> list[str]:
     there points at the parser rather than at the legislator.
     """
     original = replace(ACTS["AI_ACT"], celex="32024R1689", articles=113, version="original published act")
-    before = {u["label"]: u for u in parse_act(fetch_act(original).html, original)}
-    after = {u["label"]: u for u in units if u["act"] == "AI_ACT" and u["article"]}
+    before = _by_label(parse_act(fetch_act(original).html, original))
+    after = _by_label(u for u in units if u["act"] == "AI_ACT" and u["article"])
+    for label in ("Article 25(2)", "Article 75(1)", "Article 77(1)"):  # TEMPORARY
+        for u in units:
+            if u["act"] == "AI_ACT" and u["label"].startswith(label):
+                notice(f"FULL {u['id']}: {u['text']}")
 
     def plain(unit):
-        return re.sub(r"\W+", "", unit["text"]).casefold()
+        return re.sub(r"\W+", "", FOOTNOTE.sub("", unit["text"])).casefold()
 
     def number(unit):
         return int(re.match(r"\d+", unit["article"])[0]), unit["article"]
