@@ -19,6 +19,11 @@ from regrag.storage import LocalCorpusStore
 HEADING = re.compile(r"^(CHAPTER|SECTION)\s+[IVXLC\d]+$", re.MULTILINE)
 # EUR-Lex amendment arrows, and the rule that stands in for a deleted provision.
 RESIDUE = re.compile(r"[▼▲►◄]|[—_]{3,}")
+# Original AI Act articles whose units differ in the 27 July 2026 consolidation. Reviewed
+# on 30 December 2026 from the word-level differences this script prints.
+AMENDED_ARTICLES = frozenset("1 2 3 4 10 11 17 25 27 29 30 40 43 50 56 57 58 60 63 69 70 72 75 76 77 "
+                             "95 96 97 99 108 111 113".split())
+DELETED_LABELS = frozenset(["Article 4", *(f"Article 10(5), point ({p})" for p in "abcdef")])
 # Footnote marks are numbered differently in the two editions.
 FOOTNOTE = re.compile(r"\(\s*\*?\d*\s*\)")
 
@@ -78,10 +83,6 @@ def compare_with_original(units: list[dict]) -> list[str]:
     original = replace(ACTS["AI_ACT"], celex="32024R1689", articles=113, version="original published act")
     before = _by_label(parse_act(fetch_act(original).html, original))
     after = _by_label(u for u in units if u["act"] == "AI_ACT" and u["article"])
-    for label in ("Article 25(2)", "Article 75(1)", "Article 77(1)"):  # TEMPORARY
-        for u in units:
-            if u["act"] == "AI_ACT" and u["label"].startswith(label):
-                notice(f"FULL {u['id']}: {u['text']}")
 
     def plain(unit):
         return re.sub(r"\W+", "", FOOTNOTE.sub("", unit["text"])).casefold()
@@ -102,7 +103,10 @@ def compare_with_original(units: list[dict]) -> list[str]:
         edits = [f"[-{' '.join(a[i:j])}-]{{+{' '.join(b[k:m])}+}}"
                  for op, i, j, k, m in SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op != "equal"]
         notice(f"Changed {label}: " + " … ".join(edits)[:900])
-    return []
+    failures = [f"{label} disappeared from the consolidated parse" for label in lost if label not in DELETED_LABELS]
+    if unexpected := sorted({before[label]["article"] for label in changed} - AMENDED_ARTICLES):
+        failures.append("Unreviewed AI Act differences in Articles " + ", ".join(unexpected))
+    return failures
 
 
 def main() -> int:
