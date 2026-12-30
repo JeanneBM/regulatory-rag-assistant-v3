@@ -8,6 +8,7 @@ import os
 import re
 import sys
 from dataclasses import replace
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from regrag.cellar import fetch_act
@@ -51,9 +52,10 @@ def edition_check():
     notice(f"Consolidated CELEX editions from Cellar: {sorted(editions)}")
     if ACTS["AI_ACT"].celex not in editions:
         print("::warning::Cellar did not return the pinned AI Act. Cannot verify later editions.")
+    # DORA's only consolidation so far carries its publication date, so it adds no amendment.
+    reviewed = {"02024R1689": ACTS["AI_ACT"].celex, "02022R2554": "02022R2554-20221227"}
     return [f"Review newer consolidation {edition}" for edition in sorted(editions)
-            if (edition.startswith("02024R1689-") and edition > ACTS["AI_ACT"].celex)
-            or edition.startswith("02022R2554-")]
+            if edition > reviewed[edition.split("-")[0]]]
 
 
 def compare_with_original(units: list[dict]) -> list[str]:
@@ -80,7 +82,11 @@ def compare_with_original(units: list[dict]) -> list[str]:
            f"{len([x for x in after if x not in before])} new")
     notice("Articles with differences: " + ", ".join(a for _, a in articles))
     notice("Not found in the consolidation: " + "; ".join(lost))
-    notice("Changed text: " + "; ".join(changed))
+    for label in changed:
+        a, b = before[label]["text"].split(), after[label]["text"].split()
+        edits = [f"[-{' '.join(a[i:j])}-]{{+{' '.join(b[k:m])}+}}"
+                 for op, i, j, k, m in SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op != "equal"]
+        notice(f"Changed {label}: " + " … ".join(edits)[:900])
     return []
 
 
