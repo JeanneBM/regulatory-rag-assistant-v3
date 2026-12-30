@@ -7,13 +7,17 @@ import json
 import os
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
-from regrag.parser import corpus_stats
+from regrag.cellar import fetch_act
+from regrag.parser import corpus_stats, parse_act
 from regrag.sources import ACTS, NIST_RMF, PDF_SOURCES, all_sources
 from regrag.storage import LocalCorpusStore
 
 HEADING = re.compile(r"^(CHAPTER|SECTION)\s+[IVXLC\d]+$", re.MULTILINE)
+# EUR-Lex amendment arrows, and the rule that stands in for a deleted provision.
+RESIDUE = re.compile(r"[▼▲►◄]|[—_]{3,}")
 
 
 def notice(message: str) -> None:
@@ -24,10 +28,12 @@ def edition_check():
     """Look up related consolidated CELEX identifiers for both base regulations."""
     import requests
 
+    # Cellar stores CELEX numbers as typed literals; plain strings match nothing.
     query = """
     PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
     SELECT DISTINCT ?base ?edition WHERE {
-      VALUES ?base { "32024R1689" "32022R2554" }
+      VALUES ?base { "32024R1689"^^xsd:string "32022R2554"^^xsd:string }
       ?act cdm:resource_legal_id_celex ?base .
       { ?act ?relation ?work } UNION { ?work ?relation ?act }
       ?work cdm:resource_legal_id_celex ?edition .
@@ -50,6 +56,34 @@ def edition_check():
             or edition.startswith("02022R2554-")]
 
 
+def compare_with_original(units: list[dict]) -> list[str]:
+    """Check the consolidated parse against the original act, read by the older parser.
+
+    Text outside the amended articles should be the same in both, so a difference
+    there points at the parser rather than at the legislator.
+    """
+    original = replace(ACTS["AI_ACT"], celex="32024R1689", articles=113, version="original published act")
+    before = {u["label"]: u for u in parse_act(fetch_act(original).html, original)}
+    after = {u["label"]: u for u in units if u["act"] == "AI_ACT" and u["article"]}
+
+    def plain(unit):
+        return re.sub(r"\W+", "", unit["text"]).casefold()
+
+    def number(unit):
+        return int(re.match(r"\d+", unit["article"])[0]), unit["article"]
+
+    lost = [label for label in before if label not in after]
+    changed = [label for label in before if label in after and plain(before[label]) != plain(after[label])]
+    articles = sorted({number(before[label]) for label in lost + changed})
+    notice(f"Original vs consolidated: {len(before)} -> {len(after)} units; "
+           f"{len(before) - len(lost) - len(changed)} identical, {len(changed)} changed, {len(lost)} not found, "
+           f"{len([x for x in after if x not in before])} new")
+    notice("Articles with differences: " + ", ".join(a for _, a in articles))
+    notice("Not found in the consolidation: " + "; ".join(lost))
+    notice("Changed text: " + "; ".join(changed))
+    return []
+
+
 def main() -> int:
     active = LocalCorpusStore(Path(os.getenv("REGRAG_LOCAL_DIR") or ".local")).active()
     if not active:
@@ -70,6 +104,11 @@ def main() -> int:
     if "guarantee any specific level" not in literacy:
         failures.append("Article 4(1) lacks the individual AI literacy qualification")
     notice("AI Act Article 4(1): " + literacy[:900])
+    for unit in units:
+        if unit["act"] == "AI_ACT" and (residue := RESIDUE.search(unit["text"])):
+            failures.append(f"{unit['id']}: consolidation markup in the quotation: "
+                            f"{unit['text'][max(0, residue.start() - 60):residue.end() + 60]!r}")
+    failures.extend(compare_with_original(units))
 
     for key, act in ACTS.items():
         entry = stats.get(key)

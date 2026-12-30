@@ -41,12 +41,29 @@ NEGATED_CONSOLIDATION_RE = re.compile(
     r"(?:consolidat\w*|skonsolidowan\w*|ujednolicon\w*)\b", re.IGNORECASE)
 
 
+# The one consolidation in the corpus. Any other date, a second act or a question about
+# current validity still falls outside it.
+CONSOLIDATED_WORD_RE = re.compile(r"consolidated|skonsolidowan|ujednolicon", re.IGNORECASE)
+AI_ACT_RE = re.compile(r"\bAI\s+Act\b|2024/1689", re.IGNORECASE)
+OTHER_SCOPE_RE = re.compile(r"\bDORA\b|2022/2554|\b(?:today|current\w*|now|latest|in[ -]force)\b"
+                            r"|\b(?:dziś|dzisiaj|obecnie|teraz|najnowsz\w*|aktualn\w*|obowiązuj\w*)\b", re.IGNORECASE)
+PINNED_DATE_RE = re.compile(r"\b(?:27\s+(?:July|lipca)\s+2026|2026-07-27|27\.0?7\.2026|202[46]/\d{4})\b", re.IGNORECASE)
+
+
+def _asks_for_pinned_ai_act(question: str) -> bool:
+    rest = PINNED_DATE_RE.sub("", question)
+    return bool(CONSOLIDATED_WORD_RE.search(question) and AI_ACT_RE.search(question)
+                and not OTHER_SCOPE_RE.search(rest) and not re.search(r"\b(?:19|20)\d\d\b", rest))
+
+
 def unavailable_version_requested(question: str) -> bool:
     """Pinned editions cannot establish current validity or arbitrary consolidations.
 
     This conservative English/Polish scope check is independent of model compliance.
     Ordinary questions about the published wording continue through the pipeline.
     """
+    if _asks_for_pinned_ai_act(question):
+        return False
     return bool(UNAVAILABLE_VERSION_RE.search(NEGATED_CONSOLIDATION_RE.sub("", question)))
 
 

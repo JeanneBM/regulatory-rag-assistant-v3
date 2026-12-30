@@ -227,6 +227,22 @@ def test_pipeline_never_calls_the_model_without_evidence():
     assert result["status"] == "insufficient_evidence" and client.requests == []
 
 
+@pytest.mark.parametrize("question,refused", [
+    ("What does the consolidated AI Act say about AI literacy?", False),
+    ("What does the consolidated version of the AI Act of 27 July 2026 say in Article 4?", False),
+    ("Co mówi skonsolidowana wersja AI Act o kompetencjach w zakresie AI?", False),
+    ("What does the consolidated text of Regulation (EU) 2024/1689 say in Article 4?", False),
+    ("What does the consolidated AI Act of 1 January 2027 say in Article 4?", True),
+    ("Is the consolidated text of the AI Act currently in force?", True),
+    ("What is the current version of the AI Act?", True),
+    ("Pokaż aktualne brzmienie AI Act w wersji skonsolidowanej.", True),
+    ("Compare the consolidated version of DORA with the AI Act.", True),
+])
+def test_only_the_pinned_ai_act_consolidation_is_in_scope(question, refused):
+    from regrag.pipeline import unavailable_version_requested
+    assert unavailable_version_requested(question) is refused
+
+
 @pytest.mark.parametrize("question", [
     "Provide the consolidated version of DORA Article 6.",
     "Podaj obowiązującą dzisiaj skonsolidowaną treść art. 6 DORA.",
