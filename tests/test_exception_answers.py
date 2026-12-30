@@ -239,7 +239,9 @@ def test_link_cycles_terminate_and_unavailable_exceptions_remain_missing():
 
 def test_azure_fetch_reads_documents_by_key_and_skips_missing_ones():
     from azure.core.exceptions import ResourceNotFoundError
-    documents = {u["id"]: u for u in corpus()}
+
+    from regrag.sources import AI_CELEX
+    documents = {u["id"]: dict(u, celex=AI_CELEX) for u in corpus()}
 
     def get_document(key, selected_fields):
         assert "exceptions" in selected_fields and "exception_to" in selected_fields

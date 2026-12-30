@@ -31,14 +31,14 @@ def test_fetch_fails_closed(monkeypatch, fake, error):
 def test_ingest_stores_raw_sources_corpus_and_manifest(cellar, tmp_path):
     store = LocalCorpusStore(tmp_path)
     manifest = ingest.run_ingest(store, log=lambda _: None)
-    assert manifest["units"] == 2 * (113 + 64) + 1 + len(PDF_SOURCES)
+    assert manifest["units"] == 2 * (119 + 64) + 3 + 1 + 8 + 1 + len(PDF_SOURCES)
     assert set(manifest["acts"]) == {"AI_ACT", "DORA", "NIST_AI_RMF", *PDF_SOURCES}
     dora = manifest["acts"]["DORA"]
     assert dora["fetched_from"] == FakeCellar.item("32022R2554")
     assert (tmp_path / "raw" / "32022R2554" / f"{dora['source_sha256']}.xhtml").exists()
     active_manifest, units = store.active()
     assert active_manifest["corpus_sha256"] == manifest["corpus_sha256"]
-    assert units[0]["source_sha256"] and units[0]["version"] == "original published act"
+    assert units[0]["source_sha256"] and units[0]["version"] == "consolidated 2026-07-27"
     assert all("fetched_at" not in u for u in units)
 
 
@@ -120,5 +120,36 @@ def test_declared_scope_link_to_a_missing_unit_fails_the_import(cellar, monkeypa
                         replace(spec, scope_links=(ScopeLink(4, "marker", ("AI_ACT-art-999-par-9",)),)))
     store = LocalCorpusStore(tmp_path)
     with pytest.raises(ValueError, match="scope links do not resolve"):
+        ingest.run_ingest(store, log=lambda _: None)
+    assert store.active() is None
+
+
+def test_consolidated_ai_edition(cellar, tmp_path):
+    store = LocalCorpusStore(tmp_path)
+    manifest, units = ingest.ensure_local_corpus(store, log=lambda _: None)
+    lookup = {u["id"]: u for u in units}
+    assert len({u["article"] for u in units if u["act"] == "AI_ACT" and u["article"]}) == 119
+    assert "AI_ACT-art-4a-par-1" in lookup and "AI_ACT-art-75d-par-2" in lookup
+    assert "AI_ACT-art-6-par-1c" in lookup
+    assert "▼" not in lookup["AI_ACT-art-5-par-1-pt-ba"]["text"]
+    assert lookup["AI_ACT-annex-III-8"]["url"].endswith("#anx_III")
+    for key in ("parser_version", "celex"):
+        if key == "celex":
+            manifest["acts"]["AI_ACT"]["celex"] = "32024R1689"
+        else:
+            manifest[key] = "2"
+        store.activate(manifest)
+        calls = len(cellar.calls)
+        manifest, units = ingest.ensure_local_corpus(store, log=lambda _: None)
+        assert len(cellar.calls) > calls
+        assert manifest["acts"]["AI_ACT"]["celex"] == "02024R1689-20260727"
+
+
+@pytest.mark.parametrize("old,new", [("27.07.2026", "01.01.2020"), ("Article 4a", "Article 4"),
+                                     ('id="anx_III"', 'id="anx_II"'), ("Use case 7", "")])
+def test_bad_consolidation_does_not_activate(old, new, cellar, tmp_path):
+    store = LocalCorpusStore(tmp_path)
+    cellar.documents["AI_ACT"] = cellar.documents["AI_ACT"].replace(old, new)
+    with pytest.raises(ParseError):
         ingest.run_ingest(store, log=lambda _: None)
     assert store.active() is None

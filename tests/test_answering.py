@@ -240,7 +240,7 @@ def test_unavailable_versions_abstain_without_model_calls_even_with_exact_eviden
     assert result["evidence"]  # exact original text is not proof of consolidation
     assert result["status"] == "insufficient_evidence" and result["claims"] == []
     assert result["scope_rejection"] == "unavailable_version"
-    assert "original published acts" in result["abstention_reason"]
+    assert "DORA as originally published" in result["abstention_reason"]
     assert result["usage"] == {} and client.requests == []
 
 

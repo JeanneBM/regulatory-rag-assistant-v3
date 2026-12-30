@@ -150,6 +150,17 @@ function render(result) {
     $("status").append(reviewSummary(check));
   }
 
+  const annex = result.evidence.filter(e => /^AI_ACT-annex-III-[1-8]$/.test(e.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (annex.length && ["answered", "retrieval_only"].includes(result.status)) {
+    const list = el("details", "full-text");
+    list.append(el("summary", null, `Annex III · source text for ${annex.length} of 8 entries`));
+    for (const entry of annex) {
+      list.append(link(entry.url, entry.citation), el("blockquote", "quote", entry.text));
+    }
+    $("status").append(list);
+  }
+
   $("claims").replaceChildren(...result.claims.map((c) => claimCard(c, false)));
   $("exceptions").replaceChildren(...exceptionNotice(result.exception_check), ...auditNotice(result.exception_audit));
 
@@ -164,6 +175,7 @@ function render(result) {
     head.append(link(e.url, e.citation));
     const score = e.reranker_score ?? e.score;
     if (typeof score === "number") head.append(el("span", "score", `score ${score.toFixed(3)}`));
+    if (e.retrieval === "linked_annex") head.append(el("span", "badge linked", "linked annex"));
     if (e.retrieval === "linked_exception") head.append(el("span", "badge linked", "linked exception"));
     item.append(head);
     if (e.article_title) item.append(el("p", "title", e.article_title));
@@ -217,4 +229,3 @@ document.addEventListener("DOMContentLoaded", () => {
   $("ask-form").addEventListener("submit", ask);
   loadInfo();
 });
-

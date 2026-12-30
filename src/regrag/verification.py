@@ -37,15 +37,15 @@ from regrag.text import normalize, numbers
 SUPPORT_LABELS = ["supported", "partial", "unsupported"]
 CHECKS = ["actor", "modality", "conditions", "exceptions", "additions"]
 # English and Polish article references, e.g. "Article 6(5), point (a)" or "art. 6 ust. 5".
-ARTICLE_REF_RE = re.compile(r"\b(?:Articles?|art\.|artyku\w*)\s*(\d+)", re.IGNORECASE)
+ARTICLE_REF_RE = re.compile(r"\b(?:Articles?|art\.|artyku\w*)\s*(\d+[a-z]?)", re.IGNORECASE)
 ARTICLE_SPAN_RE = re.compile(
-    r"\b(?:Articles?|art\.|artyku\w*)\s*\d+(?:\(\w{1,4}\))*(?:,?\s*points?\s*\(\w{1,4}\))?",
+    r"\b(?:Articles?|art\.|artyku\w*)\s*\d+[a-z]?(?:\(\w{1,4}\))*(?:,?\s*points?\s*\(\w{1,4}\))?",
     re.IGNORECASE)
 
 # Article spans are removed from the figure check. Do not lose their hierarchy
 # in the process: a paragraph is a sibling of another paragraph, never its child.
 PARAGRAPH_REF_RE = re.compile(
-    r"\b(?:articles?|art\.|artyku\w*)\s*(?P<article>\d+)\s*"
+    r"\b(?:articles?|art\.|artyku\w*)\s*(?P<article>\d+[a-z]?)\s*"
     r"(?:\(\s*(?P<bracket>\d+[a-z]?)\s*\)|,?\s*(?:paragraph|ust\.)\s*(?P<word>\d+[a-z]?)\b)",
     re.I)
 SECOND_PARAGRAPH_RE = re.compile(r"\s*(?:\(\s*\d+[a-z]?\s*\)|,?\s*(?:paragraph|ust\.)\s*\d+)", re.I)
@@ -327,7 +327,7 @@ def rule_check(claim: dict) -> dict | None:
         return {"support": "unsupported", "method": "rule",
                 "note": "Statement contains figures not found in the cited text: " + ", ".join(extra[:5])}
     cited = {claim["article"]} | set(ARTICLE_REF_RE.findall(quote))
-    refs = sorted(set(ARTICLE_REF_RE.findall(statement)) - cited, key=int)
+    refs = sorted(set(ARTICLE_REF_RE.findall(statement)) - cited)
     if refs:
         return _partial("Statement refers to articles not in the cited text: " + ", ".join(refs[:5]))
 

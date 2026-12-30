@@ -20,6 +20,36 @@ def notice(message: str) -> None:
     print(f"::notice title=corpus::{message}".replace("\n", "%0A"))
 
 
+def edition_check():
+    """Look up related consolidated CELEX identifiers for both base regulations."""
+    import requests
+
+    query = """
+    PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+    SELECT DISTINCT ?base ?edition WHERE {
+      VALUES ?base { "32024R1689" "32022R2554" }
+      ?act cdm:resource_legal_id_celex ?base .
+      { ?act ?relation ?work } UNION { ?work ?relation ?act }
+      ?work cdm:resource_legal_id_celex ?edition .
+      FILTER(STRSTARTS(STR(?edition), CONCAT("0", SUBSTR(STR(?base), 2), "-")))
+    }"""
+    try:
+        response = requests.get("https://publications.europa.eu/webapi/rdf/sparql",
+                                params={"query": query, "format": "application/sparql-results+json"},
+                                timeout=(10, 40))
+        response.raise_for_status()
+        editions = {row["edition"]["value"] for row in response.json()["results"]["bindings"]}
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        print(f"::warning::Cellar edition check unavailable: {type(exc).__name__}")
+        return []
+    notice(f"Consolidated CELEX editions from Cellar: {sorted(editions)}")
+    if ACTS["AI_ACT"].celex not in editions:
+        print("::warning::Cellar did not return the pinned AI Act. Cannot verify later editions.")
+    return [f"Review newer consolidation {edition}" for edition in sorted(editions)
+            if (edition.startswith("02024R1689-") and edition > ACTS["AI_ACT"].celex)
+            or edition.startswith("02022R2554-")]
+
+
 def main() -> int:
     active = LocalCorpusStore(Path(os.getenv("REGRAG_LOCAL_DIR") or ".local")).active()
     if not active:
@@ -28,7 +58,18 @@ def main() -> int:
     manifest, units = active
     stats = corpus_stats(units)
     by_label = {(u["act"], u["label"]): u for u in units}
-    failures = []
+    failures = edition_check()
+    for key, source in manifest["acts"].items():
+        notice(f"{key} edition: {source.get('version')} sha256={source['source_sha256']}")
+    for label in ("Article 4(1)", "Article 4(2)", "Article 4(3)", "Article 5(1), point (ba)",
+                  "Article 5(1), point (bb)", "Article 5(1a), point (a)", "Article 5(1b)",
+                  "Article 6(1a)", "Article 6(1b)", "Article 6(1c)", "Article 6(2)"):
+        if ("AI_ACT", label) not in by_label:
+            failures.append(f"Missing amended AI Act locator {label}")
+    literacy = by_label.get(("AI_ACT", "Article 4(1)"), {}).get("text", "")
+    if "guarantee any specific level" not in literacy:
+        failures.append("Article 4(1) lacks the individual AI literacy qualification")
+    notice("AI Act Article 4(1): " + literacy[:900])
 
     for key, act in ACTS.items():
         entry = stats.get(key)

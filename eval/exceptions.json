@@ -48,7 +48,11 @@
         "paragraph": "3"
       }
     ],
-    "review_focus": "Annex III systems are high-risk; the 6(3) derogation and its profiling counter-exception."
+    "required_evidence_ids": [
+      "AI_ACT-annex-III-1", "AI_ACT-annex-III-2", "AI_ACT-annex-III-3", "AI_ACT-annex-III-4",
+      "AI_ACT-annex-III-5", "AI_ACT-annex-III-6", "AI_ACT-annex-III-7", "AI_ACT-annex-III-8"
+    ],
+    "review_focus": "Check all eight Annex III entries, the Article 6(3) derogation and the profiling counter-exception."
   },
   {
     "id": "X04",

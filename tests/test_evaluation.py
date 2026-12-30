@@ -41,7 +41,7 @@ def test_full_report_preserves_scope_refusal_reason_without_model_usage(tmp_path
     [row] = report["cases"]
     assert code == 0 and row["check"] == "abstained"
     assert row["scope_rejection"] == "unavailable_version"
-    assert "original published acts" in row["abstention_reason"]
+    assert "DORA as originally published" in row["abstention_reason"]
     assert row["usage"] == {} and client.requests == []
 
 
@@ -339,3 +339,22 @@ def test_partial_retrieval_does_not_get_credit_for_panel_only_lookups():
     check = exception_coverage(claims, evidence, LocalRetriever(corpus).fetch)
     [row] = _exception_rows(LOCATOR, evidence, {"status": "answered", "claims": claims, "exception_check": check})
     assert row["required_units"] == 8 and row["shown_as_missing"] and not row["retrieved"]
+
+
+def test_x03_requires_annex_even_when_article_is_found(cellar, tmp_path):
+    from regrag.evaluation import run_case
+    from regrag.ingest import ensure_local_corpus
+    from regrag.sources import ANNEX_IDS
+    from regrag.storage import LocalCorpusStore
+
+    cases = load_cases(Path(__file__).resolve().parents[1] / "eval" / "exceptions.json")
+    case = next(c for c in cases if c["id"] == "X03")
+    _, units = ensure_local_corpus(LocalCorpusStore(tmp_path))
+    bot = Assistant(LocalRetriever(units))
+    result = run_case(bot, case, True)
+    assert result["linked_annex_added"] == list(ANNEX_IDS)
+    assert result["check"] == "retrieval_hit"
+    broken = Assistant(LocalRetriever([u for u in units if u["id"] != ANNEX_IDS[3]]))
+    result = run_case(broken, case, True)
+    assert result["check"] == "retrieval_miss" and result["missing_evidence_ids"] == [ANNEX_IDS[3]]
+    assert broken.ask(case["question"], case["act"])["scope_rejection"] == "incomplete_annex"
