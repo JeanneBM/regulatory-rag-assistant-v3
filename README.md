@@ -8,6 +8,18 @@ retrieves them together and shows uncited source text alongside the answer.
 
 [**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
 
+## How the assistant evolved
+
+| Version | Question | What changed |
+| --- | --- | --- |
+| [v1](https://github.com/JeanneBM/regulatory-rag-assistant) | Which articles are relevant? | Local TF-IDF search retrieved AI Act and DORA excerpts for cited answers. |
+| [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2) | Does the quoted text support each claim? | The application attached paragraph or point quotations and checked each claim against its source. |
+| [v3](#how-v3-handles-omissions) | Which exceptions might the answer omit? | The assistant retrieves linked exceptions with the rule, counts uncited points and can run a separate audit that withholds an answer for review. |
+| [v3 web interface](https://github.com/JeanneBM/regulatory-rag-assistant-v3/pull/31) | What should a reviewer check first? | When citations are incomplete, a summary above the answer links directly to the relevant source cards. |
+
+In [X07](SAMPLE_ANSWERS.md#x07), a reviewer can follow the link to DORA Article 16(1)
+and decide whether the exception applies. A missing citation alone cannot settle that question.
+
 ## Status
 
 **Research prototype.** The [15 December 2026 validation](evidence/release-validation-2026-12-15.md)
