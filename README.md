@@ -6,7 +6,7 @@ retrieves them together and shows uncited source text alongside the answer.
 
 **Python · FastAPI · Azure OpenAI · Azure AI Search · Bicep**
 
-[**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
+[**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [AI security](#how-the-assistant-handles-suspicious-excerpts) · [Limitations](#limitations)
 
 ## How the assistant evolved
 
@@ -193,17 +193,73 @@ The official-source import covered 113/113 AI Act and 64/64 DORA articles across
 
 ## Retrieval quality gate and prompt-injection guard
 
-Two controls that do not need a model call, so they run on every pull request.
+### How the assistant handles suspicious excerpts
 
-**Quality gate.** `regrag gate` measures recall@1/3/5/8, MRR and the share of unrelated control questions that return no evidence, over `eval/pilot.json` and `eval/ai-guidance.json`. It applies the same prompt-injection guard as the answer pipeline before measuring usable evidence, compares the results with `eval/gate-baseline.json`, and exits 1 if any metric is lower. A missing baseline is an error unless `--update-baseline` was explicitly requested. `--compare` adds a table of TF-IDF, BM25 and reciprocal-rank-fusion retrieval on the same cases (lexical, offline; it does not rank Azure semantic reranking or vectors). `--update-baseline` records the measured values as new floors, a deliberate change that shows up in the diff. The `rag-gate` CI job imports the corpus, runs the gate and writes the table to the job summary.
+The [local guard](src/regrag/guard.py) checks retrieved text before it reaches the answer model.
 
-All six committed floors were measured after filtering on the retained seven-source corpus from the 1 December CI run: recall@8 17/18, MRR 0.8444, and 3/4 controls without usable evidence. The baseline records the corpus digest. These are development regression thresholds, not production-readiness targets. See the [follow-up validation](evidence/pr10-follow-up-2026-12-01.md).
+| What the guard finds | What the [pipeline](src/regrag/pipeline.py) does |
+| --- | --- |
+| No matches | Passes the excerpts to the generator. |
+| Some excerpts flagged | Keeps the rest. Reports only IDs and rule names in `quarantined_evidence`. |
+| All excerpts flagged | Abstains and skips the generation call. |
 
-**Injection guard.** Retrieved excerpts are untrusted. Before generation, `regrag.guard` removes excerpts matching narrow injection rules (instruction override, role hijack, prompt leak, chat-template tokens, exfiltration links, hidden Unicode). The answer lists them under `quarantined_evidence` (id and rule only, the payload is not echoed); if every excerpt is quarantined the assistant abstains without calling the model. `regrag guard-scan` lists what the rules flag in the local corpus, so false positives (for example NIST text that describes prompt injection) can be reviewed and allow-listed. Tests cover a keyword-stuffed poisoned unit that wins retrieval and show that its payload never reaches the model request.
+**Cost:** The guard uses local CPU and makes no API calls. Excluded text consumes no generation input tokens. Total savings have not been measured.
 
-Limits: pattern rules stop common payloads, not paraphrased or foreign-language attacks. The 1 December CI import and the subsequent retained-corpus check both scanned 1,645 real units without flags; synthetic poisoned-unit regressions also pass. This does not establish resistance to all attacks, and the new guard has not been validated against Azure.
+### How the local guard compares with Azure Prompt Shields
 
-**Answer-fidelity cohort:** the [16 frozen questions](docs/fidelity-review-2026-12-01.md) were executed, corrected and rerun as regression on seen cases. The final automatic run passed citation/refusal checks; [results and limitations](evidence/fidelity-2026-12-08-summary.md) keep this separate from semantic fidelity. Human source review was not performed. The [optional HTML review form](docs/reviews/Regulatory_RAG_Human_Review_2026-12-08.html) contains blank ratings and can be downloaded and opened locally for a later review.
+| Coverage | Local guard in v3 | [Azure Prompt Shields](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields) |
+| --- | --- | --- |
+| Document attacks | Checks titles and excerpts against explicit rules. | Model-based detection, off by default in Foundry. |
+| Direct attacks | Does not scan user questions. | Separate user prompt detector, on by default. |
+| Languages | Mostly English patterns. Paraphrases can slip through. | Multilingual models. Accuracy varies by language. |
+| Response | Removes individual excerpts. | Reports detection and filtering separately. Selective quarantine requires application logic. |
+
+Foundry defaults do not confirm the settings of a live deployment. We have not compared detection rates or false positives head to head.
+
+<details>
+<summary>Detection rules and test evidence</summary>
+
+- **Rules:** instruction overrides, role changes, prompt leaks, citation suppression, chat-template tokens, suspicious links and hidden Unicode.
+- **Regression test:** a poisoned excerpt ranks first in retrieval. The test verifies that its payload never reaches the generation request.
+- **Corpus checks:** the 1 December CI import and the follow-up scan each flagged 0 of 1,645 units. These checks do not measure how many attacks the guard misses.
+- **Review:** run `regrag guard-scan` to investigate false positives, such as a guidance document quoting an attack.
+
+</details>
+
+### Retrieval quality in CI
+
+Every pull request runs the same guard before scoring retrieval. **CI fails if any of six metrics drops below its baseline.** The check runs without a model call.
+
+| Selected metric | 1 December baseline |
+| --- | ---: |
+| Expected source in the top 8 | 17/18 |
+| Mean reciprocal rank (MRR) | 0.8444 |
+| Unrelated questions with no usable evidence | 3/4 |
+
+These thresholds track regressions on the seven-source development corpus. See the [follow-up validation](evidence/pr10-follow-up-2026-12-01.md) for limitations.
+
+<details>
+<summary>Run the checks or update the baseline</summary>
+
+| Command | Purpose |
+| --- | --- |
+| `regrag gate` | Check recall at 1, 3, 5 and 8, MRR and unrelated controls. A missing baseline fails the run. |
+| `regrag gate --compare` | Compare TF-IDF, BM25 and reciprocal rank fusion offline. This excludes Azure semantic reranking and vector search. |
+| `regrag gate --update-baseline` | Write new thresholds and the corpus digest to `eval/gate-baseline.json`. Review the diff before committing. |
+
+The `rag-gate` job imports the corpus, runs the checks on `eval/pilot.json` and `eval/ai-guidance.json`, and publishes the results in the job summary.
+
+</details>
+
+<details>
+<summary>Answer fidelity and human review</summary>
+
+- **Passed:** automated citation and refusal checks after fixes and reruns on [16 previously seen questions](docs/fidelity-review-2026-12-01.md).
+- **Still unverified:** whether the answers faithfully reflect the sources. No human source review was performed.
+
+[Results and limitations](evidence/fidelity-2026-12-08-summary.md) · [Downloadable review form with blank ratings](docs/reviews/Regulatory_RAG_Human_Review_2026-12-08.html)
+
+</details>
 
 ## NIST AI RMF 1.0
 
