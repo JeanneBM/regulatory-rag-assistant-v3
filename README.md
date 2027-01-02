@@ -6,7 +6,7 @@ retrieves them together and shows uncited source text alongside the answer.
 
 **Python · FastAPI · Azure OpenAI · Azure AI Search · Bicep**
 
-[**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [Limitations](#limitations)
+[**Sample answers**](SAMPLE_ANSWERS.md) · [Web interface](#web-interface) · [Try it locally](#quick-start-local-no-azure-resources) · [Architecture](#architecture) · [AI security](#how-the-local-guard-compares-with-azure-prompt-shields) · [Limitations](#limitations)
 
 ## How the assistant evolved
 
@@ -201,9 +201,22 @@ All six committed floors were measured after filtering on the retained seven-sou
 
 **Injection guard.** Retrieved excerpts are untrusted. Before generation, `regrag.guard` removes excerpts matching narrow injection rules (instruction override, role hijack, prompt leak, chat-template tokens, exfiltration links, hidden Unicode). The answer lists them under `quarantined_evidence` (id and rule only, the payload is not echoed); if every excerpt is quarantined the assistant abstains without calling the model. `regrag guard-scan` lists what the rules flag in the local corpus, so false positives (for example NIST text that describes prompt injection) can be reviewed and allow-listed. Tests cover a keyword-stuffed poisoned unit that wins retrieval and show that its payload never reaches the model request.
 
-Limits: pattern rules stop common payloads, not paraphrased or foreign-language attacks. The 1 December CI import and the subsequent retained-corpus check both scanned 1,645 real units without flags; synthetic poisoned-unit regressions also pass. This does not establish resistance to all attacks, and the new guard has not been validated against Azure.
+**Validation limits.** The 1 December CI import and the subsequent retained-corpus check both scanned 1,645 real units without flags; synthetic poisoned-unit regressions also pass. This does not establish resistance to all attacks, and the new guard has not been validated against Azure.
 
 **Answer-fidelity cohort:** the [16 frozen questions](docs/fidelity-review-2026-12-01.md) were executed, corrected and rerun as regression on seen cases. The final automatic run passed citation/refusal checks; [results and limitations](evidence/fidelity-2026-12-08-summary.md) keep this separate from semantic fidelity. Human source review was not performed. The [optional HTML review form](docs/reviews/Regulatory_RAG_Human_Review_2026-12-08.html) contains blank ratings and can be downloaded and opened locally for a later review.
+
+### How the local guard compares with Azure Prompt Shields
+
+Both address **indirect prompt injection** in retrieved documents. The [local guard](src/regrag/guard.py) runs offline and explains each quarantine by rule name. [Azure Prompt Shields](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields) adds model-based detection at configurable points in Microsoft Foundry.
+
+| Coverage | Local guard in v3 | Azure Prompt Shields |
+| --- | --- | --- |
+| Retrieved documents | Checks each excerpt’s title and text against explicit patterns before generation. | Can analyze supplied documents for embedded instructions. Document attack detection is off by default in Foundry. |
+| User questions | The guard does not scan the user’s question for direct attacks. | A separate detector checks user prompts for attempts to override instructions. Foundry enables it by default. |
+| Wording and language | Most text rules match English phrases. Paraphrases and other languages can evade them. | The detection models support multiple languages, but performance varies. Test each language with malicious and benign examples. |
+| Handling detections | The [pipeline](src/regrag/pipeline.py) drops flagged excerpts and abstains if none remain. | Foundry reports detection and filtering separately. Keeping clean excerpts while dropping individual flagged ones still requires application logic. |
+
+These are Foundry defaults. The active deployment settings and document coverage have not been verified here. No head-to-head evaluation has measured missed attacks or false positives for the two approaches.
 
 ## NIST AI RMF 1.0
 
